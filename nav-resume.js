@@ -16,7 +16,7 @@
       var s = { id: id, t: Date.now(), tab: appState.activeTab, lesson: appState.selectedLessonId,
         chapter: appState.selectedChapter, open: appState.openChapters, sub: window.__ictSub || null, t2: null };
       if (typeof T2 !== 'undefined' && T2) s.t2 = { view: T2.view, lesson: T2.lesson };
-      localStorage.setItem(KEY, JSON.stringify(s));
+      sessionStorage.setItem(KEY, JSON.stringify(s));
     } catch (e) {}
   }
   function wrap(name) {
@@ -31,7 +31,7 @@
   ['switchTab', 'renderLessonExplorer', 'switchPracticeSubTab', 't2Go', 'showT1Exam', 'showT1TermExam'].forEach(wrap);
   var origLogout = window.logoutUser;
   if (typeof origLogout === 'function') window.logoutUser = function () {
-    try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch (e) {}
+    try { sessionStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch (e) {}
     return origLogout.apply(this, arguments);
   };
   /* معاينة المعلم: حفظ التقدم المحلي واستعادته */
@@ -52,7 +52,7 @@
     var r = origTeacher.apply(this, arguments);
     if (booted && Date.now() - booted < 30000) {
       var snap = null;
-      try { snap = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      try { snap = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
       if (snap && snap.id === 'preview' && snap.tab && Date.now() - snap.t < MAX_AGE &&
           typeof window.enterStudentPreviewFromTeacher === 'function') {
         window.enterStudentPreviewFromTeacher();
@@ -71,7 +71,7 @@
       } catch (e) {}
     }
     var snap = null;
-    if (Date.now() - booted < 30000) { booted = 0; try { snap = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
+    if (Date.now() - booted < 30000) { booted = 0; try { snap = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {} }
     restoring = true;
     var r;
     try { r = origApply.apply(this, arguments); } finally { restoring = false; }
@@ -295,7 +295,7 @@
 /* لا تُظهر شاشة تسجيل الدخول أثناء استعادة جلسة محفوظة بعد التحديث */
 (function () {
   var H = 'ict_sess_hint';
-  var hint = false; try { hint = localStorage.getItem(H) === '1'; } catch (e) {}
+  var hint = false; try { hint = sessionStorage.getItem(H) === '1'; } catch (e) {}
   var root = document.documentElement, t0 = Date.now();
   function done() { root.classList.remove('ict-boot'); }
   if (hint) {
@@ -308,7 +308,7 @@
       try {
         if (appState.currentUser) ready = true;
         else if (appState.isTeacherMode) {
-          var sn = null; try { sn = JSON.parse(localStorage.getItem('ict_nav_v1') || 'null'); } catch (e) {}
+          var sn = null; try { sn = JSON.parse(sessionStorage.getItem('ict_nav_v1') || 'null'); } catch (e) {}
           ready = !(sn && sn.id === 'preview' && Date.now() - sn.t < 12 * 3600 * 1000) || Date.now() - t0 > 4000;
         } else {
           var c = window.cloudStore;
@@ -325,20 +325,20 @@
   }
   function mark(name) {
     var f = window[name]; if (typeof f !== 'function') return;
-    window[name] = function (rec) { var r = f.apply(this, arguments); try { localStorage.setItem(H, '1');
-      if (name === 'applyStudentSession' && rec) { if (rec.username === 'mr_walid_preview') { localStorage.setItem('ict_sess_kind', 'preview'); } else if (rec.uid) { localStorage.setItem('ict_sess_kind', 'student:' + rec.uid); } }
-      else if (name === 'applyTeacherSession' && !appState.currentUser) localStorage.setItem('ict_sess_kind', 'teacher'); } catch (e) {} return r; };
+    window[name] = function (rec) { var r = f.apply(this, arguments); try { sessionStorage.setItem(H, '1');
+      if (name === 'applyStudentSession' && rec) { if (rec.username === 'mr_walid_preview') { sessionStorage.setItem('ict_sess_kind', 'preview'); } else if (rec.uid) { sessionStorage.setItem('ict_sess_kind', 'student:' + rec.uid); } }
+      else if (name === 'applyTeacherSession' && !appState.currentUser) sessionStorage.setItem('ict_sess_kind', 'teacher'); } catch (e) {} return r; };
   }
   mark('applyStudentSession'); mark('applyTeacherSession');
   var lo = window.logoutUser;
-  if (typeof lo === 'function') window.logoutUser = function () { try { localStorage.removeItem(H); } catch (e) {} return lo.apply(this, arguments); };
+  if (typeof lo === 'function') window.logoutUser = function () { try { sessionStorage.removeItem(H); } catch (e) {} return lo.apply(this, arguments); };
 })();
 
 
 /* استعادة فورية للجلسة من الجهاز بدون انتظار Firebase، ثم التحقق منها في الخلفية */
 (function () {
-  var kind = null; try { kind = localStorage.getItem('ict_sess_kind'); } catch (e) {}
-  if (!kind || kind === 'teacher' || localStorage.getItem('ict_sess_hint') !== '1') return;
+  var kind = null; try { kind = sessionStorage.getItem('ict_sess_kind'); } catch (e) {}
+  if (!kind || kind === 'teacher' || sessionStorage.getItem('ict_sess_hint') !== '1') return;
   var optimistic = false;
   document.addEventListener('DOMContentLoaded', function () {
     try {
@@ -375,7 +375,7 @@
   var btn = document.createElement('button');
   btn.id = 'ict-back-teacher'; btn.type = 'button'; btn.textContent = '\u2190 \u0627\u0644\u0639\u0648\u062f\u0629 \u0644\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u0639\u0644\u0645';
   btn.onclick = function () {
-    try { localStorage.removeItem('ict_nav_v1'); localStorage.setItem('ict_sess_kind', 'teacher'); } catch (e) {}
+    try { sessionStorage.removeItem('ict_nav_v1'); sessionStorage.setItem('ict_sess_kind', 'teacher'); } catch (e) {}
     appState.currentUser = null;
     applyTeacherSession();
     try { window.scrollTo(0, 0); } catch (e) {}
