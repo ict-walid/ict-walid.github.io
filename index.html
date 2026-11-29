@@ -44,7 +44,7 @@
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, initializeAuth, browserSessionPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /**
@@ -106,7 +106,9 @@
         }
 
         const app = initializeApp(activeConfig);
-        const auth = getAuth(app);
+        // كل تبويب له جلسته الخاصة (معلم في تبويب وطالب في آخر) بدل مشاركة الحساب بين التبويبات
+        let auth;
+        try { auth = initializeAuth(app, { persistence: browserSessionPersistence }); } catch (e) { auth = getAuth(app); }
         const db = getFirestore(app);
 
         // لا تسجيل دخول تلقائي: كل طالب والمعلم يدخل بحسابه الخاص عبر Firebase Auth
@@ -1022,7 +1024,7 @@
   <script src="t1-assess-data.js?v=8"></script>
   <script src="t1-exams.js?v=4"></script>
   <script src="3-app.v6.js?v=15"></script>
-  <script src="nav-resume.js?v=12"></script>
+  <script src="nav-resume.js?v=13"></script>
   <script src="exam-persist.js?v=3"></script>
   <script src="answer-lock.js?v=1"></script>
   <script src="score-guard.js?v=4"></script>
