@@ -33,6 +33,7 @@
   }
   function rebuild(u, s) {
     var list = s.list.map(function (r, i) {
+      if (typeof r === 'string') r = r.split(':');
       var x = T1_ASSESS[r[1]] && T1_ASSESS[r[1]][r[2]]; if (!x) throw 0;
       return { type: r[0] === 'm' ? 'mcq' : 'essay', lid: r[1], x: x, id: (u === 'term' ? 'exterm-' : 'ex' + u + '-') + i };
     });
