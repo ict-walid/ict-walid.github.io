@@ -8,7 +8,32 @@
       return String(u.uid || u.username || '');
     } catch (e) { return null; }
   }
-  function load() { var id = uid(); if (!id) return null; try { return JSON.parse(localStorage.getItem(PFX + id) || '{}') || {}; } catch (e) { return {}; } }
+  var UNITS = ['1', '2', '3', '4', 'term'], CKEY = 'exam:', cloudTimer = null;
+  function cloudEntry(u) {
+    try {
+      var raw = appState.solvedAssess && appState.solvedAssess[CKEY + u];
+      var v = raw ? JSON.parse(raw) : null;
+      return (v && v.list && v.t) ? v : null;
+    } catch (e) { return null; }
+  }
+  function load() {
+    var id = uid(); if (!id) return null;
+    var all; try { all = JSON.parse(localStorage.getItem(PFX + id) || '{}') || {}; } catch (e) { all = {}; }
+    if (id !== 'preview') UNITS.forEach(function (u) {
+      var c = cloudEntry(u);
+      if (c && (!all[u] || (all[u].t || 0) < c.t)) all[u] = c;
+    });
+    return all;
+  }
+  function cloudPut(u, entry) {
+    try {
+      if (uid() === 'preview' || !entry) return;
+      (appState.solvedAssess = appState.solvedAssess || {})[CKEY + u] = JSON.stringify(entry);
+      if (typeof persistAssessLocal === 'function') persistAssessLocal();
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(function () { try { persistAssessCloud(); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
   function store(all) { var id = uid(); if (!id) return; try { localStorage.setItem(PFX + id, JSON.stringify(all)); } catch (e) {} }
   function save(u) {
     try {
@@ -29,6 +54,7 @@
       all[u] = { t: Date.now(), finished: !!ex.finished, res: res, ans: ans,
         list: ex.list.map(function (it) { return [it.type === 'mcq' ? 'm' : 'e', it.lid, T1_ASSESS[it.lid].indexOf(it.x)]; }) };
       store(all);
+      cloudPut(u, all[u]);
     } catch (e) {}
   }
   function rebuild(u, s) {
@@ -80,6 +106,29 @@
     var m = /^(?:ex(\d)-|exterm-)\d+-ta$/.exec(t.id); if (!m) return;
     save(m[1] || 'term');
   });
+  /* دمج أحدث حالة اختبار من الحساب (السحابة) مع المحلية عند تسجيل الدخول */
+  var origMerge = window.mergeCloudAssess;
+  if (typeof origMerge === 'function') window.mergeCloudAssess = function (uid0) {
+    var r = origMerge.apply(this, arguments);
+    try {
+      var cs = window.cloudStore;
+      if (cs && cs.ready && cs.db && uid0 && !(appState.currentUser && appState.currentUser.username === 'mr_walid_preview')) {
+        cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid0, 'assessData', 'picks')).then(function (snap) {
+          if (!snap.exists()) return;
+          var cloud = (snap.data() && snap.data().picks) || {}, ch = false;
+          Object.keys(cloud).forEach(function (k) {
+            if (k.indexOf(CKEY) !== 0) return;
+            try {
+              var c = JSON.parse(cloud[k]), raw = appState.solvedAssess && appState.solvedAssess[k], l = raw ? JSON.parse(raw) : null;
+              if (c && c.t && (!l || (l.t || 0) < c.t)) { (appState.solvedAssess = appState.solvedAssess || {})[k] = cloud[k]; ch = true; }
+            } catch (e) {}
+          });
+          if (ch && typeof persistAssessLocal === 'function') persistAssessLocal();
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    return r;
+  };
   var lo = window.logoutUser;
   if (typeof lo === 'function') window.logoutUser = function () {
     var id = uid(); try { if (id) localStorage.removeItem(PFX + id); } catch (e) {}
