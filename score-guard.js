@@ -132,6 +132,99 @@
     return chip(NAMES[k] + ': ' + sc.s + '/' + sc.n, 'ok');
   }
 
+  /* خلية الجدول: {k: ok|bad|na, a: السطر الرئيسي, b: سطر ثانوي} أو null */
+  function cellFor(st, k) {
+    if (k === 'final') {
+      var has = st.examScore !== null && st.examScore !== undefined;
+      if (!has) return null;
+      var cnt = st.examCorrectCount || 0;
+      var lg = st.examLog && st.examLog['final'];
+      if (lg && lg.reset) lg = null;
+      if (!lg) return { k: 'na', a: cnt + '/20', b: 'غير قابل للتحقق' };
+      var rc = recomputeFinal(lg);
+      if (rc.s !== cnt || rc.pct !== st.examScore) return { k: 'bad', a: '⚠ ' + cnt + '/20', b: 'الحقيقية ' + rc.s + '/20 — الدرجة مش مطابقة' };
+      return { k: 'ok', a: cnt + '/20', b: '' };
+    }
+    var sc = st.examScores && st.examScores[k], log = st.examLog && st.examLog[k];
+    if (sc && sc.reset) sc = null;
+    if (log && log.reset) log = null;
+    if (!sc && !log) return null;
+    if (!sc || !log || !Array.isArray(log.list)) return { k: 'bad', a: '⚠ بيانات ناقصة', b: 'الدرجة مش مطابقة' };
+    var rcu = recomputeUnit(log);
+    if (!rcu) return { k: 'na', a: sc.s + '/' + sc.n, b: 'غير قابل للتحقق' };
+    if (rcu.s !== sc.s || rcu.n !== sc.n) return { k: 'bad', a: '⚠ ' + sc.s + '/' + sc.n, b: 'الحقيقية ' + rcu.s + '/' + rcu.n + ' — الدرجة مش مطابقة' };
+    return { k: 'ok', a: sc.s + '/' + sc.n, b: '' };
+  }
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var CSS = '#sg-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}' +
+    '#sg-card h3{font-size:18px;font-weight:800;color:#0f172a;margin:0 0 4px}' +
+    '#sg-card .sg-sub{font-size:12px;color:#475569;font-weight:700;margin-bottom:10px}' +
+    '#sg-card .sg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:12px}' +
+    '#sg-card table{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font-size:13px}' +
+    '#sg-card th,#sg-card td{padding:8px 10px;text-align:center;border-bottom:1px solid #e2e8f0;vertical-align:middle}' +
+    '#sg-card th{background:#f1f5f9;color:#0f172a;font-weight:800;white-space:nowrap;position:sticky;top:0}' +
+    '#sg-card td.sg-name,#sg-card th.sg-name{text-align:right;min-width:150px;position:sticky;right:0;background:#fff;z-index:1;border-left:1px solid #e2e8f0}' +
+    '#sg-card th.sg-name{background:#f1f5f9;z-index:2}' +
+    '#sg-card .sg-n{font-weight:800;color:#0f172a}#sg-card .sg-c{font-size:11px;color:#475569;direction:ltr;display:block;font-family:monospace}' +
+    '#sg-card .sg-ok{color:#166534;font-weight:800}' +
+    '#sg-card td.sg-bad{background:#fee2e2}#sg-card .sg-bad .sg-a{color:#b91c1c;font-weight:800}#sg-card .sg-bad .sg-b{color:#b91c1c;font-size:11px;font-weight:700}' +
+    '#sg-card td.sg-na{background:#f8fafc}#sg-card .sg-na .sg-a{color:#475569;font-weight:800}#sg-card .sg-na .sg-b{color:#64748b;font-size:11px}' +
+    '#sg-card .sg-dash{color:#94a3b8}' +
+    '#sg-card button.sg-rb{display:block;margin:4px auto 0;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fff;color:#334155;border:1px solid #94a3b8;cursor:pointer}' +
+    'html.dark #sg-card{background:#1e293b;border-color:#334155}html.dark #sg-card h3{color:#f1f5f9}html.dark #sg-card .sg-sub,html.dark #sg-card .sg-c{color:#cbd5e1}' +
+    'html.dark #sg-card .sg-wrap,html.dark #sg-card th,html.dark #sg-card td{border-color:#334155}html.dark #sg-card th{background:#0f172a;color:#f1f5f9}' +
+    'html.dark #sg-card td.sg-name{background:#1e293b}html.dark #sg-card th.sg-name{background:#0f172a}html.dark #sg-card .sg-n{color:#f1f5f9}' +
+    'html.dark #sg-card .sg-ok{color:#86efac}html.dark #sg-card td.sg-bad{background:#450a0a}html.dark #sg-card .sg-bad .sg-a,html.dark #sg-card .sg-bad .sg-b{color:#fca5a5}' +
+    'html.dark #sg-card td.sg-na{background:#0f172a}html.dark #sg-card button.sg-rb{background:#1e293b;color:#e2e8f0;border-color:#64748b}' +
+    '@media (min-width:768px){#sg-card{padding:24px}#sg-card table{font-size:14px;min-width:0}}';
+
+  function renderTable() {
+    try {
+      var rc = document.getElementById('rc-list');
+      if (!rc || typeof studentsRegistry === 'undefined') return;
+      var codes = rc.parentElement;
+      if (!codes || !codes.parentElement) return;
+      if (!document.getElementById('sg-style')) {
+        var stl = document.createElement('style'); stl.id = 'sg-style'; stl.textContent = CSS; document.head.appendChild(stl);
+      }
+      var card = document.getElementById('sg-card');
+      if (!card) {
+        card = document.createElement('div'); card.id = 'sg-card';
+        card.addEventListener('click', function (ev) {
+          var bt = ev.target && ev.target.closest && ev.target.closest('button[data-sg-reset]');
+          if (bt) teacherReset(bt.getAttribute('data-sg-uid'), bt.getAttribute('data-sg-reset'));
+        });
+      }
+      if (card.parentElement !== codes.parentElement || card.nextSibling !== codes) codes.parentElement.insertBefore(card, codes);
+      var rows = [];
+      Object.keys(studentsRegistry).forEach(function (uid) {
+        var st = studentsRegistry[uid]; if (!st) return;
+        var cells = ORDER.map(function (k) { try { return cellFor(st, k); } catch (e) { return null; } });
+        if (!cells.some(function (c) { return c; })) return;
+        rows.push({ uid: st.uid || uid, st: st, cells: cells });
+      });
+      rows.sort(function (a, b) { return String(a.st.fullName || a.st.username).localeCompare(String(b.st.fullName || b.st.username), 'ar'); });
+      var html = '<h3>📊 درجات الطلاب في الامتحانات</h3><div class="sg-sub">' + (rows.length ? ('عدد الطلاب الذين امتحنوا: ' + rows.length + ' — الأحمر = الدرجة اتعدلت ومش مطابقة لإجاباته') : 'لم يمتحن أي طالب بعد. تظهر هنا درجة كل طالب بعد ما يخلص الامتحان.') + '</div>';
+      if (rows.length) {
+        html += '<div class="sg-wrap"><table><thead><tr><th class="sg-name">الطالب</th>' + ORDER.map(function (k) { return '<th>' + NAMES[k] + '</th>'; }).join('') + '</tr></thead><tbody>';
+        rows.forEach(function (r) {
+          html += '<tr><td class="sg-name"><span class="sg-n">' + esc(r.st.fullName || r.st.username) + '</span><span class="sg-c">' + esc(r.st.regCode || r.st.username || '') + '</span></td>';
+          r.cells.forEach(function (c, i) {
+            var k = ORDER[i];
+            if (!c) { html += '<td><span class="sg-dash">—</span></td>'; return; }
+            html += '<td class="sg-' + c.k + '"><div class="' + (c.k === 'ok' ? 'sg-ok' : 'sg-a') + '">' + esc(c.a) + '</div>' + (c.b ? '<div class="sg-b">' + esc(c.b) + '</div>' : '') +
+              '<button type="button" class="sg-rb" data-sg-reset="' + k + '" data-sg-uid="' + esc(r.uid) + '">🔄 إعادة</button></td>';
+          });
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+      card.innerHTML = html;
+    } catch (e) {}
+  }
+
   function studentChips(st) {
     var out = [], uid = st.uid || '';
     ORDER.forEach(function (k) {
@@ -257,7 +350,7 @@
     if (typeof f !== 'function' || f.__sg) return;
     window.renderTeacherDashboard = function () {
       var r = f.apply(this, arguments);
-      decorate();
+      renderTable();
       return r;
     };
     window.renderTeacherDashboard.__sg = true;
