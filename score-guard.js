@@ -22,11 +22,11 @@
         var idx = T1_ASSESS[it.lid].indexOf(it.x);
         var r = ex.res[it.id];
         if (it.type === 'mcq') {
-          list.push(['m', it.lid, idx]);
+          list.push('m:' + it.lid + ':' + idx);
           if (r && typeof r.picked === 'number') res[i] = r.picked;
           if (r && r.ok) score++;
         } else {
-          list.push(['e', it.lid, idx]);
+          list.push('e:' + it.lid + ':' + idx);
           var ta = document.getElementById(it.id + '-ta');
           var v = ta ? ta.value : ((ex.ans && ex.ans[i]) || '');
           if (v) ans[i] = String(v).slice(0, 1500);
@@ -78,7 +78,8 @@
   function recomputeUnit(log) {
     var s = 0, n = log.list.length;
     for (var i = 0; i < n; i++) {
-      var r = log.list[i], arr = T1_ASSESS[r[1]], x = arr && arr[r[2]];
+      var r = log.list[i]; if (typeof r === 'string') r = r.split(':');
+      var arr = T1_ASSESS[r[1]], x = arr && arr[r[2]];
       if (!x) return null;
       if (r[0] === 'm') {
         var p = log.res ? log.res[i] : undefined;
