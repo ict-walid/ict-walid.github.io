@@ -1,4 +1,4 @@
-/* video-slot.js v1 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
+/* video-slot.js v2 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
    الفيديو بيتخزن في Firestore قطع قطع (نفس طريقة ملفات PDF) في artifacts/<app>/public/data/lessonFiles.
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
@@ -74,6 +74,16 @@
     if (nodes.length) { pdfBox = nodes[0].closest('[class*="bg-sky-50"]') || nodes[0].closest('.rounded-2xl'); }
     if (pdfBox && pdfBox.parentElement) pdfBox.insertAdjacentElement('afterend', card);
     else (area.firstElementChild || area).appendChild(card);
+    if (isTeacher()) {
+      var t = card.firstElementChild;
+      t.classList.add('flex', 'items-center', 'justify-between', 'gap-2');
+      var db = document.createElement('button');
+      db.type = 'button';
+      db.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition';
+      db.textContent = '🗑 حذف';
+      db.addEventListener('click', function () { del(lid); });
+      t.appendChild(db);
+    }
     bindPlay(card, lid);
   }
 
@@ -118,6 +128,7 @@
       if (!(sg ? old.previousElementSibling === sg : old.nextElementSibling === anchor)) {
         if (sg) sg.insertAdjacentElement('afterend', old); else anchor.parentElement.insertBefore(old, anchor);
       }
+      updateDelBtn();
       return;
     }
     var card = document.createElement('div');
@@ -130,10 +141,16 @@
       '<select id="vs-sel" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs sm:text-sm font-bold">' + lessonOptions() + '</select>' +
       '<input id="vs-file" type="file" accept="video/mp4,video/*" class="w-full text-xs sm:text-sm text-slate-700 dark:text-slate-200 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:font-bold">' +
       '</div>' +
+      '<div class="flex flex-col sm:flex-row gap-2">' +
       '<button type="button" id="vs-go" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition">⬆️ رفع الفيديو</button>' +
+      '<button type="button" id="vs-del" style="display:none" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold transition">🗑 حذف فيديو الدرس المختار</button>' +
+      '</div>' +
       '<div id="vs-msg" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200"></div>';
     if (sg) sg.insertAdjacentElement('afterend', card); else anchor.parentElement.insertBefore(card, anchor);
     card.querySelector('#vs-go').addEventListener('click', upload);
+    card.querySelector('#vs-del').addEventListener('click', function () { del(card.querySelector('#vs-sel').value); });
+    card.querySelector('#vs-sel').addEventListener('change', updateDelBtn);
+    updateDelBtn();
   }
 
   function b64(u8) {
@@ -189,12 +206,61 @@
         try { delete lfCache[file]; } catch (e) {}
         say('✅ اتم رفع الفيديو للدرس ' + lid + '. افتح الدرس كطالب تتأكد إنه ظهر.');
         var old = document.getElementById('vs-lesson'); if (old) old.remove();
-        var o = document.getElementById('vs-sel'); if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; }
+        var o = document.getElementById('vs-sel'); if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; updateDelBtn(); }
         schedule();
       });
     }).catch(function (e) {
       say('❌ فشل الرفع: ' + ((e && e.code) || (e && e.message) || 'خطأ') + ' (جرب تاني، ولو اتكرر ابلغني).', true);
     }).then(function () { delete btn.dataset.busy; btn.disabled = false; });
+  }
+
+  /* ---------- حذف فيديو (للمعلم فقط) ---------- */
+  function updateDelBtn() {
+    var b = document.getElementById('vs-del'), o = document.getElementById('vs-sel');
+    if (!b || !o) return;
+    b.style.display = (manifest && manifest[o.value]) ? '' : 'none';
+  }
+  function del(lid) {
+    if (!isTeacher()) return;
+    var info = (manifest && manifest[lid]) || null;
+    if (!info) { alert('مفيش فيديو مرفوع للدرس ده.'); return; }
+    if (!window.confirm('متأكد إنك عايز تمسح فيديو الدرس ' + lid + '؟ الحذف نهائي ومش بيتراجع.')) return;
+    var c = cs();
+    var idFn = window.lfDocId || (typeof lfDocId !== 'undefined' ? lfDocId : null);
+    if (!idFn || !c.deleteDoc) { alert('تعذر الحذف: أدوات الملفات مش جاهزة. حدّث الصفحة وجرب تاني.'); return; }
+    var file = fileOf(lid), n = info.n || 0, i;
+    var chain = Promise.resolve();
+    for (i = 0; i < n; i++) {
+      (function (k) {
+        chain = chain.then(function () {
+          return c.deleteDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'lessonFiles', idFn(file, k))).catch(function () {});
+        });
+      })(i);
+    }
+    /* نظّف أي قطع زيادة متبقية من رفع أقدم (وقف بعد 3 قطع فاضية ورا بعض) */
+    var miss = 0, k = n;
+    chain = chain.then(function probe() {
+      if (miss >= 3) return;
+      var r = c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'lessonFiles', idFn(file, k));
+      return c.getDoc(r).then(function (s) {
+        if (s.exists()) { miss = 0; return c.deleteDoc(r).catch(function () {}); }
+        miss++;
+      }).then(function () { k++; return probe(); }, function () { miss = 3; });
+    });
+    chain.then(function () {
+      var v = manifest || {};
+      delete v[lid];
+      return c.setDoc(ref(MANIFEST_ID), { v: v }).then(function () { manifest = v; });
+    }).then(function () {
+      try { delete lfCache[file]; } catch (e) {}
+      var old = document.getElementById('vs-lesson'); if (old) old.remove();
+      var o = document.getElementById('vs-sel');
+      if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; updateDelBtn(); }
+      alert('✅ اتمسح فيديو الدرس ' + lid + '.');
+      schedule();
+    }).catch(function (e) {
+      alert('❌ فشل الحذف: ' + ((e && e.code) || (e && e.message) || 'خطأ') + ' (جرب تاني).');
+    });
   }
 
   function run() {
