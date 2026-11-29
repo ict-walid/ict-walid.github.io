@@ -1,4 +1,4 @@
-/* video-slot.js v2 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
+/* video-slot.js v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
    الفيديو بيتخزن في Firestore قطع قطع (نفس طريقة ملفات PDF) في artifacts/<app>/public/data/lessonFiles.
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
@@ -13,6 +13,10 @@
     try { return !!(appState.currentUser || appState.isTeacherMode); } catch (e) { return false; }
   }
   function isTeacher() { try { return !!appState.isTeacherMode; } catch (e) { return false; } }
+  function isTeacherOrPreview() {
+    if (isTeacher()) return true;
+    try { return !!(appState.currentUser && appState.currentUser.username === 'mr_walid_preview'); } catch (e) { return false; }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ref(id) { var c = cs(); return c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'lessonFiles', id); }
   function fileOf(lid) { return 'vid-' + lid + '.mp4'; }
@@ -74,7 +78,7 @@
     if (nodes.length) { pdfBox = nodes[0].closest('[class*="bg-sky-50"]') || nodes[0].closest('.rounded-2xl'); }
     if (pdfBox && pdfBox.parentElement) pdfBox.insertAdjacentElement('afterend', card);
     else (area.firstElementChild || area).appendChild(card);
-    if (isTeacher()) {
+    if (isTeacherOrPreview()) {
       var t = card.firstElementChild;
       t.classList.add('flex', 'items-center', 'justify-between', 'gap-2');
       var db = document.createElement('button');
@@ -221,7 +225,7 @@
     b.style.display = (manifest && manifest[o.value]) ? '' : 'none';
   }
   function del(lid) {
-    if (!isTeacher()) return;
+    if (!isTeacherOrPreview()) return;
     var info = (manifest && manifest[lid]) || null;
     if (!info) { alert('مفيش فيديو مرفوع للدرس ده.'); return; }
     if (!window.confirm('متأكد إنك عايز تمسح فيديو الدرس ' + lid + '؟ الحذف نهائي ومش بيتراجع.')) return;
