@@ -105,32 +105,125 @@
     return '<span style="' + st + '" title="' + (title || '') + '">' + text + '</span>';
   }
 
+  function rbtn(uid, k) {
+    return '<button type="button" data-sg-reset="' + k + '" data-sg-uid="' + uid + '" style="font-size:11px;font-weight:800;padding:2px 8px;margin:2px 0 2px 8px;border-radius:999px;background:#fff;color:#334155;border:1px solid #94a3b8;cursor:pointer;">🔄 إعادة</button>';
+  }
+
+  function chipFor(st, k) {
+    if (k === 'final') {
+      var has = st.examScore !== null && st.examScore !== undefined;
+      if (!has) return '';
+      var cnt = st.examCorrectCount || 0;
+      var lg = st.examLog && st.examLog['final'];
+      if (lg && lg.reset) lg = null;
+      if (!lg) return chip(NAMES[k] + ': ' + cnt + '/20 (غير قابل للتحقق)', 'na', 'درجة قديمة بدون إجابات محفوظة');
+      var rc = recomputeFinal(lg);
+      if (rc.s !== cnt || rc.pct !== st.examScore) return chip('⚠ ' + NAMES[k] + ': المسجلة ' + cnt + '/20 والحقيقية ' + rc.s + '/20 — الدرجة مش مطابقة', 'bad');
+      return chip(NAMES[k] + ': ' + cnt + '/20', 'ok');
+    }
+    var sc = st.examScores && st.examScores[k], log = st.examLog && st.examLog[k];
+    if (sc && sc.reset) sc = null;
+    if (log && log.reset) log = null;
+    if (!sc && !log) return '';
+    if (!sc || !log || !Array.isArray(log.list)) return chip('⚠ ' + NAMES[k] + ': بيانات ناقصة — الدرجة مش مطابقة', 'bad');
+    var rcu = recomputeUnit(log);
+    if (!rcu) return chip(NAMES[k] + ': ' + sc.s + '/' + sc.n + ' (غير قابل للتحقق)', 'na', 'تغيّرت بيانات الأسئلة');
+    if (rcu.s !== sc.s || rcu.n !== sc.n) return chip('⚠ ' + NAMES[k] + ': المسجلة ' + sc.s + '/' + sc.n + ' والحقيقية ' + rcu.s + '/' + rcu.n + ' — الدرجة مش مطابقة', 'bad');
+    return chip(NAMES[k] + ': ' + sc.s + '/' + sc.n, 'ok');
+  }
+
   function studentChips(st) {
-    var out = [];
+    var out = [], uid = st.uid || '';
     ORDER.forEach(function (k) {
-      try {
-        if (k === 'final') {
-          var has = st.examScore !== null && st.examScore !== undefined;
-          if (!has) return;
-          var cnt = st.examCorrectCount || 0;
-          var lg = st.examLog && st.examLog['final'];
-          if (!lg) { out.push(chip(NAMES[k] + ': ' + cnt + '/20 (غير قابل للتحقق)', 'na', 'درجة قديمة بدون إجابات محفوظة')); return; }
-          var rc = recomputeFinal(lg);
-          if (rc.s !== cnt || rc.pct !== st.examScore) out.push(chip('⚠ ' + NAMES[k] + ': المسجلة ' + cnt + '/20 والحقيقية ' + rc.s + '/20 — الدرجة مش مطابقة', 'bad'));
-          else out.push(chip(NAMES[k] + ': ' + cnt + '/20', 'ok'));
-          return;
-        }
-        var sc = st.examScores && st.examScores[k], log = st.examLog && st.examLog[k];
-        if (!sc && !log) return;
-        if (!sc || !log || !Array.isArray(log.list)) { out.push(chip('⚠ ' + NAMES[k] + ': بيانات ناقصة — الدرجة مش مطابقة', 'bad')); return; }
-        var rcu = recomputeUnit(log);
-        if (!rcu) { out.push(chip(NAMES[k] + ': ' + sc.s + '/' + sc.n + ' (غير قابل للتحقق)', 'na', 'تغيّرت بيانات الأسئلة')); return; }
-        if (rcu.s !== sc.s || rcu.n !== sc.n) out.push(chip('⚠ ' + NAMES[k] + ': المسجلة ' + sc.s + '/' + sc.n + ' والحقيقية ' + rcu.s + '/' + rcu.n + ' — الدرجة مش مطابقة', 'bad'));
-        else out.push(chip(NAMES[k] + ': ' + sc.s + '/' + sc.n, 'ok'));
-      } catch (e) {}
+      try { var c = chipFor(st, k); if (c) out.push(c + rbtn(uid, k)); } catch (e) {}
     });
     return out.join('');
   }
+
+  /* تصفير درجة امتحان لطالب (للمعلم فقط) */
+  function teacherReset(uid, k) {
+    try {
+      var st = studentsRegistry[uid];
+      if (!st || !appState.isTeacherMode) return;
+      var nm = st.fullName || st.username || '';
+      if (!window.confirm('تصفير درجة «' + NAMES[k] + '» للطالب ' + nm + '؟\nهتتمسح الدرجة والإجابات المحفوظة ويقدر يحل الامتحان من جديد.')) return;
+      var cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.db) { alert('تعذر الاتصال بالسحابة. حاول مرة أخرى.'); return; }
+      var ts = Date.now(), upd = { updatedAt: ts };
+      upd['examLog.' + k] = { reset: ts };
+      if (k === 'final') { upd.examScore = null; upd.examCorrectCount = null; }
+      else {
+        upd['examScores.' + k] = { reset: ts };
+        upd['cx.exams.' + k] = { t: ts, finished: true, res: {}, ans: {}, list: [] };
+      }
+      var ref = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
+      cs.updateDoc(ref, upd).then(function () {
+        try {
+          var cur = studentsRegistry[uid];
+          if (cur) {
+            cur.examLog = Object.assign({}, cur.examLog || {}); cur.examLog[k] = { reset: ts };
+            if (k === 'final') { cur.examScore = null; cur.examCorrectCount = null; }
+            else { cur.examScores = Object.assign({}, cur.examScores || {}); cur.examScores[k] = { reset: ts }; }
+          }
+          renderTeacherDashboard();
+        } catch (e) {}
+      }).catch(function () { alert('تعذر التصفير الآن. حاول مرة أخرى.'); });
+    } catch (e) {}
+  }
+
+  /* ---------- جهة الطالب: استقبال التصفير فورًا (حتى لا يعيد جهازه كتابة الدرجة القديمة) ---------- */
+  var watchedUid = null;
+  function clearLocal(k, ts) {
+    try { if (window.__t1ex) delete window.__t1ex[k]; } catch (e) {}
+    try {
+      var cu = appState.currentUser, key = 'ict_exam_v1_' + String(cu.uid || cu.username);
+      var o = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      if (o[k]) { delete o[k]; localStorage.setItem(key, JSON.stringify(o)); }
+    } catch (e) {}
+    try {
+      var cx = appState.currentUser.cx;
+      if (cx && cx.exams && cx.exams[k]) cx.exams[k] = { t: ts, finished: true, res: {}, ans: {}, list: [] };
+    } catch (e) {}
+  }
+  function applyRemote(d) {
+    try {
+      var cu = appState.currentUser;
+      if (!cu || appState.isTeacherMode || String(cu.uid) !== String(d.uid)) return;
+      var changed = false;
+      ORDER.forEach(function (k) {
+        var rl = d.examLog && d.examLog[k];
+        if (!rl || !rl.reset) return;
+        var ll = cu.examLog && cu.examLog[k];
+        if (k === 'final') {
+          var newer = ll && !ll.reset && (ll.t || 0) >= rl.reset;
+          if (!newer && (d.examScore === null || d.examScore === undefined) && appState.examScore !== null && appState.examScore !== undefined) {
+            appState.examScore = null; appState.examCorrectCount = null; cu.examScore = null; cu.examCorrectCount = null;
+            cu.examLog = Object.assign({}, cu.examLog || {}); cu.examLog['final'] = rl; changed = true;
+          }
+        } else if (ll && !ll.reset && (ll.t || 0) < rl.reset) {
+          cu.examLog = Object.assign({}, cu.examLog || {}); cu.examLog[k] = rl;
+          cu.examScores = Object.assign({}, cu.examScores || {}); cu.examScores[k] = (d.examScores && d.examScores[k]) || { reset: rl.reset };
+          clearLocal(k, rl.reset); changed = true;
+        }
+      });
+      if (changed && typeof updateProgressUI === 'function') updateProgressUI();
+    } catch (e) {}
+  }
+  function watchSelf() {
+    try {
+      if (!isStudent()) return;
+      var cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.db || !cs.auth || !cs.auth.currentUser) return;
+      var uid = cs.auth.currentUser.uid;
+      if (watchedUid === uid) return;
+      watchedUid = uid;
+      var ref = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
+      cs.onSnapshot(ref, function (snap) {
+        try { if (snap.exists() && !snap.metadata.hasPendingWrites) applyRemote(snap.data()); } catch (e) {}
+      }, function () {});
+    } catch (e) {}
+  }
+  setInterval(watchSelf, 4000);
 
   function decorate() {
     try {
@@ -150,6 +243,9 @@
         row.className = 'sg-scores';
         row.style.cssText = 'margin-top:4px;line-height:1.9;';
         row.innerHTML = html;
+        Array.prototype.forEach.call(row.querySelectorAll('button[data-sg-reset]'), function (bt) {
+          bt.addEventListener('click', function () { teacherReset(bt.getAttribute('data-sg-uid'), bt.getAttribute('data-sg-reset')); });
+        });
         host.appendChild(row);
         card.setAttribute('data-sg', '1');
       });
