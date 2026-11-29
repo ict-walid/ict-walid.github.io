@@ -2065,7 +2065,7 @@
 
       const allStudents = Object.values(studentsRegistry).filter(s => s && s.username !== 'mr_walid_preview');
       const testedCount = allStudents.filter(s => s.examScore !== null && s.examScore !== undefined).length;
-      const honorCount = allStudents.filter(s => (s.examCorrectCount || 0) >= 18).length;
+      const honorCount = allStudents.filter(s => s.examScores && s.examScores.term && s.examScores.term.s >= 72).length;
 
       document.getElementById('td-total-students').textContent = allStudents.length;
       document.getElementById('td-tested-students').textContent = testedCount;
@@ -2087,7 +2087,8 @@
         const cardsDone = Array.isArray(st.masteredCards) ? st.masteredCards.length : 0;
         const hasExam = st.examScore !== null && st.examScore !== undefined;
         const correctCnt = st.examCorrectCount || 0;
-        const isHonor = hasExam && correctCnt >= 18;
+        const termSc = st.examScores && st.examScores.term;
+        const isHonor = !!(termSc && termSc.s >= 72);
 
         return `
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2095,7 +2096,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(st.fullName || st.username)}</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-mono font-bold" dir="ltr">${escapeHtml(st.username)}</span>
-                ${isHonor ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">🏆 مستحق للشهادة (${correctCnt}/20)</span>` : ''}
+                ${isHonor ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">🏆 مستحق للشهادة (${termSc ? termSc.s : 0}/${termSc && termSc.n ? termSc.n : 80})</span>` : ''}
               </div>
               <div class="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap gap-3">
                 <span>الدروس المكتملة: <strong>${lessonsDone}/14</strong></span>
@@ -3751,7 +3752,7 @@
       const studentDisplayName = appState.studentName ? escapeHtml(appState.studentName) : "طالب الصف الثاني الثانوي";
 
       const lostMarks = FINAL_EXAM_QUESTIONS.length - correctTotal;
-      const qualifiesForCertificate = lostMarks <= 2;
+      const qualifiesForCertificate = false; // الشهادة الآن من اختبار الترم الأول الشامل (80 سؤالًا)
       const todayArabic = new Date().toLocaleDateString('ar-EG', {
         year: 'numeric',
         month: 'long',
@@ -3882,14 +3883,14 @@
         <div class="no-print rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div class="space-y-1 text-center sm:text-right">
             <div class="text-sm sm:text-base font-extrabold text-blue-950 dark:text-blue-200">
-              🎯 اقتربت من شهادة التقدير الرسمية!
+              🏆 شهادة التقدير الآن من اختبار الترم الأول الشامل
             </div>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              حصلت على <strong>${correctTotal} من 20</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك، تحتاج إلى <strong>18 من 20 على الأقل</strong> (الدرجة النهائية أو نقص درجتين بحد أقصى). راجع الدروس الموضحة بالأسفل وأعد المحاولة!
+              حصلت على <strong>${correctTotal} من 20</strong> في هذا الاختبار التشخيصي. شهادة التقدير القابلة للطباعة باسمك تُمنح عند الحصول على <strong>72 من 80 على الأقل</strong> (90٪) في اختبار الترم الأول الشامل (80 سؤالًا).
             </p>
           </div>
-          <button onclick="startFinalExam()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">
-            أعد الاختبار الآن ↻
+          <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">
+            افتح اختبار الترم الأول الشامل 🎓
           </button>
         </div>
       `;
