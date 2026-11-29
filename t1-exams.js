@@ -141,7 +141,7 @@ function renderT1Exam(u) {
       <button onclick="t1ExamBack()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-extrabold">→ رجوع لاختيار الاختبار</button>
       <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${u === 'term' ? '🎓 اختبار شامل للترم الأول' : '📝 شامل ' + u + ' — ' + T1_EXAM_UNIT_NAME[u]}</h2>
       <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">${u === 'term' ? ex.list.length + ' سؤالًا: ' + nm + ' اختياري + ' + ne + ' مقالي — 20 سؤالًا من كل وحدة من الوحدات الأربع (15 اختياري + 5 مقالي)، موزعة على الدروس (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.' : ex.list.length + ' سؤالًا: ' + nm + ' موضوعي + ' + ne + ' مقالي، من تقييمات دروس الوحدة (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.'}</p>
-      ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 72 من 80 على الأقل (90٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
+      ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 76 من 80 على الأقل (95٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
       <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">المقالي: تُحتسب الإجابة صحيحة إذا غطّت معظم المصطلحات الرئيسية للإجابة النموذجية (تقريبًا 60٪ فأكثر) أو تطابقت 90٪ تقريبًا معها. الإجابة النموذجية تظهر دائمًا. التصحيح تقريبي وليس بديلًا عن المدرس.</p>
       <button onclick="${u === 'term' ? 'showT1TermExam(true)' : 'showT1Exam(' + u + ', true)'}" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">🔀 اختبار جديد (أسئلة مختلفة)</button>
     </div>
@@ -192,9 +192,9 @@ function showT1TermExam(fresh) {
 
 /*************************************************************************
  * شهادة التقدير على اختبار الترم الأول الشامل (80 سؤالًا)
- * تُمنح عند الحصول على 72 من 80 على الأقل (90٪).
+  * تُمنح عند الحصول على 76 من 80 على الأقل (95٪).
  *************************************************************************/
-var T1_CERT_MIN = 72;
+var T1_CERT_MIN = 76;
 function t1TermCertificate(score, total, anchor) {
   try {
     var old = document.getElementById('term-cert-wrap'); if (old) old.remove();
@@ -251,7 +251,7 @@ function t1TermCertificate(score, total, anchor) {
       wrap.innerHTML = `<div class="rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="space-y-1 text-center sm:text-right">
           <div class="text-sm sm:text-base font-extrabold text-blue-950 dark:text-blue-200">🎯 اقتربت من شهادة التقدير الرسمية!</div>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 80 على الأقل</strong> (90٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 80 على الأقل</strong> (95٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
         </div>
         <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">اختبار جديد ↻</button>
       </div>`;
