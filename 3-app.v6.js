@@ -2065,7 +2065,7 @@
 
       const allStudents = Object.values(studentsRegistry).filter(s => s && s.username !== 'mr_walid_preview');
       const testedCount = allStudents.filter(s => s.examScore !== null && s.examScore !== undefined).length;
-      const honorCount = allStudents.filter(s => s.examScores && s.examScores.term && s.examScores.term.s >= 72).length;
+      const honorCount = allStudents.filter(s => s.examScores && s.examScores.term && s.examScores.term.s >= 76).length;
 
       document.getElementById('td-total-students').textContent = allStudents.length;
       document.getElementById('td-tested-students').textContent = testedCount;
@@ -2088,7 +2088,7 @@
         const hasExam = st.examScore !== null && st.examScore !== undefined;
         const correctCnt = st.examCorrectCount || 0;
         const termSc = st.examScores && st.examScores.term;
-        const isHonor = !!(termSc && termSc.s >= 72);
+        const isHonor = !!(termSc && termSc.s >= 76);
 
         return `
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3886,7 +3886,7 @@
               🏆 شهادة التقدير الآن من اختبار الترم الأول الشامل
             </div>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              حصلت على <strong>${correctTotal} من 20</strong> في هذا الاختبار التشخيصي. شهادة التقدير القابلة للطباعة باسمك تُمنح عند الحصول على <strong>72 من 80 على الأقل</strong> (90٪) في اختبار الترم الأول الشامل (80 سؤالًا).
+              حصلت على <strong>${correctTotal} من 20</strong> في هذا الاختبار التشخيصي. شهادة التقدير القابلة للطباعة باسمك تُمنح عند الحصول على <strong>76 من 80 على الأقل</strong> (95٪) في اختبار الترم الأول الشامل (80 سؤالًا).
             </p>
           </div>
           <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">
