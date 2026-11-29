@@ -1,4 +1,4 @@
-/* video-slot.js v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
+/* video-slot.js v4 (فيديوهين لكل درس: شرح المنصة + شرح المعلم، الترم الأول والتاني) - v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
    الفيديو بيتخزن في Firestore قطع قطع (نفس طريقة ملفات PDF) في artifacts/<app>/public/data/lessonFiles.
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
@@ -57,27 +57,37 @@
     bindPlay(card, lid);
     try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
-  function renderLessonCard() {
+  var SUF = '-t';
+  function t2Target() {
+    var sec = document.getElementById('section-term2');
+    if (!sec || (sec.offsetParent === null && !sec.getClientRects().length)) return null;
+    try { if (typeof T2 === 'undefined' || T2.view !== 'explain' || !T2.lesson) return null; } catch (e) { return null; }
+    var nav = sec.lastElementChild;
+    if (!nav || !nav.classList.contains('justify-between')) return null;
+    return { lid: String(T2.lesson), place: function (card, prev) { if (prev) prev.insertAdjacentElement('afterend', card); else nav.insertAdjacentElement('beforebegin', card); } };
+  }
+  function t1Target() {
     var area = document.getElementById('lesson-content-area');
-    var old = document.getElementById('vs-lesson');
+    if (!area || (area.offsetParent === null && !area.getClientRects().length)) return null;
     var lid = lessonId();
-    if (!area || area.offsetParent === null && !area.getClientRects().length) { return; }
-    if (!manifest || !lid || !manifest[lid]) { if (old) old.remove(); return; }
-    if (old && old.getAttribute('data-lid') === lid) return;
-    if (old) old.remove();
-    var info = manifest[lid];
+    if (!lid) return null;
+    return { lid: lid, place: function (card, prev) {
+      if (prev) { prev.insertAdjacentElement('afterend', card); return; }
+      var pdfBox = null, nodes = area.querySelectorAll('[data-lf]');
+      if (nodes.length) { pdfBox = nodes[0].closest('[class*="bg-sky-50"]') || nodes[0].closest('.rounded-2xl'); }
+      if (pdfBox && pdfBox.parentElement) pdfBox.insertAdjacentElement('afterend', card);
+      else (area.firstElementChild || area).appendChild(card);
+    } };
+  }
+  function makeCard(key, second) {
+    var info = manifest[key];
     var card = document.createElement('div');
-    card.id = 'vs-lesson';
-    card.setAttribute('data-lid', lid);
-    card.className = 'rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-300 dark:border-violet-700 p-4 sm:p-5 space-y-3';
+    card.className = 'vs-card rounded-2xl p-4 sm:p-5 space-y-3 border ' + (second ? 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-300 dark:border-teal-700' : 'bg-violet-50/70 dark:bg-violet-950/30 border-violet-300 dark:border-violet-700');
+    card.setAttribute('data-key', key);
     card.innerHTML =
-      '<div class="text-sm sm:text-base font-extrabold text-violet-900 dark:text-violet-300">🎬 فيديو شرح الدرس</div>' +
+      '<div class="vs-title text-sm sm:text-base font-extrabold ' + (second ? 'text-teal-900 dark:text-teal-300' : 'text-violet-900 dark:text-violet-300') + '">' + (second ? '👨‍🏫 فيديو شرح المعلم' : '🎬 فيديو شرح الدرس') + '</div>' +
       '<div id="vs-box" class="space-y-2"></div>';
     card.querySelector('#vs-box').innerHTML = playHtml(info);
-    var pdfBox = null, nodes = area.querySelectorAll('[data-lf]');
-    if (nodes.length) { pdfBox = nodes[0].closest('[class*="bg-sky-50"]') || nodes[0].closest('.rounded-2xl'); }
-    if (pdfBox && pdfBox.parentElement) pdfBox.insertAdjacentElement('afterend', card);
-    else (area.firstElementChild || area).appendChild(card);
     if (isTeacherOrPreview()) {
       var t = card.firstElementChild;
       t.classList.add('flex', 'items-center', 'justify-between', 'gap-2');
@@ -85,10 +95,29 @@
       db.type = 'button';
       db.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition';
       db.textContent = '🗑 حذف';
-      db.addEventListener('click', function () { del(lid); });
+      db.addEventListener('click', function () { del(key); });
       t.appendChild(db);
     }
-    bindPlay(card, lid);
+    bindPlay(card, key);
+    return card;
+  }
+  function renderLessonCard() {
+    var tg = t2Target() || t1Target();
+    var keys = tg ? [tg.lid, tg.lid + SUF] : [];
+    var cards = document.querySelectorAll('.vs-card');
+    for (var i = 0; i < cards.length; i++) {
+      var k = cards[i].getAttribute('data-key');
+      if (!tg || keys.indexOf(k) < 0 || !manifest || !manifest[k]) cards[i].remove();
+    }
+    if (!tg || !manifest) return;
+    var prev = null;
+    for (var j = 0; j < keys.length; j++) {
+      if (!manifest[keys[j]]) continue;
+      var ex = null, all = document.querySelectorAll('.vs-card');
+      for (var m = 0; m < all.length; m++) if (all[m].getAttribute('data-key') === keys[j]) ex = all[m];
+      if (!ex) { ex = makeCard(keys[j], j === 1); tg.place(ex, prev); }
+      prev = ex;
+    }
   }
 
   function play(card, lid) {
@@ -110,15 +139,26 @@
   }
 
   /* ---------- جهة المعلم: كارت رفع الفيديو في لوحة المعلم ---------- */
+  var t2Idx = null, t2Busy = false;
+  function loadT2Index() {
+    if (t2Idx || t2Busy || !isTeacher()) return;
+    t2Busy = true;
+    try {
+      t2Load('index').then(function (d) { t2Idx = d; t2Busy = false; refreshOptions(); }).catch(function () { t2Busy = false; });
+    } catch (e) { t2Busy = false; }
+  }
+  function refreshOptions() {
+    var o = document.getElementById('vs-sel');
+    if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; updateDelBtn(); }
+  }
   function lessonOptions() {
     var out = [];
-    try {
-      CURRICULUM_DATA.forEach(function (ch) {
-        ch.lessons.forEach(function (l) {
-          out.push('<option value="' + esc(l.id) + '">' + esc(l.id) + ' - ' + esc(l.title) + (manifest && manifest[l.id] ? ' ✅' : '') + '</option>');
-        });
-      });
-    } catch (e) {}
+    function add(id, title) {
+      out.push('<option value="' + esc(id) + '">' + esc(id) + ' - ' + esc(title) + ' (فيديو الشرح)' + (manifest && manifest[id] ? ' ✅' : '') + '</option>');
+      out.push('<option value="' + esc(id + SUF) + '">' + esc(id) + ' - ' + esc(title) + ' (فيديو المعلم)' + (manifest && manifest[id + SUF] ? ' ✅' : '') + '</option>');
+    }
+    try { CURRICULUM_DATA.forEach(function (ch) { ch.lessons.forEach(function (l) { add(l.id, l.title); }); }); } catch (e) {}
+    try { if (t2Idx) t2Idx.chapters.forEach(function (c) { c.lessons.forEach(function (l) { add(l.id, 'الترم التاني: ' + l.title); }); }); } catch (e) {}
     return out.join('');
   }
   function renderUploadCard() {
@@ -209,7 +249,7 @@
       }).then(function () {
         try { delete lfCache[file]; } catch (e) {}
         say('✅ اتم رفع الفيديو للدرس ' + lid + '. افتح الدرس كطالب تتأكد إنه ظهر.');
-        var old = document.getElementById('vs-lesson'); if (old) old.remove();
+        var olds = document.querySelectorAll('.vs-card'); for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
         var o = document.getElementById('vs-sel'); if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; updateDelBtn(); }
         schedule();
       });
@@ -257,7 +297,7 @@
       return c.setDoc(ref(MANIFEST_ID), { v: v }).then(function () { manifest = v; });
     }).then(function () {
       try { delete lfCache[file]; } catch (e) {}
-      var old = document.getElementById('vs-lesson'); if (old) old.remove();
+      var olds = document.querySelectorAll('.vs-card'); for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
       var o = document.getElementById('vs-sel');
       if (o) { var keep = o.value; o.innerHTML = lessonOptions(); o.value = keep; updateDelBtn(); }
       alert('✅ اتمسح فيديو الدرس ' + lid + '.');
@@ -269,7 +309,7 @@
 
   function run() {
     tick = null;
-    try { loadManifest(); renderLessonCard(); renderUploadCard(); } catch (e) {}
+    try { loadManifest(); loadT2Index(); renderLessonCard(); renderUploadCard(); } catch (e) {}
   }
   function schedule() { if (!tick) tick = setTimeout(run, 250); }
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
