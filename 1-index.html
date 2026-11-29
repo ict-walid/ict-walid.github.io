@@ -238,6 +238,7 @@
 <meta name="google-site-verification" content="FZVGt8T_epuSc9iHNmhau3iH2qR_u9-DcfjzLAkWC0E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ICT is good with Mr/Walid","url":"https://ict-walid.github.io/","inLanguage":"ar","description":"منصة مراجعة للصف الثاني الثانوي مع المهندس وليد محمود: شرح فصول منهج البرمجة والذكاء الاصطناعي (ICT)، بطاقات مراجعة، أسئلة متدرجة، واختبار نهائي وشهادة تقدير للطلاب."}</script>
   <link rel="stylesheet" href="design-polish.css?v=1">
+  <link rel="stylesheet" href="ui-pro.css?v=1">
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
 
@@ -605,10 +606,10 @@
       <!-- أكواد التسجيل -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🔑 أكواد التسجيل (كل كود يسمح بـ 3 تسجيلات)</h3>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🔑 أكواد التسجيل (كل كود يسمح بتسجيل واحد)</h3>
           <div id="rc-summary" class="text-xs font-extrabold text-slate-500"></div>
         </div>
-        <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">أعطِ كل طالب كودًا واحدًا. الطالب لا يستطيع إنشاء حساب بدون كود صحيح، والكود يتوقف بعد 3 استخدامات. يمكنك تعطيل أي كود أو حذفه في أي وقت.</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">أعطِ كل طالب كودًا واحدًا. الطالب لا يستطيع إنشاء حساب بدون كود صحيح، والكود يتوقف بعد استخدام واحد. يمكنك تعطيل أي كود أو حذفه في أي وقت.</div>
         <div id="rc-feedback" class="hidden rounded-xl p-3 text-xs font-bold"></div>
         <form onsubmit="teacherGenerateCodes(event)" class="flex flex-wrap items-center gap-2">
           <input type="number" id="rc-count" min="1" max="100" value="5" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold" >
@@ -893,7 +894,7 @@
           1. أسئلة متدرجة الصعوبة (مع شرح سبب الخطأ)
         </button>
         <button onclick="switchPracticeSubTab('exam')" id="subtab-exam" class="flex-1 min-w-[200px] py-3 px-4 rounded-xl font-extrabold text-sm transition">
-          2. الاختبار النهائي التشخيصي (20 سؤالًا)
+          2. الاختبار النهائي التشخيصي
         </button>
       </div>
 
@@ -1020,9 +1021,11 @@
   <!-- ===================================================================== -->
   <script src="t1-assess-data.js?v=8"></script>
   <script src="t1-exams.js?v=4"></script>
-  <script src="3-app.v6.js?v=14"></script>
-  <script src="nav-resume.js?v=11"></script>
-  <script src="exam-persist.js?v=1"></script>
+  <script src="3-app.v6.js?v=16"></script>
+  <script src="nav-resume.js?v=12"></script>
+  <script src="exam-persist.js?v=3"></script>
   <script src="answer-lock.js?v=1"></script>
+  <script src="score-guard.js?v=4"></script>
+  <script src="video-slot.js?v=2"></script>
 </body>
 </html>
