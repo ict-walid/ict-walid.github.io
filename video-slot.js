@@ -28,6 +28,31 @@
 
   /* ---------- جهة الطالب/المعلم: كارت الفيديو داخل الدرس ---------- */
   function lessonId() { try { return appState.selectedLessonId; } catch (e) { return null; } }
+  function playHtml(info) {
+    return '<button type="button" id="vs-play" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition">▶ تشغيل الفيديو' +
+      (info && info.dur ? ' (' + esc(info.dur) + ')' : '') + '</button>' +
+      '<div class="text-xs font-bold text-slate-600 dark:text-slate-300">الفيديو بيتحمل أول ما تدوس تشغيل (ممكن ياخد ثواني حسب النت).</div>';
+  }
+  function bindPlay(card, lid) {
+    var b = card.querySelector('#vs-play');
+    if (b) b.addEventListener('click', function () { play(card, lid); });
+  }
+  function closeVideo(card, lid) {
+    var v = card.querySelector('#vs-video');
+    try {
+      var fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    } catch (e) {}
+    if (v) {
+      try { v.pause(); if (v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (e) {}
+      var u = v.src; v.removeAttribute('src'); try { v.load(); } catch (e) {}
+      if (u) { try { URL.revokeObjectURL(u); } catch (e) {} }
+    }
+    var info = (manifest && manifest[lid]) || {};
+    card.querySelector('#vs-box').innerHTML = playHtml(info);
+    bindPlay(card, lid);
+    try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
   function renderLessonCard() {
     var area = document.getElementById('lesson-content-area');
     var old = document.getElementById('vs-lesson');
@@ -43,16 +68,13 @@
     card.className = 'rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-300 dark:border-violet-700 p-4 sm:p-5 space-y-3';
     card.innerHTML =
       '<div class="text-sm sm:text-base font-extrabold text-violet-900 dark:text-violet-300">🎬 فيديو شرح الدرس</div>' +
-      '<div id="vs-box" class="space-y-2">' +
-      '<button type="button" id="vs-play" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition">▶ تشغيل الفيديو' +
-      (info.dur ? ' (' + esc(info.dur) + ')' : '') + '</button>' +
-      '<div class="text-xs font-bold text-slate-600 dark:text-slate-300">الفيديو بيتحمل أول ما تدوس تشغيل (ممكن ياخد ثواني حسب النت).</div>' +
-      '</div>';
+      '<div id="vs-box" class="space-y-2"></div>';
+    card.querySelector('#vs-box').innerHTML = playHtml(info);
     var pdfBox = null, nodes = area.querySelectorAll('[data-lf]');
     if (nodes.length) { pdfBox = nodes[0].closest('[class*="bg-sky-50"]') || nodes[0].closest('.rounded-2xl'); }
     if (pdfBox && pdfBox.parentElement) pdfBox.insertAdjacentElement('afterend', card);
     else (area.firstElementChild || area).appendChild(card);
-    card.querySelector('#vs-play').addEventListener('click', function () { play(card, lid); });
+    bindPlay(card, lid);
   }
 
   function play(card, lid) {
@@ -62,8 +84,10 @@
     lfGet(fileOf(lid)).then(function (blob) {
       var url = URL.createObjectURL(blob);
       var box = card.querySelector('#vs-box');
-      box.innerHTML = '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
+      box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
+        '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
         'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
+      box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
       var v = box.querySelector('video'); v.src = url;
     }).catch(function () {
       btn.textContent = '▶ تشغيل الفيديو'; delete btn.dataset.busy;
