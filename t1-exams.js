@@ -109,6 +109,7 @@ function examFinish(u) {
   const box = document.getElementById('exam-result'); box.classList.remove('hidden');
   box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + (m + e) + ' / ' + (mt + et) + '</div><div class="text-sm font-bold">الموضوعي: ' + m + ' / ' + mt + ' (لم تُجَب ' + (mt - ans) + ')</div><div class="text-sm font-bold">المقالي: ' + e + ' / ' + et + '</div>';
   box.scrollIntoView({behavior: 'smooth', block: 'center'});
+  if (u === 'term') t1TermCertificate(m + e, mt + et, box);
 }
 
 function renderT1Exam(u) {
@@ -140,6 +141,7 @@ function renderT1Exam(u) {
       <button onclick="t1ExamBack()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-extrabold">→ رجوع لاختيار الاختبار</button>
       <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${u === 'term' ? '🎓 اختبار شامل للترم الأول' : '📝 شامل ' + u + ' — ' + T1_EXAM_UNIT_NAME[u]}</h2>
       <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">${u === 'term' ? ex.list.length + ' سؤالًا: ' + nm + ' اختياري + ' + ne + ' مقالي — 20 سؤالًا من كل وحدة من الوحدات الأربع (15 اختياري + 5 مقالي)، موزعة على الدروس (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.' : ex.list.length + ' سؤالًا: ' + nm + ' موضوعي + ' + ne + ' مقالي، من تقييمات دروس الوحدة (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.'}</p>
+      ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 72 من 80 على الأقل (90٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
       <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">المقالي: تُحتسب الإجابة صحيحة إذا غطّت معظم المصطلحات الرئيسية للإجابة النموذجية (تقريبًا 60٪ فأكثر) أو تطابقت 90٪ تقريبًا معها. الإجابة النموذجية تظهر دائمًا. التصحيح تقريبي وليس بديلًا عن المدرس.</p>
       <button onclick="${u === 'term' ? 'showT1TermExam(true)' : 'showT1Exam(' + u + ', true)'}" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">🔀 اختبار جديد (أسئلة مختلفة)</button>
     </div>
@@ -186,6 +188,77 @@ function showT1TermExam(fresh) {
   if (appState.activeTab !== 'lessons') switchTab('lessons');
   renderLessonExplorer();
   window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/*************************************************************************
+ * شهادة التقدير على اختبار الترم الأول الشامل (80 سؤالًا)
+ * تُمنح عند الحصول على 72 من 80 على الأقل (90٪).
+ *************************************************************************/
+var T1_CERT_MIN = 72;
+function t1TermCertificate(score, total, anchor) {
+  try {
+    var old = document.getElementById('term-cert-wrap'); if (old) old.remove();
+    var oldSt = document.getElementById('term-cert-style'); if (oldSt) oldSt.remove();
+    var wrap = document.createElement('div'); wrap.id = 'term-cert-wrap'; wrap.className = 'space-y-4';
+    var name = (typeof appState !== 'undefined' && appState.studentName) ? escapeHtml(appState.studentName) : '';
+    var pct = Math.round(score * 100 / (total || 80));
+    if (score >= T1_CERT_MIN) {
+      var today = new Date().toLocaleDateString('ar-EG', {year: 'numeric', month: 'long', day: 'numeric'});
+      var st = document.createElement('style'); st.id = 'term-cert-style';
+      st.textContent = '@media print { body * { visibility: hidden !important; } #term-cert-wrap, #term-cert-wrap * { visibility: visible !important; } #term-cert-wrap { position: absolute !important; left: 0; top: 0; width: 100%; } #term-cert-wrap .no-print { display: none !important; } }';
+      document.head.appendChild(st);
+      wrap.innerHTML = `
+        <div class="no-print bg-gradient-to-l from-amber-50 via-yellow-50 to-teal-50 dark:from-amber-950/50 dark:via-slate-800 dark:to-teal-950/50 rounded-3xl p-5 border-2 border-amber-400 dark:border-amber-600 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">🏆 تهانينا! استحققت شهادة التقدير الرسمية</div>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">اكتب اسمك الثلاثي ليظهر على الشهادة ثم اضغط «طباعة شهادة التقدير»</h4>
+            </div>
+            <button onclick="window.print()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-blue-900 to-teal-700 hover:from-blue-800 hover:to-teal-600 text-white font-extrabold text-sm sm:text-base shadow-lg transition">🖨️ طباعة شهادة التقدير (PDF / طابعة)</button>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <label for="cert-live-name-input" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 shrink-0">الاسم على الشهادة:</label>
+            <input type="text" id="cert-live-name-input" value="${name}" oninput="updateCertificateNameLive(this.value)" placeholder="اكتب اسمك بالكامل هنا ليظهر فورًا داخل الشهادة..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+        <div id="printable-certificate-area" class="relative bg-white text-slate-900 rounded-3xl p-3 sm:p-5 shadow-xl border-4 border-blue-950 overflow-hidden">
+          <div class="relative border-2 border-amber-500 rounded-2xl p-6 sm:p-10 bg-gradient-to-br from-slate-50 via-white to-amber-50/40 space-y-6 text-center">
+            <div class="space-y-2 pt-2">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-950 text-amber-300 text-xs sm:text-sm font-extrabold tracking-wide" dir="ltr">✨ ICT is good with Mr/Walid ✨</div>
+              <p class="text-xs sm:text-sm font-bold text-slate-600">منصة البرمجة والذكاء الاصطناعي • الصف الثاني الثانوي (الفصل الدراسي الأول)</p>
+              <div class="pt-2">
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-blue-950 tracking-tight">شَهَادَةُ تَقْدِيرٍ وَتَفَوُّق</h2>
+                <div class="w-40 h-1.5 mx-auto mt-3 rounded-full bg-gradient-to-r from-blue-900 via-amber-500 to-teal-600"></div>
+              </div>
+            </div>
+            <div class="space-y-4 max-w-2xl mx-auto py-2">
+              <p class="text-sm sm:text-lg font-bold text-slate-700 leading-relaxed">تتقدم أسرة منصة <strong class="text-blue-950" dir="ltr">ICT is good with Mr/Walid</strong> بخالص التهنئة والتقدير إلى الطالب / الطالبة:</p>
+              <div class="py-2 px-4">
+                <div id="cert-student-name" class="text-2xl sm:text-4xl font-extrabold text-teal-800 pb-2 border-b-2 border-dashed border-amber-500 inline-block min-w-[240px] sm:min-w-[360px]">${name || 'اكتب اسمك في الخانة أعلاه ليظهر هنا'}</div>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">وذلك لتفوقه/ا العلمي واجتيازه/ا اختبار الترم الأول الشامل (80 سؤالًا) في مادة <strong>البرمجة والذكاء الاصطناعي</strong> بنجاح باهر وحصوله/ا على:</p>
+              <div class="inline-block px-5 py-2.5 rounded-2xl bg-amber-100/90 border border-amber-400 text-blue-950 font-extrabold text-sm sm:text-lg">🏅 ${score} / ${total} — بنسبة ${pct}%</div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-600">مع أطيب التمنيات بدوام التفوق والنجاح والتميز في مسيرتكم العلمية والتقنية.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center pt-6 border-t border-slate-200 max-w-3xl mx-auto">
+              <div class="text-center space-y-1"><div class="text-xs font-bold text-slate-500">تاريخ الإصدار</div><div class="text-sm font-extrabold text-slate-800">${today}</div></div>
+              <div class="flex justify-center"><div class="w-24 h-24 rounded-full border-2 border-dashed border-blue-900 flex flex-col items-center justify-center p-2 bg-blue-50/70 text-blue-950 shadow-inner"><span class="text-[10px] font-extrabold uppercase tracking-wider" dir="ltr">CERTIFIED</span><span class="text-xs font-extrabold text-teal-800 leading-tight" dir="ltr">ICT • Mr/Walid</span><span class="text-[10px] font-bold text-amber-700 mt-0.5">معتمد وموثق ★</span></div></div>
+              <div class="text-center space-y-1"><div class="text-xs font-bold text-slate-500">إشراف وتوقيع مقدم المادة</div><div class="text-base sm:text-lg font-extrabold text-blue-950 italic" dir="ltr">Mr/Walid Mahmoud</div><div class="w-32 h-0.5 mx-auto bg-blue-900/40"></div></div>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      wrap.innerHTML = `<div class="rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-right">
+          <div class="text-sm sm:text-base font-extrabold text-blue-950 dark:text-blue-200">🎯 اقتربت من شهادة التقدير الرسمية!</div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 80 على الأقل</strong> (90٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
+        </div>
+        <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">اختبار جديد ↻</button>
+      </div>`;
+    }
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    if (score >= T1_CERT_MIN) wrap.scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch (e) {}
 }
 
 function t1ExamBack() {
