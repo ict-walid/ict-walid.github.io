@@ -146,7 +146,14 @@
   function J(k) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return (v && typeof v === 'object') ? v : null; } catch (e) { return null; } }
   function put(k, v) { applying = true; try { rawSet.call(localStorage, k, JSON.stringify(v)); } catch (e) {} applying = false; }
   function collect(k) {
-    return { assess: J(AP + k.a) || {}, exams: J(EP + k.e) || {}, gq: J(GP + k.a) || {}, prog: k.prev ? (J(PKEY) || null) : null, t: Date.now() };
+    /* Firestore لا يقبل مصفوفة داخل مصفوفة: نحول عناصر list إلى نص */
+    var ex = J(EP + k.e) || {}, exs = {};
+    Object.keys(ex).forEach(function (u) {
+      var e = ex[u];
+      if (e && Array.isArray(e.list)) { e = Object.assign({}, e); e.list = e.list.map(function (r) { return Array.isArray(r) ? r.join(':') : r; }); }
+      exs[u] = e;
+    });
+    return { assess: J(AP + k.a) || {}, exams: exs, gq: J(GP + k.a) || {}, prog: k.prev ? (J(PKEY) || null) : null, t: Date.now() };
   }
   function seed(k, cx) {
     if (!cx || typeof cx !== 'object') return;
