@@ -2928,6 +2928,15 @@
       } catch (e) {}
     }
 
+    let __essayTimer = null;
+    function saveEssayDraft(id, val) {
+      (appState.solvedAssess = appState.solvedAssess || {})['essay:' + id] = String(val);
+      persistAssessLocal();
+      clearTimeout(__essayTimer);
+      __essayTimer = setTimeout(persistAssessCloud, 1200);
+    }
+    window.addEventListener('pagehide', function () { try { persistAssessLocal(); persistAssessCloud(); } catch (e) {} });
+
     function assessPick(id, picked, correct) {
       const box = document.getElementById(id + '-mc');
       if (!box || box.dataset.done) return;
@@ -2990,7 +2999,7 @@
         return `
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 space-y-2.5">
             <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">س${e.n}: ${escapeHtml(e.x.q)}</p>
-            ${isEssay ? `<textarea rows="3" placeholder="اكتب إجابتك هنا ثم قارنها بالإجابة النموذجية... (اختياري)" class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed"></textarea>` : `<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">ملف التقييمات لا يتضمن خيارات لهذا السؤال، لذلك تظهر إجابته فقط.</div>`}
+            ${isEssay ? `<textarea id="${id}-eta" oninput="saveEssayDraft('${id}', this.value)" rows="3" placeholder="اكتب إجابتك هنا ثم قارنها بالإجابة النموذجية... (اختياري)" class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml((appState.solvedAssess || {})['essay:' + id] || '')}</textarea>` : `<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">ملف التقييمات لا يتضمن خيارات لهذا السؤال، لذلك تظهر إجابته فقط.</div>`}
             <div>
               <button onclick="document.getElementById('${id}').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
                 اعرض الإجابة${isEssay ? ' النموذجية' : ''}
