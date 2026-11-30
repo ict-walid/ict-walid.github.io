@@ -542,7 +542,7 @@
         <p>منصة <strong>ICT is good with Mr/Walid</strong> هي موقع مراجعة وتعلم لمنهج <strong>البرمجة والذكاء الاصطناعي (ICT)</strong> للصف الثاني الثانوي، من إعداد وتقديم المهندس وليد محمود.</p>
         <h3 class="font-extrabold text-blue-900 dark:text-blue-300">ماذا ستجد داخل المنصة؟</h3>
         <ul class="list-disc pr-5 space-y-1">
-          <li>شرح مبسط لفصول المنهج: تكنولوجيا المعلومات والمجتمع، كيف يعمل الذكاء الاصطناعي، وHTML الدلالية وإمكانية الوصول.</li>
+          <li>شرح مبسط لفصول الترم الأول الأربعة: تكنولوجيا المعلومات والذكاء الاصطناعي، الأمن السيبراني، تطبيقات الويب، وتصميم الويب والوسائط.</li>
           <li>بطاقات مراجعة للمصطلحات مع قاموس يمكن البحث فيه.</li>
           <li>أسئلة متدرجة المستوى للتدرب بعد كل درس.</li>
           <li>اختبار نهائي وشهادة تقدير، مع حفظ تقدم كل طالب ودرجاته.</li>
@@ -727,6 +727,8 @@
     <!-- القسم 2: الشرح التفاعلي للدروس (LESSONS) -->
     <!-- ******************************************************************* -->
     <section id="section-lessons" class="tab-section hidden space-y-6 animate-fade-up">
+      <a href="#lesson-content-area" onclick="event.preventDefault();var target=document.getElementById('lesson-content-area');if(target){target.focus({preventScroll:true});target.scrollIntoView({behavior:'smooth',block:'start'});}"
+         class="lg:hidden block rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-center px-4 py-3 font-extrabold text-sm focus:outline-none focus:ring-4 focus:ring-blue-300">انتقل للدرس أو الامتحان ↓</a>
       <div id="lessons-explorer-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- الشريط الجانبي لاختيار الفصل والدرس -->
         <aside id="lessons-sidebar" class="lg:col-span-4 space-y-4">
@@ -734,7 +736,7 @@
         </aside>
 
         <!-- محتوى الدرس المحدد -->
-        <div id="lesson-content-area" class="lg:col-span-8 space-y-6">
+        <div id="lesson-content-area" tabindex="-1" style="scroll-margin-top:120px" class="lg:col-span-8 space-y-6">
           <!-- يُملأ ديناميكيًا -->
         </div>
       </div>
@@ -798,16 +800,16 @@
             2. الشبكة العصبية وكاشف الهلوسة (ف1)
           </button>
           <button onclick="selectSim('sim3')" id="sim-btn-sim3" class="sim-btn p-3 rounded-2xl text-right text-xs sm:text-sm font-extrabold border transition">
-            3. محاكي HTTPS ومختبر المصادقة 2FA (ف2)
+            3. مختبر المصادقة الثنائية 2FA (ف2)
           </button>
           <button onclick="selectSim('sim4')" id="sim-btn-sim4" class="sim-btn p-3 rounded-2xl text-right text-xs sm:text-sm font-extrabold border transition">
-            4. حاسبة مصفوفة المخاطر و DMZ (ف2)
+            4. حاسبة مصفوفة تقييم المخاطر (ف2)
           </button>
           <button onclick="selectSim('sim5')" id="sim-btn-sim5" class="sim-btn p-3 rounded-2xl text-right text-xs sm:text-sm font-extrabold border transition">
             5. رحلة طلب الويب (الطبقات الثلاث و API) (ف3)
           </button>
           <button onclick="selectSim('sim6')" id="sim-btn-sim6" class="sim-btn p-3 rounded-2xl text-right text-xs sm:text-sm font-extrabold border transition">
-            6. حاسبة CVR وتجربة مبادئ CRAP (ف4)
+            6. حاسبة معدل التحويل CVR (ف4)
           </button>
         </div>
       </div>
