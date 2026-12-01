@@ -55,6 +55,45 @@
     return pdfReady;
   }
 
+  var WM = 'م/وليد محمود';
+  function stamp(c) {
+    var x = c.getContext('2d'), w = c.width, h = c.height, fs = Math.max(18, w / 22);
+    x.save();
+    x.globalAlpha = 0.09; x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 ' + fs + 'px Cairo, Tahoma, sans-serif'; x.direction = 'rtl';
+    x.rotate(-Math.PI / 6);
+    var d = Math.sqrt(w * w + h * h), stepX = fs * 9, stepY = fs * 5;
+    for (var yy = -d; yy < d; yy += stepY)
+      for (var xx = -d; xx < d; xx += stepX) x.fillText(WM, xx + ((Math.round(yy / stepY) % 2) ? stepX / 2 : 0), yy);
+    x.restore();
+  }
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='180'><text x='150' y='90' text-anchor='middle' transform='rotate(-20 150 90)' font-family='Cairo,Tahoma,sans-serif' font-size='22' font-weight='800' fill='white' fill-opacity='0.22' stroke='black' stroke-opacity='0.08'>" + WM + "</text></svg>";
+  var wmUrl = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  function wrapVideo(v) {
+    if (v.dataset.voWrapped) return;
+    v.dataset.voWrapped = '1';
+    v.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen');
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%;background:#000;border-radius:16px;overflow:hidden';
+    v.parentNode.insertBefore(wrap, v);
+    wrap.appendChild(v);
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:' + wmUrl + ';background-repeat:repeat';
+    wrap.appendChild(ov);
+    var fb = document.createElement('button');
+    fb.type = 'button'; fb.textContent = '⛶';
+    fb.style.cssText = 'position:absolute;top:8px;left:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:18px;cursor:pointer';
+    fb.addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (wrap.requestFullscreen) wrap.requestFullscreen();
+    });
+    wrap.appendChild(fb);
+  }
+  new MutationObserver(function () {
+    var v = document.getElementById('vs-video');
+    if (v) wrapVideo(v);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
   var token = 0;
   function closeOv() {
     token++;
@@ -93,6 +132,7 @@
           c.width = vp.width; c.height = vp.height; c.style.width = w + 'px';
           body.appendChild(c);
           await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          stamp(c);
         }
       } else {
         var url = URL.createObjectURL(new Blob([f.u8], { type: f.mime }));
