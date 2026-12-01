@@ -94,6 +94,32 @@
     if (v) wrapVideo(v);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
+  function stampedUrl(url) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var c = document.createElement('canvas');
+          c.width = im.naturalWidth; c.height = im.naturalHeight;
+          c.getContext('2d').drawImage(im, 0, 0);
+          stamp(c);
+          c.toBlob(function (b) { res(b ? URL.createObjectURL(b) : url); }, 'image/jpeg', 0.92);
+        } catch (e) { res(url); }
+      };
+      im.onerror = function () { res(url); };
+      im.src = url;
+    });
+  }
+  function stampInline(img) {
+    if (img.dataset.voDone || !img.src || img.src.indexOf('blob:') !== 0) return;
+    img.dataset.voDone = '1';
+    stampedUrl(img.src).then(function (u) { img.src = u; });
+  }
+  function scanInline() {
+    document.querySelectorAll('img[data-lf-img]').forEach(stampInline);
+  }
+  new MutationObserver(scanInline).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+
   var token = 0;
   function closeOv() {
     token++;
@@ -136,9 +162,11 @@
         }
       } else {
         var url = URL.createObjectURL(new Blob([f.u8], { type: f.mime }));
+        var src = await stampedUrl(url);
+        if (my !== token) return;
         body.innerHTML = '';
         var im = document.createElement('img');
-        im.draggable = false; im.src = url;
+        im.draggable = false; im.src = src;
         body.appendChild(im);
       }
     } catch (e) {
