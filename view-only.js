@@ -1,0 +1,131 @@
+/* عرض فقط: الملفات (PDF وصور) بتتعرض جوه الصفحة بدون زر تحميل أو طباعة */
+(function () {
+  'use strict';
+  var PDFJS_VER = '3.11.174';
+  var BASE = window.__VO_BASE || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+  var st = document.createElement('style');
+  st.textContent =
+    '[data-lf][data-mode="download"]{display:none!important}' +
+    '#vo-ov{position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;flex-direction:column;direction:rtl;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+    '#vo-ov .vo-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1e293b;color:#fff;font-family:Cairo,sans-serif;font-weight:800;font-size:14px}' +
+    '#vo-ov .vo-bar button{background:#dc2626;color:#fff;border:0;border-radius:12px;padding:8px 16px;font-weight:800;font-family:inherit;cursor:pointer}' +
+    '#vo-ov .vo-body{flex:1;overflow:auto;padding:12px;text-align:center;-webkit-overflow-scrolling:touch}' +
+    '#vo-ov canvas,#vo-ov img{max-width:100%;height:auto;display:block;margin:0 auto 12px;background:#fff;border-radius:6px;pointer-events:none;-webkit-user-drag:none}' +
+    '#vo-ov .vo-msg{color:#e2e8f0;font-family:Cairo,sans-serif;padding:30px;font-weight:700}' +
+    'img[data-lf-img]{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none}' +
+    '@media print{body{display:none!important}}';
+  document.head.appendChild(st);
+
+  var blobCache = {};
+  function lfGet(file) {
+    if (blobCache[file]) return blobCache[file];
+    var cs = window.cloudStore;
+    var id = function (i) { return file.replace(/[^A-Za-z0-9-]/g, '_') + '__' + i; };
+    var ref = function (i) { return cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'lessonFiles', id(i)); };
+    blobCache[file] = cs.getDoc(ref(0)).then(function (first) {
+      if (!first.exists()) throw new Error('missing');
+      var m = first.data();
+      return Promise.all(Array.from({ length: m.n - 1 }, function (_, k) { return cs.getDoc(ref(k + 1)); })).then(function (rest) {
+        var b64 = [m.d].concat(rest.map(function (r) { return r.data().d; })).join('');
+        var bin = atob(b64), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return { u8: u8, mime: m.mime };
+      });
+    });
+    blobCache[file].catch(function () { delete blobCache[file]; });
+    return blobCache[file];
+  }
+
+  var pdfReady = null;
+  function loadPdfJs() {
+    if (pdfReady) return pdfReady;
+    pdfReady = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = BASE + 'pdf.min.js';
+      s.onload = function () {
+        fetch(BASE + 'pdf.worker.min.js').then(function (r) { return r.text(); }).then(function (t) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+          res(window.pdfjsLib);
+        }).catch(rej);
+      };
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    pdfReady.catch(function () { pdfReady = null; });
+    return pdfReady;
+  }
+
+  var token = 0;
+  function closeOv() {
+    token++;
+    var o = document.getElementById('vo-ov');
+    if (o) o.remove();
+    document.body.style.overflow = '';
+  }
+  function openOv(title) {
+    closeOv();
+    var o = document.createElement('div');
+    o.id = 'vo-ov';
+    o.innerHTML = '<div class="vo-bar"><span></span><button type="button">✕ إغلاق</button></div><div class="vo-body"><div class="vo-msg">... جاري التحميل</div></div>';
+    o.querySelector('span').textContent = title || '';
+    o.querySelector('button').addEventListener('click', closeOv);
+    document.body.appendChild(o);
+    document.body.style.overflow = 'hidden';
+    return o.querySelector('.vo-body');
+  }
+
+  async function show(file, title) {
+    var body = openOv(title), my = token;
+    try {
+      var f = await lfGet(file);
+      if (my !== token) return;
+      if (/pdf/i.test(f.mime)) {
+        var lib = await loadPdfJs();
+        var doc = await lib.getDocument({ data: f.u8.slice() }).promise;
+        body.innerHTML = '';
+        var w = Math.min(body.clientWidth - 24, 1000), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (var p = 1; p <= doc.numPages; p++) {
+          if (my !== token) return;
+          var page = await doc.getPage(p);
+          var base = page.getViewport({ scale: 1 });
+          var vp = page.getViewport({ scale: (w / base.width) * dpr });
+          var c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height; c.style.width = w + 'px';
+          body.appendChild(c);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        }
+      } else {
+        var url = URL.createObjectURL(new Blob([f.u8], { type: f.mime }));
+        body.innerHTML = '';
+        var im = document.createElement('img');
+        im.draggable = false; im.src = url;
+        body.appendChild(im);
+      }
+    } catch (e) {
+      if (my === token) body.innerHTML = '<div class="vo-msg">تعذر عرض الملف. تأكد إنك مسجل دخول وجرب تاني.</div>';
+    }
+  }
+
+  /* التقاط الضغط قبل كود المنصة القديم (اللي كان بيفتح/يحمل الملف) */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest && ev.target.closest('[data-lf]');
+    if (!el) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if (el.getAttribute('data-mode') === 'view') {
+      var t = el.closest('.space-y-2');
+      var lab = t && t.querySelector('div');
+      show(el.getAttribute('data-lf'), lab ? lab.textContent.trim() : '');
+    }
+  }, true);
+
+  /* منع كليك يمين / حفظ / طباعة / سحب الصور داخل الملفات */
+  function inFile(t) { return t && t.closest && (t.closest('#vo-ov') || t.closest('img[data-lf-img]')); }
+  document.addEventListener('contextmenu', function (e) { if (inFile(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('dragstart', function (e) { if (inFile(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('keydown', function (e) {
+    if (document.getElementById('vo-ov')) {
+      if (e.key === 'Escape') closeOv();
+      if ((e.ctrlKey || e.metaKey) && /^[spu]$/i.test(e.key)) e.preventDefault();
+    }
+  }, true);
+})();
