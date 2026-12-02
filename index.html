@@ -979,13 +979,13 @@
 
           <!-- رسالة تنبيه مخصصة بدل alert() في حال وجود أسئلة غير مجابة -->
           <div id="exam-warning-box" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 p-4 text-amber-900 dark:text-amber-200 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span id="exam-warning-text">لم تقم بالإجابة عن جميع الأسئلة بعد. هل ترغب في تسليم الاختبار على أي حال؟</span>
+            <span id="exam-warning-text">لا يمكن تسليم الامتحان قبل الإجابة على جميع الأسئلة.</span>
             <div class="flex gap-2 shrink-0">
               <button onclick="hideExamWarning()" class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 font-bold text-xs">
                 مراجعة الأسئلة
               </button>
-              <button onclick="gradeFinalExam(true)" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-bold text-xs">
-                تأكيد التسليم الآن
+              <button id="exam-warning-confirm" onclick="gradeFinalExam(true)" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-bold text-xs">
+                تأكيد التسليم
               </button>
             </div>
           </div>
@@ -1024,12 +1024,14 @@
   <!-- البيانات التعليمية والمنطق البرمجي التفاعلي (JavaScript) -->
   <!-- ===================================================================== -->
   <script src="t1-assess-data.js?v=9"></script>
-  <script src="t1-exams.js?v=6"></script>
-  <script src="3-app.v6.js?v=19"></script>
-  <script src="nav-resume.js?v=13"></script>
-  <script src="exam-persist.js?v=3"></script>
-  <script src="answer-lock.js?v=1"></script>
-  <script src="score-guard.js?v=4"></script>
+  <script src="essay-keys.js?v=1"></script>
+  <script src="essay-grader.js?v=1"></script>
+  <script src="t1-exams.js?v=7"></script>
+  <script src="3-app.v6.js?v=20"></script>
+  <script src="nav-resume.js?v=14"></script>
+  <script src="exam-persist.js?v=4"></script>
+  <script src="answer-lock.js?v=2"></script>
+  <script src="score-guard.js?v=5"></script>
   <script src="video-slot.js?v=5"></script>
   <script src="view-only.js?v=5"></script>
 </body>
