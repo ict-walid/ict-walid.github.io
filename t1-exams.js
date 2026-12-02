@@ -88,28 +88,55 @@ function examPick(u, i, picked) {
   fb.textContent = picked === m.correct ? '✔ إجابة صحيحة' : '✘ إجابة غير صحيحة — الإجابة الصحيحة: ' + ['أ', 'ب', 'ج', 'د'][m.correct] + ') ' + m.opts[m.correct];
 }
 
-function examCheckEssay(u, i) {
+function examEssayEach(ex) { const n = ex.list.filter(it => it.type === 'essay').length; return n ? 25 / n : 0; }
+function examMcqEach(ex) { const n = ex.list.filter(it => it.type === 'mcq').length; return n ? 25 / n : 0; }
+function examRound(v) { return Math.round(v * 100) / 100; }
+async function examCheckEssay(u, i) {
   const ex = window.__t1ex[u]; const it = ex.list[i];
+  if (ex.res[it.id]) return ex.res[it.id].g;
   const val = (document.getElementById(it.id + '-ta') || {}).value || '';
-  const g = t1Grade(val, it.x.a); ex.res[it.id] = {ok: g.ok, g};
   const fb = document.getElementById(it.id + '-fb'); fb.classList.remove('hidden');
-  const pct = Math.round(Math.max(g.cover, g.dice) * 100);
-  fb.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line ' + (g.ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200' : 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700 text-red-900 dark:text-red-200');
-  fb.textContent = (g.ok ? '✔ تُحتسب صحيحة' : (val.trim() ? '✘ لا تُحتسب صحيحة' : '✘ لم تكتب إجابة')) + ' (تطابق تقريبي ' + pct + '٪ مع الإجابة النموذجية)\n\nالإجابة النموذجية:\n' + it.x.a;
+  const red = 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700 text-red-900 dark:text-red-200';
+  const green = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200';
+  fb.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line ';
+  if (t1Terms(val).length < 3) { fb.className += red; fb.textContent = 'يرجى كتابة إجابتك'; return null; }
+  ex.ans = ex.ans || {}; ex.ans[i] = val;
+  const g = essayGrade(it.lid, it.x, val);
+  ex.res[it.id] = {ok: g.ok, g};
+  const pct = Math.round(g.score * 100), each = examEssayEach(ex);
+  fb.className += g.ok ? green : red;
+  fb.textContent = (g.ok ? '✔ تُحتسب صحيحة' : '✘ الدرجة بحسب ما غطّيت') + ' — غطّيت ' + g.matched + ' من ' + (g.total || g.needed) + ' عناصر (' + pct + '٪) — الدرجة: ' + examRound(g.score * each) + ' من ' + examRound(each) + '\n\nالإجابة النموذجية:\n' + it.x.a;
   const ta = document.getElementById(it.id + '-ta'); if (ta) ta.readOnly = true;
   const bt = document.getElementById(it.id + '-bt'); if (bt) bt.classList.add('hidden');
+  return g;
 }
 
-function examFinish(u) {
+async function examFinish(u, force) {
   const ex = window.__t1ex[u]; if (ex.finished) return;
-  ex.list.forEach((it, i) => { if (it.type === 'essay' && !ex.res[it.id]) examCheckEssay(u, i); });
+  for (let i = 0; i < ex.list.length; i++) {
+    const it = ex.list[i]; if (ex.res[it.id]) continue;
+    if (it.type === 'essay') {
+      const ta = document.getElementById(it.id + '-ta');
+      const v = ta ? ta.value : ((ex.ans && ex.ans[i]) || '');
+      if (t1Terms(v).length >= 3) { await examCheckEssay(u, i); continue; }
+    }
+    if (force) continue;
+    const box0 = document.getElementById('exam-result'); box0.classList.remove('hidden');
+    box0.innerHTML = '<div class="text-base font-extrabold">⚠ لا يمكن تسليم الاختبار قبل الإجابة على جميع الأسئلة.</div><div class="text-sm font-bold">راجع السؤال رقم ' + (i + 1) + ' (' + (it.type === 'mcq' ? 'موضوعي' : 'مقالي') + ') وأجب عنه أولًا.</div>';
+    const el = document.getElementById(it.id + '-ta') || document.getElementById(it.id + '-mc');
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    return;
+  }
   ex.finished = true;
-  let m = 0, e = 0, mt = 0, et = 0, ans = 0;
-  ex.list.forEach(it => { const r = ex.res[it.id]; if (it.type === 'mcq') { mt++; if (r) ans++; if (r && r.ok) m++; } else { et++; if (r && r.ok) e++; } });
+  let mcqRight = 0, mt = 0, essaySum = 0, et = 0;
+  ex.list.forEach(it => { const r = ex.res[it.id]; if (it.type === 'mcq') { mt++; if (r && r.ok) mcqRight++; } else { et++; if (r && r.g) essaySum += r.g.score; } });
+  const mcqMarks = mt ? mcqRight * (25 / mt) : 0, essayMarks = et ? essaySum * (25 / et) : 0;
+  const total = examRound(mcqMarks + essayMarks);
+  ex.marks = {ver: 2, total: total, mcq: examRound(mcqMarks), essay: examRound(essayMarks), max: 50, mcqRight: mcqRight, mt: mt, essaySum: examRound(essaySum), et: et};
   const box = document.getElementById('exam-result'); box.classList.remove('hidden');
-  box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + (m + e) + ' / ' + (mt + et) + '</div><div class="text-sm font-bold">الموضوعي: ' + m + ' / ' + mt + ' (لم تُجَب ' + (mt - ans) + ')</div><div class="text-sm font-bold">المقالي: ' + e + ' / ' + et + '</div>';
+  box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + total + ' / 50</div><div class="text-sm font-bold">الموضوعي: ' + ex.marks.mcq + ' / 25 (' + mcqRight + ' من ' + mt + ' سؤالًا)</div><div class="text-sm font-bold">المقالي: ' + ex.marks.essay + ' / 25</div>';
   box.scrollIntoView({behavior: 'smooth', block: 'center'});
-  if (u === 'term') t1TermCertificate(m + e, mt + et, box);
+  if (u === 'term') t1TermCertificate(total, 50, box);
 }
 
 function renderT1Exam(u) {
@@ -141,8 +168,8 @@ function renderT1Exam(u) {
       <button onclick="t1ExamBack()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-extrabold">→ رجوع لاختيار الاختبار</button>
       <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${u === 'term' ? '🎓 اختبار شامل للترم الأول' : '📝 شامل ' + u + ' — ' + T1_EXAM_UNIT_NAME[u]}</h2>
       <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">${u === 'term' ? ex.list.length + ' سؤالًا: ' + nm + ' اختياري + ' + ne + ' مقالي — 20 سؤالًا من كل وحدة من الوحدات الأربع (15 اختياري + 5 مقالي)، موزعة على الدروس (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.' : ex.list.length + ' سؤالًا: ' + nm + ' موضوعي + ' + ne + ' مقالي، من تقييمات دروس الوحدة (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.'}</p>
-      ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 76 من 80 على الأقل (95٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
-      <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">المقالي: تُحتسب الإجابة صحيحة إذا غطّت معظم المصطلحات الرئيسية للإجابة النموذجية (تقريبًا 60٪ فأكثر) أو تطابقت 90٪ تقريبًا معها. الإجابة النموذجية تظهر دائمًا. التصحيح تقريبي وليس بديلًا عن المدرس.</p>
+      ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 47.5 من 50 على الأقل (95٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
+      <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الدرجة من 50: ٢٥ للموضوعي و٢٥ للمقالي. المقالي يُصحح بالعناصر: لكل سؤال عناصر مطلوبة بصيغ مقبولة متعددة، وتأخذ درجتك على قدر ما تغطيه منها بأي صياغة صحيحة. الإجابة النموذجية تظهر بعد كتابة إجابتك فقط، ولا يمكن تسليم الاختبار قبل الإجابة على جميع الأسئلة. التصحيح الآلي تقريبي وليس بديلًا عن المدرس.</p>
       <button onclick="${u === 'term' ? 'showT1TermExam(true)' : 'showT1Exam(' + u + ', true)'}" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">🔀 اختبار جديد (أسئلة مختلفة)</button>
     </div>
     <div class="text-sm font-extrabold text-blue-900 dark:text-blue-300">القسم الأول: أسئلة موضوعية (${nm})</div>
@@ -194,7 +221,7 @@ function showT1TermExam(fresh) {
  * شهادة التقدير على اختبار الترم الأول الشامل (80 سؤالًا)
   * تُمنح عند الحصول على 76 من 80 على الأقل (95٪).
  *************************************************************************/
-var T1_CERT_MIN = 76;
+var T1_CERT_MIN = 47.5;
 function t1TermCertificate(score, total, anchor) {
   try {
     var old = document.getElementById('term-cert-wrap'); if (old) old.remove();
@@ -251,7 +278,7 @@ function t1TermCertificate(score, total, anchor) {
       wrap.innerHTML = `<div class="rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="space-y-1 text-center sm:text-right">
           <div class="text-sm sm:text-base font-extrabold text-blue-950 dark:text-blue-200">🎯 اقتربت من شهادة التقدير الرسمية!</div>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 80 على الأقل</strong> (95٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 50 على الأقل</strong> (95٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
         </div>
         <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">اختبار جديد ↻</button>
       </div>`;
