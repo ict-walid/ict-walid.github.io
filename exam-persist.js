@@ -132,7 +132,7 @@
   };
   var lo = window.logoutUser;
   if (typeof lo === 'function') window.logoutUser = function () {
-    var id = uid(); try { if (id) localStorage.removeItem(PFX + id); } catch (e) {}
+    var id = uid(); try { if (id && id !== 'preview') localStorage.removeItem(PFX + id); } catch (e) {} /* preview exam state survives logout/refresh */
     window.__t1ex = {};
     return lo.apply(this, arguments);
   };
