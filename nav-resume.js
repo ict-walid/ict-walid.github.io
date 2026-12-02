@@ -43,7 +43,7 @@
       var u = appState.currentUser;
       if (u && u.username === 'mr_walid_preview') localStorage.setItem(PKEY, JSON.stringify({
         c: appState.completedLessons, m: appState.masteredCards, p: appState.solvedPractice,
-        s: appState.examScore, n: appState.examCorrectCount }));
+        s: appState.examScore, n: appState.examCorrectCount, a: appState.solvedAssess }));
     } catch (e) {}
     return r;
   };
@@ -66,7 +66,8 @@
       try {
         var pp = JSON.parse(localStorage.getItem(PKEY) || 'null');
         if (pp) rec = Object.assign({}, rec, { completedLessons: pp.c || [], masteredCards: pp.m || [], solvedPractice: pp.p || [],
-          examScore: pp.s == null ? null : pp.s, examCorrectCount: pp.n == null ? null : pp.n });
+          examScore: pp.s == null ? null : pp.s, examCorrectCount: pp.n == null ? null : pp.n,
+          solvedAssess: pp.a || rec.solvedAssess || {} });
         arguments[0] = rec;
       } catch (e) {}
     }
