@@ -91,3 +91,42 @@ document.addEventListener('click', function (ev) {
     ta.focus();
   }
 }, true);
+
+/* ===== Final exam submit gate (wraps 3-app.v6.js gradeFinalExam) =====
+   - Unanswered questions: hard block, no submit path shown.
+   - All answered: show "متأكد انك عايز تسلم؟" confirm; confirm calls gradeFinalExam(true) -> original. */
+(function () {
+  function wrapFinalExam() {
+    if (typeof window.gradeFinalExam !== 'function') return false;
+    if (window.gradeFinalExam.__answerLockWrapped) return true;
+    var orig = window.gradeFinalExam;
+    var wrapped = function (forceSubmit) {
+      var answered = (typeof appState !== 'undefined' && appState.examAnswers) ? Object.keys(appState.examAnswers).length : 0;
+      var total = (typeof FINAL_EXAM_QUESTIONS !== 'undefined' && FINAL_EXAM_QUESTIONS.length) ? FINAL_EXAM_QUESTIONS.length : 20;
+      if (forceSubmit) return orig(true);
+      var box = document.getElementById('exam-warning-box');
+      var txt = document.getElementById('exam-warning-text');
+      var confirmBtn = document.getElementById('exam-warning-confirm');
+      if (answered < total) {
+        if (txt) txt.textContent = 'لا يمكن تسليم الامتحان قبل الإجابة على جميع الأسئلة — أجبت عن ' + answered + ' من أصل ' + total + ' سؤالًا. راجع الأسئلة المتبقية وأجب عنها أولًا.';
+        if (confirmBtn) confirmBtn.classList.add('hidden');
+        if (box) box.classList.remove('hidden');
+        return;
+      }
+      if (txt) txt.textContent = 'أجبت عن كل الأسئلة (' + total + ' من ' + total + '). متأكد انك عايز تسلم؟';
+      if (confirmBtn) confirmBtn.classList.remove('hidden');
+      if (box) box.classList.remove('hidden');
+      return;
+    };
+    wrapped.__answerLockWrapped = true;
+    window.gradeFinalExam = wrapped;
+    return true;
+  }
+  if (!wrapFinalExam()) {
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (wrapFinalExam() || tries > 40) clearInterval(t);
+    }, 250);
+  }
+})();
