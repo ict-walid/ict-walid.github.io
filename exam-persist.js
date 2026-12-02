@@ -80,6 +80,12 @@
       if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; }
       var replay = null;
       if (s && !mem) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
+      else if (!fresh && mem && !mem.finished) {
+        /* الاختبار محمّل بالفعل في الذاكرة (مثلًا بعد استعادة الجلسة): أعد رسم إجاباته على الصفحة الجديدة */
+        replay = { finished: false, res: {}, ans: mem.ans || {} };
+        mem.list.forEach(function (it, i) { var rr = mem.res[it.id]; if (rr) replay.res[i] = it.type === 'mcq' ? rr.picked : 'c'; });
+        mem.res = {};
+      }
       var r = f.apply(this, args);
       if (replay) {
         var ex = window.__t1ex[u];
@@ -98,6 +104,33 @@
     };
   }
   wrapShow('showT1Exam'); wrapShow('showT1TermExam', 'term');
+  /* عند إعادة رسم صفحة الاختبار مباشرة (استعادة الجلسة بعد تحديث الصفحة) بدون المرور بـ showT1Exam:
+     renderT1Exam كان يبني اختبارًا جديدًا يمسح المحفوظ؛ الآن يستعيد المحفوظ أولًا ثم يعيد رسم الإجابات */
+  var origRenderT1 = window.renderT1Exam;
+  if (typeof origRenderT1 === 'function') window.renderT1Exam = function (u) {
+    var k = String(u), replay = null;
+    if (uid() && !(window.__t1ex && window.__t1ex[k])) {
+      var all = load(); var s = all && all[k];
+      if (s && Date.now() - s.t <= MAX_AGE) { try { window.__t1ex[k] = rebuild(k, s); replay = s; } catch (e) { delete window.__t1ex[k]; replay = null; } }
+    }
+    var html = origRenderT1.apply(this, arguments);
+    if (replay) setTimeout(function () {
+      try {
+        var ex = window.__t1ex[k]; if (!ex) return;
+        ex.ans = replay.ans || {};
+        ex.list.forEach(function (it, i) {
+          if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
+        });
+        ex.list.forEach(function (it, i) {
+          var v = replay.res[i]; if (v === undefined) return;
+          if (it.type === 'mcq') examPick(k, i, v); else examCheckEssay(k, i);
+        });
+        if (replay.finished) examFinish(k, true);
+        save(k);
+      } catch (e) {}
+    }, 0);
+    return html;
+  };
   ['examPick', 'examCheckEssay', 'examFinish'].forEach(function (n) {
     var f = window[n]; if (typeof f !== 'function') return;
     window[n] = function (u) { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') return r.then(function (v) { save(u); return v; }); save(u); return r; };
