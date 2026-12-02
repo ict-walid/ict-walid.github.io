@@ -69,3 +69,25 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 
 /* Term 2: visible show/hide label on expandable answer blocks */
 (function(){var S='display:inline-block;flex:none;margin-inline-start:.75rem;padding:.375rem .875rem;border-radius:.75rem;background:#f59e0b;color:#020617;font-size:.75rem;font-weight:800;white-space:nowrap';var SHOW='اعرض الإجابة النموذجية',HIDE='إخفاء الإجابة';function lab(d){var l=d.querySelector(':scope>summary>.ict-t2lbl');if(l)l.textContent=d.open?HIDE:SHOW}function dec(r){(r||document).querySelectorAll('details.border-amber-300:not([data-ictl])').forEach(function(d){var s=d.querySelector(':scope>summary');if(!s)return;d.dataset.ictl='1';s.style.cssText+=';display:flex;align-items:center;justify-content:space-between;gap:.5rem';var b=document.createElement('span');b.className='ict-t2lbl';b.style.cssText=S;s.appendChild(b);lab(d)})}document.addEventListener('toggle',function(e){if(e.target&&e.target.matches&&e.target.matches('details[data-ictl]'))lab(e.target)},true);new MutationObserver(function(){dec()}).observe(document.documentElement,{childList:true,subtree:true});dec()})();
+
+/* بوابة "اعرض الإجابة النموذجية" للمقالي: اكتب إجابتك أولًا وإلا تظهر "يرجى كتابة إجابتك" */
+document.addEventListener('click', function (ev) {
+  var b = ev.target && ev.target.closest && ev.target.closest('button');
+  if (!b) return;
+  var m = (b.getAttribute('onclick') || '').match(/getElementById\('([^']+)'\)\.classList\.toggle\('hidden'\)/);
+  if (!m) return;
+  var id = m[1], ta = document.getElementById(id + '-eta');
+  if (!ta) return;
+  var ans = document.getElementById(id);
+  if (!ans || !ans.classList.contains('hidden')) { var w0 = document.getElementById(id + '-need'); if (w0) w0.remove(); return; }
+  if (typeof t1Terms === 'function' ? t1Terms(ta.value || '').length < 3 : !(ta.value || '').trim()) {
+    ev.stopPropagation(); ev.preventDefault();
+    if (!document.getElementById(id + '-need')) {
+      var warn = document.createElement('div'); warn.id = id + '-need';
+      warn.className = 'p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-700 text-red-900 dark:text-red-200 text-xs font-extrabold';
+      warn.textContent = 'يرجى كتابة إجابتك';
+      b.parentNode.appendChild(warn);
+    }
+    ta.focus();
+  }
+}, true);
