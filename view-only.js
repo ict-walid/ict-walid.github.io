@@ -69,6 +69,30 @@
   }
   var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='180'><text x='150' y='90' text-anchor='middle' transform='rotate(-20 150 90)' font-family='Cairo,Tahoma,sans-serif' font-size='22' font-weight='800' fill='white' fill-opacity='0.22' stroke='black' stroke-opacity='0.08'>" + WM + "</text></svg>";
   var wmUrl = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  var wmOverlays = [];
+  /* خط مميز للعلامة المائية على الفيديو (Aref Ruqaa): بيترسم على canvas ويتحول لصورة */
+  (function () {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap';
+    document.head.appendChild(l);
+    var spec = '700 34px "Aref Ruqaa"';
+    var ready = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load(spec, WM), new Promise(function (r) { setTimeout(r, 6000); })]) : Promise.resolve();
+    ready.then(function () {
+      if (!document.fonts.check(spec, WM)) return;
+      var k = 2, c = document.createElement('canvas');
+      c.width = 320 * k; c.height = 200 * k;
+      var x = c.getContext('2d');
+      x.scale(k, k);
+      x.translate(160, 100); x.rotate(-Math.PI / 9);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+      x.font = spec;
+      x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,0.16)'; x.strokeText(WM, 0, 0);
+      x.fillStyle = 'rgba(255,255,255,0.30)'; x.fillText(WM, 0, 0);
+      wmUrl = 'url("' + c.toDataURL('image/png') + '")';
+      wmOverlays.forEach(function (o) { o.style.backgroundImage = wmUrl; o.style.backgroundSize = '320px 200px'; });
+    }).catch(function () {});
+  })();
   function wrapVideo(v) {
     if (v.dataset.voWrapped) return;
     v.dataset.voWrapped = '1';
@@ -79,6 +103,8 @@
     wrap.appendChild(v);
     var ov = document.createElement('div');
     ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:' + wmUrl + ';background-repeat:repeat';
+    if (wmUrl.indexOf('image/png') > 0) ov.style.backgroundSize = '320px 200px';
+    wmOverlays.push(ov);
     wrap.appendChild(ov);
     var fb = document.createElement('button');
     fb.type = 'button'; fb.textContent = '⛶';
@@ -146,7 +172,7 @@
       if (my !== token) return;
       if (/pdf/i.test(f.mime)) {
         var lib = await loadPdfJs();
-        var doc = await lib.getDocument({ data: f.u8.slice() }).promise;
+        var doc = await lib.getDocument({ data: f.u8.slice(), disableFontFace: true }).promise;
         body.innerHTML = '';
         var w = Math.min(body.clientWidth - 24, 1000), dpr = Math.min(window.devicePixelRatio || 1, 2);
         for (var p = 1; p <= doc.numPages; p++) {
