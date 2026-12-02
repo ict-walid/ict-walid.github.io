@@ -36,8 +36,9 @@
       var cu = appState.currentUser;
       var logs = Object.assign({}, cu.examLog || {});
       var scores = Object.assign({}, cu.examScores || {});
-      logs[u] = { t: Date.now(), list: list, res: res, ans: ans };
-      scores[u] = { s: score, n: ex.list.length, t: Date.now() };
+      var mk = ex.marks || null;
+      logs[u] = { t: Date.now(), list: list, res: res, ans: ans, ver: mk ? 2 : 1 };
+      scores[u] = mk ? { s: mk.total, n: 50, t: Date.now(), ver: 2 } : { s: score, n: ex.list.length, t: Date.now() };
       cu.examLog = logs; cu.examScores = scores;
       saveState();
     } catch (e) {}
@@ -48,6 +49,7 @@
     if (typeof f !== 'function' || f.__sg) return;
     window.examFinish = function (u) {
       var r = f.apply(this, arguments);
+      if (r && typeof r.then === 'function') return r.then(function (v) { logUnit(u); return v; });
       logUnit(u);
       return r;
     };
@@ -77,6 +79,18 @@
   /* ---------- جهة المعلم: إعادة حساب الدرجة ومقارنتها ---------- */
   function recomputeUnit(log) {
     var s = 0, n = log.list.length;
+    if (log.ver === 2) {
+      var mt = 0, mc = 0, esum = 0, et = 0;
+      for (var i2 = 0; i2 < n; i2++) {
+        var r2 = log.list[i2]; if (typeof r2 === 'string') r2 = r2.split(':');
+        var arr2 = T1_ASSESS[r2[1]], x2 = arr2 && arr2[r2[2]];
+        if (!x2) return null;
+        if (r2[0] === 'm') { mt++; var p2 = log.res ? log.res[i2] : undefined; if (typeof p2 === 'number' && x2.mcq && p2 === x2.mcq.correct) mc++; }
+        else { et++; var a2 = log.ans ? log.ans[i2] : ''; if (a2 && typeof essayGrade === 'function') esum += essayGrade(r2[1], x2, a2).score; }
+      }
+      s = Math.round(((mt ? mc * 25 / mt : 0) + (et ? esum * 25 / et : 0)) * 100) / 100;
+      return { s: s, n: 50 };
+    }
     for (var i = 0; i < n; i++) {
       var r = log.list[i]; if (typeof r === 'string') r = r.split(':');
       var arr = T1_ASSESS[r[1]], x = arr && arr[r[2]];
