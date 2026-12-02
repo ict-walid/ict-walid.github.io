@@ -31,7 +31,7 @@
   ['switchTab', 'renderLessonExplorer', 'switchPracticeSubTab', 't2Go', 'showT1Exam', 'showT1TermExam'].forEach(wrap);
   var origLogout = window.logoutUser;
   if (typeof origLogout === 'function') window.logoutUser = function () {
-    try { sessionStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch (e) {}
+    try { sessionStorage.removeItem(KEY); } catch (e) {} /* PKEY (preview progress) survives logout so Ctrl+F5 never loses it */
     return origLogout.apply(this, arguments);
   };
   /* معاينة المعلم: حفظ التقدم المحلي واستعادته */
