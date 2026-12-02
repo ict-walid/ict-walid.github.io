@@ -89,7 +89,7 @@ document.addEventListener('click', function (ev) {
       b.parentNode.appendChild(warn);
     }
     ta.focus();
-  }
+  } else { var w1 = document.getElementById(id + '-need'); if (w1) w1.remove(); }
 }, true);
 
 /* ===== Final exam submit gate (wraps 3-app.v6.js gradeFinalExam) =====
