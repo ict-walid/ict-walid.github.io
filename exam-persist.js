@@ -4,7 +4,8 @@
   function uid() {
     try {
       var u = appState.currentUser;
-      if (!u || appState.isTeacherMode || u.username === 'mr_walid_preview') return (u && u.username === 'mr_walid_preview') ? 'preview' : null;
+      if (appState.isTeacherMode || (u && u.username === 'mr_walid_preview')) return 'preview';
+      if (!u) return null;
       return String(u.uid || u.username || '');
     } catch (e) { return null; }
   }
@@ -90,7 +91,7 @@
           var v = replay.res[i]; if (v === undefined) return;
           if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
         });
-        if (replay.finished) { examFinish(u); window.scrollTo(0, 0); }
+        if (replay.finished) { examFinish(u, true); window.scrollTo(0, 0); }
       }
       save(u);
       return r;
@@ -99,7 +100,7 @@
   wrapShow('showT1Exam'); wrapShow('showT1TermExam', 'term');
   ['examPick', 'examCheckEssay', 'examFinish'].forEach(function (n) {
     var f = window[n]; if (typeof f !== 'function') return;
-    window[n] = function (u) { var r = f.apply(this, arguments); save(u); return r; };
+    window[n] = function (u) { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') return r.then(function (v) { save(u); return v; }); save(u); return r; };
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || !t.id || !/-ta$/.test(t.id)) return;
