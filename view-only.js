@@ -67,7 +67,7 @@
       for (var xx = -d; xx < d; xx += stepX) x.fillText(WM, xx + ((Math.round(yy / stepY) % 2) ? stepX / 2 : 0), yy);
     x.restore();
   }
-  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='180'><text x='150' y='90' text-anchor='middle' transform='rotate(-20 150 90)' font-family='Cairo,Tahoma,sans-serif' font-size='22' font-weight='800' fill='white' fill-opacity='0.22' stroke='black' stroke-opacity='0.08'>" + WM + "</text></svg>";
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='360'><g font-family='Cairo,Tahoma,sans-serif' font-size='22' font-weight='800' fill='white' fill-opacity='0.22' stroke='black' stroke-opacity='0.08' text-anchor='middle'><text x='450' y='90' transform='rotate(-20 450 90)'>" + WM + "</text><text x='150' y='270' transform='rotate(-20 150 270)'>" + WM + "</text></g></svg>";
   var wmUrl = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   var wmOverlays = [];
   /* خط مميز للعلامة المائية على الفيديو (Aref Ruqaa): بيترسم على canvas ويتحول لصورة */
@@ -81,16 +81,20 @@
     ready.then(function () {
       if (!document.fonts.check(spec, WM)) return;
       var k = 2, c = document.createElement('canvas');
-      c.width = 320 * k; c.height = 200 * k;
+      c.width = 640 * k; c.height = 400 * k;
       var x = c.getContext('2d');
       x.scale(k, k);
-      x.translate(160, 100); x.rotate(-Math.PI / 9);
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
       x.font = spec;
-      x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,0.16)'; x.strokeText(WM, 0, 0);
-      x.fillStyle = 'rgba(255,255,255,0.30)'; x.fillText(WM, 0, 0);
+      [[480, 100], [160, 300]].forEach(function (p) {
+        x.save();
+        x.translate(p[0], p[1]); x.rotate(-Math.PI / 9);
+        x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,0.16)'; x.strokeText(WM, 0, 0);
+        x.fillStyle = 'rgba(255,255,255,0.30)'; x.fillText(WM, 0, 0);
+        x.restore();
+      });
       wmUrl = 'url("' + c.toDataURL('image/png') + '")';
-      wmOverlays.forEach(function (o) { o.style.backgroundImage = wmUrl; o.style.backgroundSize = '320px 200px'; });
+      wmOverlays.forEach(function (o) { o.style.backgroundImage = wmUrl; o.style.backgroundSize = '640px 400px'; });
     }).catch(function () {});
   })();
   function wrapVideo(v) {
@@ -103,7 +107,7 @@
     wrap.appendChild(v);
     var ov = document.createElement('div');
     ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:' + wmUrl + ';background-repeat:repeat';
-    if (wmUrl.indexOf('image/png') > 0) ov.style.backgroundSize = '320px 200px';
+    if (wmUrl.indexOf('image/png') > 0) ov.style.backgroundSize = '640px 400px';
     wmOverlays.push(ov);
     wrap.appendChild(ov);
     var fb = document.createElement('button');
