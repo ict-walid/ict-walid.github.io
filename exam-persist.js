@@ -74,17 +74,16 @@
       var args = Array.prototype.slice.call(arguments);
       var mem = window.__t1ex[u], restoring = !!window.__ictRestoring;
       var s = null;
-      if (!fresh && !mem) { var all = load(); s = all && all[u]; if (s && Date.now() - s.t > MAX_AGE) s = null; }
-      if (!fresh && mem && mem.finished && !restoring) fresh = true;
-      if (!fresh && s && s.finished && !restoring) { fresh = true; s = null; }
-      if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; }
+      if (!fresh && !mem) { var all = load(); s = all && all[u]; if (s && (Date.now() - s.t > MAX_AGE || !s.list || !s.list.length)) s = null; }
+      /* الامتحان المتسلَّم يفضل متسلَّم: إعادة الفتح تعرض النتيجة، ولا إعادة إلا بعد تصفير المعلم (السجل الفارغ بعد التصفير = اختبار جديد مختلف) */
+      if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; mem = null; }
       var replay = null;
       if (s && !mem) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
-      else if (!fresh && mem && !mem.finished) {
-        /* الاختبار محمّل بالفعل في الذاكرة (مثلًا بعد استعادة الجلسة): أعد رسم إجاباته على الصفحة الجديدة */
-        replay = { finished: false, res: {}, ans: mem.ans || {} };
+      else if (!fresh && mem) {
+        /* الاختبار محمّل بالفعل في الذاكرة: أعد رسم إجاباته (أو نتيجته لو متسلَّم) على الصفحة الجديدة */
+        replay = { finished: !!mem.finished, res: {}, ans: mem.ans || {} };
         mem.list.forEach(function (it, i) { var rr = mem.res[it.id]; if (rr) replay.res[i] = it.type === 'mcq' ? rr.picked : 'c'; });
-        mem.res = {};
+        mem.res = {}; mem.finished = false;
       }
       var r = f.apply(this, args);
       if (replay) {
@@ -97,7 +96,12 @@
           var v = replay.res[i]; if (v === undefined) return;
           if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
         });
-        if (replay.finished) { examFinish(u, true); window.scrollTo(0, 0); }
+        if (replay.finished) {
+          window.__ictReplayFinish = true; examFinish(u, true);
+          var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+          var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden');
+          window.scrollTo(0, 0);
+        }
       }
       save(u);
       return r;
@@ -111,7 +115,7 @@
     var k = String(u), replay = null;
     if (uid() && !(window.__t1ex && window.__t1ex[k])) {
       var all = load(); var s = all && all[k];
-      if (s && Date.now() - s.t <= MAX_AGE) { try { window.__t1ex[k] = rebuild(k, s); replay = s; } catch (e) { delete window.__t1ex[k]; replay = null; } }
+      if (s && Date.now() - s.t <= MAX_AGE && s.list && s.list.length) { try { window.__t1ex[k] = rebuild(k, s); replay = s; } catch (e) { delete window.__t1ex[k]; replay = null; } }
     }
     var html = origRenderT1.apply(this, arguments);
     if (replay) setTimeout(function () {
@@ -125,7 +129,11 @@
           var v = replay.res[i]; if (v === undefined) return;
           if (it.type === 'mcq') examPick(k, i, v); else examCheckEssay(k, i);
         });
-        if (replay.finished) examFinish(k, true);
+        if (replay.finished) {
+          window.__ictReplayFinish = true; examFinish(k, true);
+          var nb = document.getElementById('ex-new-' + k); if (nb) nb.classList.add('hidden');
+          var fb2 = document.getElementById('ex-finish-' + k); if (fb2) fb2.classList.add('hidden');
+        }
         save(k);
       } catch (e) {}
     }, 0);
