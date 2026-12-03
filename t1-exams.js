@@ -170,13 +170,13 @@ function renderT1Exam(u) {
       <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">${u === 'term' ? ex.list.length + ' سؤالًا: ' + nm + ' اختياري + ' + ne + ' مقالي — 20 سؤالًا من كل وحدة من الوحدات الأربع (15 اختياري + 5 مقالي)، موزعة على الدروس (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.' : ex.list.length + ' سؤالًا: ' + nm + ' موضوعي + ' + ne + ' مقالي، من تقييمات دروس الوحدة (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.'}</p>
       ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 47.5 من 50 على الأقل (95٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
       <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الدرجة من 50: ٢٥ للموضوعي و٢٥ للمقالي. المقالي يُصحح بالعناصر: لكل سؤال عناصر مطلوبة بصيغ مقبولة متعددة، وتأخذ درجتك على قدر ما تغطيه منها بأي صياغة صحيحة. الإجابة النموذجية تظهر بعد كتابة إجابتك فقط، ولا يمكن تسليم الاختبار قبل الإجابة على جميع الأسئلة. التصحيح الآلي تقريبي وليس بديلًا عن المدرس.</p>
-      <button onclick="${u === 'term' ? 'showT1TermExam(true)' : 'showT1Exam(' + u + ', true)'}" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">🔀 اختبار جديد (أسئلة مختلفة)</button>
+      <button id="ex-new-${u}" onclick="${u === 'term' ? 'showT1TermExam(true)' : 'showT1Exam(' + u + ', true)'}" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold ${ex.finished ? 'hidden' : ''}">🔀 اختبار جديد (أسئلة مختلفة)</button>
     </div>
     <div class="text-sm font-extrabold text-blue-900 dark:text-blue-300">القسم الأول: أسئلة موضوعية (${nm})</div>
     ${ex.list.map((it, i) => it.type === 'mcq' ? q(it, i) : '').join('')}
     <div class="text-sm font-extrabold text-blue-900 dark:text-blue-300 pt-2">القسم الثاني: أسئلة مقالية (${ne})</div>
     ${ex.list.map((it, i) => it.type === 'essay' ? q(it, i) : '').join('')}
-    <button onclick="examFinish('${u}')" class="w-full p-3.5 rounded-2xl bg-blue-700 hover:bg-blue-600 text-white text-sm font-extrabold">إنهاء الاختبار وعرض النتيجة</button>
+    <button id="ex-finish-${u}" onclick="examFinish('${u}')" class="w-full p-3.5 rounded-2xl bg-blue-700 hover:bg-blue-600 text-white text-sm font-extrabold ${ex.finished ? 'hidden' : ''}">إنهاء الاختبار وعرض النتيجة</button>
     <div id="exam-result" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1"></div>
   </div>`;
 }
@@ -280,7 +280,7 @@ function t1TermCertificate(score, total, anchor) {
           <div class="text-sm sm:text-base font-extrabold text-blue-950 dark:text-blue-200">🎯 اقتربت من شهادة التقدير الرسمية!</div>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">حصلت على <strong>${score} من ${total}</strong>. للحصول على شهادة التقدير القابلة للطباعة باسمك تحتاج إلى <strong>${T1_CERT_MIN} من 50 على الأقل</strong> (95٪). راجع الدروس وأعد المحاولة باختبار جديد!</p>
         </div>
-        <button onclick="showT1TermExam(true)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition">اختبار جديد ↻</button>
+
       </div>`;
     }
     anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
