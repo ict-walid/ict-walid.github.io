@@ -48,9 +48,10 @@
     var f = window.examFinish;
     if (typeof f !== 'function' || f.__sg) return;
     window.examFinish = function (u) {
+      var replayOnly = !!window.__ictReplayFinish; window.__ictReplayFinish = false; /* عرض نتيجة امتحان متسلَّم بعد ريفرش: لا يعيد تسجيل الدرجة */
       var r = f.apply(this, arguments);
-      if (r && typeof r.then === 'function') return r.then(function (v) { logUnit(u); return v; });
-      logUnit(u);
+      if (r && typeof r.then === 'function') return r.then(function (v) { if (!replayOnly) logUnit(u); return v; });
+      if (!replayOnly) logUnit(u);
       return r;
     };
     window.examFinish.__sg = true;
