@@ -136,6 +136,9 @@ async function examFinish(u, force) {
   const box = document.getElementById('exam-result'); box.classList.remove('hidden');
   box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + total + ' / 50</div><div class="text-sm font-bold">الموضوعي: ' + ex.marks.mcq + ' / 25 (' + mcqRight + ' من ' + mt + ' سؤالًا)</div><div class="text-sm font-bold">المقالي: ' + ex.marks.essay + ' / 25</div>';
   box.scrollIntoView({behavior: 'smooth', block: 'center'});
+  /* بعد التسليم: إخفاء زرَّي «اختبار جديد» و«إنهاء الاختبار» فورًا — لا إعادة إلا بتصفير المعلم */
+  const nbDone = document.getElementById('ex-new-' + u); if (nbDone) nbDone.classList.add('hidden');
+  const fbDone = document.getElementById('ex-finish-' + u); if (fbDone) fbDone.classList.add('hidden');
   if (u === 'term') t1TermCertificate(total, 50, box);
 }
 
