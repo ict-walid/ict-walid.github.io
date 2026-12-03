@@ -4,7 +4,7 @@
   'use strict';
   if (window.__pbLoaded) return; window.__pbLoaded = true;
 
-  var S = { term: 1, picks: {}, state: 'idle', at: 0, loading: false, t2: null, t2state: 'idle', open: {}, n: 0 };
+  var S = { retried: false, term: 1, picks: {}, state: 'idle', at: 0, loading: false, t2: null, t2state: 'idle', open: {}, n: 0 };
   var MIN_ESSAY = 10;
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -65,11 +65,12 @@
     S.loading = true; paintToolbar();
     var denied = 0, okc = 0, picks = {};
     return Promise.all(list.map(function (st) {
-      return timeout(cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', st.uid, 'assessData', 'picks')), 12000).then(function (snap) {
+      return timeout(cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', st.uid, 'assessData', 'picks')), 30000).then(function (snap) {
         okc++; picks[st.uid] = snap.exists() ? ((snap.data() && snap.data().picks) || {}) : {};
       }).catch(function (e) { if (e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || '')))) denied++; });
     })).then(function () {
       S.picks = picks; S.at = Date.now(); S.state = okc > 0 ? 'ok' : (denied > 0 ? 'denied' : 'error');
+      if (S.state === 'error' && !S.retried) { S.retried = true; setTimeout(function () { loadPicks(true); }, 4000); }
     }).catch(function () { S.state = 'error'; }).then(function () { S.loading = false; render(); });
   }
   function loadT2() {
