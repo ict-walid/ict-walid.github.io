@@ -67,8 +67,15 @@
     S.loading = true; paintToolbar();
     var denied = 0, okc = 0, picks = {};
     return Promise.all(list.map(function (st) {
-      return timeout(cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', st.uid, 'assessData', 'picks')), 30000).then(function (snap) {
-        okc++; picks[st.uid] = snap.exists() ? ((snap.data() && snap.data().picks) || {}) : {};
+      var dref = function (n) { return cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', st.uid, 'assessData', n); };
+      return timeout(cs.getDoc(dref('picks')), 30000).then(function (snap) {
+        return timeout(cs.getDoc(dref('drafts')), 30000).catch(function () { return null; }).then(function (ds) { return [snap, ds]; });
+      }).then(function (pair) {
+        var snap = pair[0], ds = pair[1];
+        okc++;
+        var a = snap.exists() ? ((snap.data() && snap.data().picks) || {}) : {};
+        var b = (ds && ds.exists && ds.exists()) ? ((ds.data() && ds.data().drafts) || {}) : {};
+        picks[st.uid] = Object.assign({}, a, b);
       }).catch(function (e) { if (e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || '')))) denied++; });
     })).then(function () {
       S.picks = picks; S.at = Date.now(); S.state = okc > 0 ? 'ok' : (denied > 0 ? 'denied' : 'error');
