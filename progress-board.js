@@ -5,7 +5,8 @@
   if (window.__pbLoaded) return; window.__pbLoaded = true;
 
   var S = { retried: false, term: 1, picks: {}, state: 'idle', at: 0, loading: false, t2: null, t2state: 'idle', open: {}, n: 0 };
-  var MIN_ESSAY = 10;
+  var MIN_WORDS = 10;
+  function wc(v) { v = String(v || '').trim(); return v ? v.split(/\s+/).length : 0; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function reg() { try { return (typeof studentsRegistry !== 'undefined' && studentsRegistry) ? studentsRegistry : {}; } catch (e) { return {}; } }
@@ -33,18 +34,19 @@
     return T1;
   }
   function t1Row(st, L, picks, picksOk) {
-    var done = (st.completedLessons || []).indexOf(L.id) !== -1;
+    var legacy = (st.completedLessons || []).indexOf(L.id) !== -1;
     var sp = st.solvedPractice || [];
     var pS = L.prac.filter(function (id) { return sp.indexOf(id) !== -1; }).length;
     var mS = 0, eS = 0;
     if (picksOk) {
       L.mcq.forEach(function (i) { if (picks['assess-' + L.id + '-' + i] !== undefined || picks['comp-' + L.id + '-' + i] !== undefined) mS++; });
       L.essay.forEach(function (i) {
-        var a = String(picks['essay:assess-' + L.id + '-' + i] || '').trim(), b = String(picks['essay:comp-' + L.id + '-' + i] || '').trim();
-        if (a.length >= MIN_ESSAY || b.length >= MIN_ESSAY) eS++;
+        if (wc(picks['essay:assess-' + L.id + '-' + i]) >= MIN_WORDS || wc(picks['essay:comp-' + L.id + '-' + i]) >= MIN_WORDS) eS++;
       });
     }
-    return { id: L.id, title: L.title, done: done, mS: mS, mT: L.mcq.length, eS: eS, eT: L.essay.length, pS: pS, pT: L.prac.length, picksOk: picksOk };
+    var aT = L.mcq.length + L.essay.length;
+    var auto = picksOk && aT > 0 && mS === L.mcq.length && eS === L.essay.length;
+    return { id: L.id, title: L.title, done: picksOk ? auto : legacy, legacy: legacy && !auto, mS: mS, mT: L.mcq.length, eS: eS, eT: L.essay.length, pS: pS, pT: L.prac.length, picksOk: picksOk };
   }
 
   /* ---------- بيانات الترم التاني ---------- */
@@ -90,9 +92,10 @@
     return '<div class="h-2 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100">' +
       '<div class="h-2 rounded-full ' + (color || 'bg-emerald-500') + '" style="width:' + p + '%"></div></div>';
   }
-  function badge(done) {
-    return done ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold whitespace-nowrap">✅ مكتمل</span>'
-      : '<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold whitespace-nowrap">⬜ لم يُكمل</span>';
+  function badge(done, legacy) {
+    if (done) return '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold whitespace-nowrap">✅ مكتمل</span>';
+    if (legacy) return '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold whitespace-nowrap">⚠️ علّمها بنفسه</span>';
+    return '<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold whitespace-nowrap">⬜ لم يُكمل</span>';
   }
   function chip(txt, cls) { return '<span class="px-2 py-0.5 rounded-lg text-xs font-bold ' + cls + '">' + txt + '</span>'; }
 
@@ -106,17 +109,17 @@
         var aT = r.mT + r.eT, aS = r.mS + r.eS;
         if (r.done) done++;
         solved += (picksOk ? aS : 0) + r.pS; total += (picksOk ? aT : 0) + r.pT;
-        var warn = r.done && picksOk && aT > 0 && aS * 2 < aT;
+        var warn = r.legacy && picksOk && aT > 0 && aS < aT;
         var q = picksOk
           ? chip('موضوعي ' + r.mS + '/' + r.mT, r.mS ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700') + ' ' +
             chip('مقالي ' + r.eS + '/' + r.eT, r.eS ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700')
           : chip('أسئلة التقييم غير متاحة', 'bg-slate-200 text-slate-700');
         if (r.pT) q += ' ' + chip('تدريب ' + r.pS + '/' + r.pT, r.pS ? 'bg-teal-100 text-teal-900' : 'bg-slate-200 text-slate-700');
         html += '<div class="' + ROW + '"><div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="text-sm font-bold text-slate-900 dark:text-white" style="flex:1 1 10rem">' + esc(r.id) + ' - ' + esc(r.title) + '</div>' + badge(r.done) + '</div>' +
+          '<div class="text-sm font-bold text-slate-900 dark:text-white" style="flex:1 1 10rem">' + esc(r.id) + ' - ' + esc(r.title) + '</div>' + badge(r.done, r.legacy) + '</div>' +
           '<div class="flex flex-wrap items-center gap-1.5">' + q + '</div>' +
           bar(picksOk ? aS : r.pS, picksOk ? aT : r.pT, warn ? 'bg-amber-500' : 'bg-emerald-500') +
-          (warn ? '<div class="text-xs font-extrabold text-amber-800 dark:text-amber-300">⚠ علّم الدرس مكتملًا وحل ' + aS + ' سؤال فقط من ' + aT + '</div>' : '') + '</div>';
+          (warn ? '<div class="text-xs font-extrabold text-amber-800 dark:text-amber-300">⚠ علّم الدرس مكتملًا بنفسه من قبل، ولسه حل ' + aS + ' من ' + aT + ' سؤال — مش محسوب مكتمل</div>' : '') + '</div>';
       });
     });
     return { html: html, done: done, solved: solved, total: total, nd: t1Struct().reduce(function (n, c) { return n + c.lessons.length; }, 0), picksOk: picksOk };
@@ -129,12 +132,39 @@
         var r = t2Row(st, L, flash); nd++;
         if (r.done) done++; c += r.cS; ct += r.cT;
         html += '<div class="' + ROW + '"><div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="text-sm font-bold text-slate-900 dark:text-white" style="flex:1 1 10rem">' + esc(r.id) + ' - ' + esc(r.title) + '</div>' + badge(r.done) + '</div>' +
+          '<div class="text-sm font-bold text-slate-900 dark:text-white" style="flex:1 1 10rem">' + esc(r.id) + ' - ' + esc(r.title) + '</div>' + badge(r.done, r.legacy) + '</div>' +
           '<div class="flex flex-wrap items-center gap-1.5">' + chip('بطاقات متقنة ' + r.cS + '/' + r.cT, r.cS ? 'bg-teal-100 text-teal-900' : 'bg-slate-200 text-slate-700') + '</div>' +
           bar(r.cS, r.cT) + '</div>';
       });
     });
     return { html: html, done: done, c: c, ct: ct, nd: nd };
+  }
+
+
+  /* ---------- ملخص لكل درس: مين أكمل ومين لسه ---------- */
+  function summaryT1() {
+    var list = students(); if (!list.length) return '';
+    var rows = '';
+    t1Struct().forEach(function (ch) {
+      ch.lessons.forEach(function (L) {
+        var ok = [], no = [];
+        list.forEach(function (st) {
+          var picksOk = S.state === 'ok' && S.picks[st.uid] !== undefined;
+          var r = t1Row(st, L, S.picks[st.uid] || {}, picksOk);
+          (r.done ? ok : no).push(String(st.fullName || st.username));
+        });
+        rows += '<div class="' + ROW + '"><div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="text-sm font-bold text-slate-900 dark:text-white" style="flex:1 1 10rem">' + esc(L.id) + ' - ' + esc(L.title) + '</div>' +
+          chip('أكمل ' + ok.length + '/' + list.length, ok.length === list.length ? 'bg-emerald-100 text-emerald-900' : 'bg-blue-100 text-blue-900') + '</div>' +
+          (no.length
+            ? '<div class="text-xs font-bold text-rose-700 dark:text-rose-300 leading-relaxed">لسه ماكملوش: ' + no.map(esc).join('، ') + '</div>'
+            : '<div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">الكل أكمل ✅</div>') +
+          '</div>';
+      });
+    });
+    return '<details class="rounded-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800">' +
+      '<summary class="cursor-pointer list-none p-3.5 font-extrabold text-sm text-slate-900 dark:text-white">📋 مين أكمل كل درس ومين لسه (ملخص سريع) ▾</summary>' +
+      '<div class="px-3.5 pb-3.5 space-y-2">' + rows + '</div></details>';
   }
 
   function studentHtml(st) {
@@ -170,7 +200,7 @@
 
   function noteHtml() {
     if (S.term === 2) return '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">الترم التاني مقفول على الطلاب حاليًا. هنا بتظهر الدروس اللي علّموها مكتملة والبطاقات اللي أتقنوها. أسئلة الترم التاني التدريبية لا يُحفظ لها حل لكل سؤال في حساب الطالب.</div>';
-    var n = '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">كل درس: علامة مكتمل + عدد أسئلة التقييم اللي الطالب حلها فعلًا (موضوعي بعد تثبيت الإجابة، ومقالي بإجابة مكتوبة ' + MIN_ESSAY + ' حروف فأكثر) + أسئلة التدريب الصحيحة. الشريط الكهرماني معناه إن الدرس معلّم مكتمل لكن الحل أقل من النص.</div>';
+    var n = '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">كل درس: الدرس مايتحسبش مكتمل غير لما الطالب يحل كل أسئلته — الموضوعي بعد تثبيت الإجابة، والمقالي بإجابة مكتوبة ' + MIN_WORDS + ' كلمات فأكثر، وعدد الأسئلة اللي حلها فعلًا بيتحسب جنب كل درس. أي درس عليه «⚠️ علّمها بنفسه» معناه الطالب علّمه مكتمل قبل تشغيل الشرط، ومش محسوب مكتمل حتى يحل باقي الأسئلة.</div>';
     if (S.state === 'denied') n += '<div class="rounded-xl p-3 text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300 leading-relaxed">⚠ إجابات أسئلة التقييم مش ظاهرة لأن قاعدة القراءة في Firebase لسه مش مفعّلة (خطوة واحدة). الدروس المكتملة وأسئلة التدريب ظاهرين.</div>';
     else if (S.state === 'error') n += '<div class="rounded-xl p-3 text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300">تعذر تحميل إجابات الأسئلة، اضغط تحديث.</div>';
     return n;
@@ -184,7 +214,7 @@
       if (!list.length) body = '<div class="p-4 text-center text-sm font-bold text-slate-500">لا يوجد طلاب مسجلون بعد.</div>';
       else if (S.term === 2 && S.t2state !== 'ok') body = '<div class="p-4 text-center text-sm font-bold text-slate-500">' + (S.t2state === 'error' ? 'تعذر تحميل بيانات الترم التاني.' : 'جاري تحميل الترم التاني...') + '</div>';
       else body = list.map(studentHtml).join('');
-      host.innerHTML = '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📈 متابعة حل الدروس لكل طالب</h3><div id="pb-toolbar">' + toolbarHtml() + '</div>' + noteHtml() + '<div class="space-y-2.5">' + body + '</div>';
+      host.innerHTML = '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📈 متابعة حل الدروس لكل طالب</h3><div id="pb-toolbar">' + toolbarHtml() + '</div>' + noteHtml() + (S.term === 1 && list.length ? summaryT1() : '') + '<div class="space-y-2.5">' + body + '</div>';
     } catch (e) {}
   }
 
