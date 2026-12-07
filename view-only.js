@@ -105,11 +105,7 @@
     wrap.style.cssText = 'position:relative;width:100%;background:#000;border-radius:16px;overflow:hidden';
     v.parentNode.insertBefore(wrap, v);
     wrap.appendChild(v);
-    var ov = document.createElement('div');
-    ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:' + wmUrl + ';background-repeat:repeat';
-    if (wmUrl.indexOf('image/png') > 0) ov.style.backgroundSize = '640px 400px';
-    wmOverlays.push(ov);
-    wrap.appendChild(ov);
+    /* العلامة النصية على الفيديو اتشالت: اللوجو محروق في ملفات الفيديو نفسها */
     var fb = document.createElement('button');
     fb.type = 'button'; fb.textContent = '⛶';
     fb.style.cssText = 'position:absolute;top:8px;left:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:18px;cursor:pointer';
