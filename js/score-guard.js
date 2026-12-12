@@ -419,6 +419,42 @@
   }
   setInterval(watchSelf, 4000);
 
+  /* ---------- جهة الطالب: درجة النهائي من السيرفر ----------
+     الدرجة مالهاش كتابة على ملف الطالب خلاص. أول ما الطالب يفتح المنصة على جهاز
+     مفيهوش كاش، بنسأل السيرفر بنفس إجاباته اللي سلمها وبنعرض رده. مرة واحدة في الصفحة. */
+  var FINAL_ASKED = false;
+  function askFinalFromServer() {
+    if (FINAL_ASKED || !isStudent()) return;
+    try {
+      var cu = appState.currentUser;
+      if (!cu || !cu.uid) return;
+      var rev = finalLog(cu);
+      if (!rev || !rev.a) return;
+      var cached = window.ictGradeCache('final');
+      if (cached && Number(cached.t) >= Number(rev.t || 0)) return;
+      var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+      var cs = window.cloudStore, au = cs && cs.auth && cs.auth.currentUser;
+      if (!url || !au) return;
+      FINAL_ASKED = true;
+      au.getIdToken().then(function (tk) {
+        if (!tk) throw new Error('no token');
+        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ action: 'examfinal', token: tk, picks: rev.a }), redirect: 'follow' });
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || j.ok !== true) return;
+        var right = Number(j.right), total = Number(j.total), pct = Number(j.pct);
+        if (!Number.isInteger(right) || !Number.isInteger(total) || total <= 0 || right < 0 || right > total) return;
+        if (pct !== Math.round(right * 100 / total)) return;
+        cacheGrade('final', { s: right, n: total, pct: pct, t: Number(rev.t) || Date.now() });
+        try {
+          appState.examScore = pct; appState.examCorrectCount = right;
+          if (typeof updateProgressUI === 'function') updateProgressUI();
+        } catch (e2) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  setInterval(askFinalFromServer, 5000);
+
   function decorate() {
     try {
       var list = document.getElementById('td-students-list');
