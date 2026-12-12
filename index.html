@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '120';
+  var BUILD = '121';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -91,7 +91,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     var l = document.createElement('link');
-    l.rel = 'preload'; l.as = 'script'; l.href = 'js/prep3/prep3.js?v=83';
+    l.rel = 'preload'; l.as = 'script'; l.href = 'js/prep3/prep3.js?v=84';
     document.head.appendChild(l);
     var st = document.createElement('style');
     st.textContent = '#p3-loading{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;gap:10px;background:#f8fafc;color:#475569;font-family:Cairo,system-ui,-apple-system,sans-serif;font-weight:700;font-size:15px;padding:24px;text-align:center}#p3-loading i{width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block;animation:p3spin .7s linear infinite}@keyframes p3spin{to{transform:rotate(360deg)}}html.dark #p3-loading{background:#0f172a;color:#cbd5e1}';
@@ -1137,7 +1137,7 @@
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=5" defer></script>
   <script src="js/server-config.js?v=5"></script>
-  <script src="js/prep3-lazy.js?v=44" defer></script>
+  <script src="js/prep3-lazy.js?v=45" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=19" defer></script>
 
