@@ -696,20 +696,36 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     p3tRender(host);
   }
 
+  /* خريطة المنهج بنفس تصميم خريطة تانية بكالوريا: كارت لكل وحدة، جواه صفوف الدروس */
   function lessonMap(L) {
     var h = '';
-    h += '<div class="p3-sec">خريطة المنهج<span class="p3-sec-hint">اختر أي درس لبدء المذاكرة</span></div><div class="p3-grid">';
+    h += '<div class="p3-sec">خريطة المنهج<span class="p3-sec-hint">اختر أي درس لبدء المذاكرة</span></div>';
+    h += '<style>.p3-map a{text-decoration:none;color:inherit}</style>';
+    h += '<div class="p3-map grid grid-cols-1 md:grid-cols-2 gap-5">';
     UNITS.forEach(function (u) {
       var ls = L.filter(function (x) { return x.unit === u[0]; }), dn = ls.filter(isDone).length, qs = 0, qo = 0, qe = 0;
       ls.forEach(function (x) { qs += x.tf.length + x.mcq.length + (x.essay || []).length; qo += x.tf.length + x.mcq.length; qe += (x.essay || []).length; });
-      h += '<div class="p3-ucard"><div class="p3-ut"><span class="p3-ico">' + u[2] + '</span><span class="p3-chip">مكتمل: <span class="cnt">' + n2a(dn) + ' / ' + n2a(ls.length) + '</span></span></div><h4>' + u[1] + '</h4><p>' + n2a(ls.length) + ' دروس • ' + n2a(qs) + ' سؤال (' + n2a(qo) + ' موضوعي + ' + n2a(qe) + ' مقالي)</p><div class="p3-rows">';
-      ls.forEach(function (l) {
-        h += '<a class="p3-row" href="#prep3/' + l.id + '"><span><b class="p3-rn">الدرس ' + n2a(l.no) + ':</b> ' + esc(l.title) + '</span><span class="p3-re' + (isDone(l) ? ' dn' : '') + '">' + (isDone(l) ? '✓ مكتمل' : 'ابدأ ←') + '</span></a>';
+      h += '<div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 flex flex-col justify-between">';
+      h += '<div class="space-y-3"><div class="flex items-center justify-between gap-2">';
+      h += '<span class="text-3xl">' + u[2] + '</span>';
+      h += '<span class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 text-xs font-extrabold">مكتمل: <span class="cnt">' + dn + ' / ' + ls.length + '</span></span>';
+      h += '</div>';
+      h += '<h4 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">' + esc(u[1]) + '</h4>';
+      h += '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">' + ls.length + ' دروس • ' + qs + ' سؤال (' + qo + ' موضوعي + ' + qe + ' مقالي)</p>';
+      h += '</div>';
+      h += '<div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700">';
+      ls.forEach(function (l, i) {
+        var done = isDone(l), no = u[0] + '-' + (i + 1);
+        h += '<a href="#prep3/' + l.id + '" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-slate-200 dark:border-slate-600 flex items-center justify-between gap-2 text-right transition">';
+        h += '<span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100"><span class="text-blue-700 dark:text-blue-300 font-extrabold">' + no + ':</span> ' + esc(l.title) + '</span>';
+        h += '<span class="text-xs font-extrabold ' + (done ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400') + '">' + (done ? '✓ مكتمل' : 'ابدأ ←') + '</span>';
+        h += '</a>';
       });
       h += '</div></div>';
     });
     return h + '</div>';
   }
+
   function lessonIndex() {
     curKey = '';
     var r = mount(); r.innerHTML = top('lessons') + '<main class="p3-wrap">' + lessonMap(D().lessons) + foot() + '</main>' + waFab();
