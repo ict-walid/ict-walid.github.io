@@ -11,6 +11,28 @@
     } catch (e) { return false; }
   }
 
+  /* درجة الطالب المعروضة على شاشته: كاش محلي على الجهاز، مصدره رد السيرفر وقت التسليم.
+     مش بتتكتب على حساب الطالب، ولوحة المعلم مش بتقراها. */
+  function gradeKey() {
+    try { var u = appState.currentUser; return (u && u.uid) ? ('ict_grade_v1_' + String(u.uid)) : ''; } catch (e) { return ''; }
+  }
+  function cacheGrade(k, g) {
+    try {
+      var key = gradeKey(); if (!key) return;
+      var o = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      if (g) o[String(k)] = g; else delete o[String(k)];
+      localStorage.setItem(key, JSON.stringify(o));
+    } catch (e) {}
+  }
+  window.ictCacheGrade = cacheGrade;
+  window.ictGradeCache = function (k) {
+    try {
+      var key = gradeKey(); if (!key) return null;
+      var o = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      return o[String(k)] || null;
+    } catch (e) { return null; }
+  };
+
   /* ---------- جهة الطالب: حفظ الإجابات والدرجة ---------- */
   function logUnit(u) {
     try {
@@ -36,11 +58,12 @@
       });
       var cu = appState.currentUser;
       var logs = Object.assign({}, cu.examLog || {});
-      var scores = Object.assign({}, cu.examScores || {});
       var mk = ex.marks || null;
+      /* الدرجة نفسها مالهاش كتابة من المتصفح خلاص: السيرفر بيحفظها، والشاشة بتعرض رده وقت التسليم.
+         اللي بيتحفظ هنا سجل الإجابات بس (عشان مراجعة المعلم)، من غير أي رقم درجة. */
       logs[u] = { t: Date.now(), list: list, res: res, ans: ans, rt: rt, es: es, ver: mk ? 2 : 1 };
-      scores[u] = mk ? { s: mk.total, n: 50, t: Date.now(), ver: 2 } : { s: score, n: ex.list.length, t: Date.now() };
-      cu.examLog = logs; cu.examScores = scores; try { var cs2 = window.cloudStore, au2 = cs2 && cs2.auth && cs2.auth.currentUser; if (cs2 && cs2.ready && cs2.db && au2 && au2.uid) { var w2 = {}; w2['cx.examLog.' + u] = logs[u]; w2['cx.examScores.' + u] = scores[u]; var p2 = cs2.updateDoc(cs2.doc(cs2.db, 'artifacts', cs2.appId, 'public', 'data', 'students', au2.uid), w2); if (p2 && p2.catch) p2.catch(function () {}); } } catch (e4) {}
+      cu.examLog = logs; try { var cs2 = window.cloudStore, au2 = cs2 && cs2.auth && cs2.auth.currentUser; if (cs2 && cs2.ready && cs2.db && au2 && au2.uid) { var w2 = {}; w2['cx.examLog.' + u] = logs[u]; var p2 = cs2.updateDoc(cs2.doc(cs2.db, 'artifacts', cs2.appId, 'public', 'data', 'students', au2.uid), w2); if (p2 && p2.catch) p2.catch(function () {}); } } catch (e4) {}
+      try { if (mk && typeof mk.total === 'number') cacheGrade(u, { s: mk.total, n: 50, t: logs[u].t }); } catch (e5) {}
       saveState();
     } catch (e) {}
   }
@@ -139,7 +162,10 @@
     var log = st && st.examLog && st.examLog.final;
     return log && log.reset && Number(f.ts) <= Number(log.reset) ? null : f;
   }
-  function srvOf(st) { return activeServerFinal(st, SRV[String((st && st.uid) || '')]); }
+  function srvRec(st) { return SRV[String((st && st.uid) || '')] || null; }
+  function srvOf(st) { var r = srvRec(st); return r ? activeServerFinal(st, r.final) : null; }
+  /* درجات الشامل المخزنة على السيرفر للطالب ده: {'1':{s,n,ts}, ..., 'term':{...}} */
+  window.ictServerUnitsOf = function (st) { var r = srvRec(st); return (r && r.units) || {}; };
   window.ictServerFinalOf = srvOf;
   window.ictActiveServerFinal = activeServerFinal;
   function loadSrv() {
@@ -167,7 +193,7 @@
         return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify({ action: 'teacher.progress', token: tk, uid: key }), redirect: 'follow' })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (j && j.ok && SRV_PENDING[key] === version) SRV[key] = j.final || null; })
+          .then(function (j) { if (j && j.ok && SRV_PENDING[key] === version) SRV[key] = { units: j.units || {}, final: j.final || null }; })
           .catch(function () {}).then(step);
       }
       return Promise.all([step(), step(), step(), step()]);
@@ -182,17 +208,12 @@
     return legacy && !legacy.reset ? legacy : null;
   }
   function finalCell(st) {
+    /* درجة النهائي من السيرفر بس. ملف الطالب مبقى مصدر درجة خلاص. */
     var srv = srvOf(st), review = finalLog(st);
     var reset = st.examLog && st.examLog.final && st.examLog.final.reset;
-    var hasLegacy = !reset && Number.isFinite(st.examScore) && Number.isFinite(st.examCorrectCount);
-    var count = review && Number.isInteger(review.r) && review.r >= 0 && review.r <= 20 ? review.r : (hasLegacy ? st.examCorrectCount : null);
-    var pct = review && Number.isInteger(review.pct) ? review.pct : (hasLegacy ? st.examScore : null);
-    if (srv) {
-      var official = srv.r + '/' + srv.t;
-      var mismatch = (count !== null && count !== srv.r) || (pct !== null && pct !== srv.pct);
-      return { k: mismatch ? 'bad' : 'ok', a: official, b: mismatch ? 'درجة السيرفر • نسخة المراجعة مش مطابقة' : 'من السيرفر' };
-    }
-    if (count !== null || review) return { k: 'na', a: '—', b: 'درجة السيرفر غير متاحة' };
+    if (reset && Number(reset) > Number((srv && srv.ts) || 0)) return { k: 'na', a: 'اتصفّر', b: 'في انتظار إعادة الحل' };
+    if (srv) return { k: 'ok', a: srv.r + '/' + srv.t, b: 'من السيرفر' };
+    if (review && Number.isInteger(review.r)) return { k: 'na', a: review.r + '/' + (review.n || 20), b: 'درجة قديمة على الملف' };
     return null;
   }
 
@@ -209,41 +230,27 @@
   }
 
   function chipFor(st, k) {
-    if (k === 'final') {
-      var f = finalCell(st);
-      return f ? chip(NAMES[k] + ': ' + f.a + ' (' + f.b + ')', f.k) : '';
-    }
-    var sc = st.examScores && st.examScores[k], log = st.examLog && st.examLog[k]; if (!sc && st.cx && st.cx.examScores) sc = st.cx.examScores[k]; if (!log && st.cx && st.cx.examLog) log = st.cx.examLog[k];
-    if (sc && sc.reset) sc = null;
-    if (log && log.reset) log = null;
-    if (!sc && !log) return '';
-    if (!sc) return chip(NAMES[k] + ': فيه إجابات محفوظة من غير درجة', 'na');
-    if (!log || !Array.isArray(log.list)) return chip(NAMES[k] + ': ' + d1(sc.s) + '/' + maxOf(sc, k) + ' (مفيش إجابات محفوظة)', 'na', 'الدرجة محفوظة من غير سجل إجابات، فمينفعش نتحقق منها');
-    var rcu = recomputeUnit(log, k, st);
-    if (!rcu) {
-      var mm = maxOf(sc, k), ov = Number(sc.s) > mm + 0.001;
-      return chip((ov ? '⚠ ' : '') + NAMES[k] + ': ' + d1(sc.s) + '/' + mm + (ov ? ' — أكبر من النهاية العظمى' : ' (مش متحقق)'), ov ? 'bad' : 'na', ov ? 'الدرجة المحفوظة أكبر من نهاية الامتحان' : 'مفتاح الإجابات على السيرفر، فمينفعش نعيد الحساب');
-    }
-    if (rcu.s !== sc.s || rcu.n !== sc.n) return chip('⚠ ' + NAMES[k] + ': المسجلة ' + sc.s + '/' + sc.n + ' والحقيقية ' + rcu.s + '/' + rcu.n + ' — الدرجة مش مطابقة', 'bad');
-    return hasMarks(st, k) ? chip('✏️ ' + NAMES[k] + ': ' + sc.s + '/' + sc.n + ' (درجة معدّلة يدويًا)', 'ok') : chip(NAMES[k] + ': ' + sc.s + '/' + sc.n, 'ok');
+    var c = cellFor(st, k);
+    return c ? chip(NAMES[k] + ': ' + c.a + (c.b ? ' (' + c.b + ')' : ''), c.k) : '';
   }
 
   /* خلية الجدول: {k: ok|bad|na, a: السطر الرئيسي, b: سطر ثانوي} أو null */
   function cellFor(st, k) {
     if (k === 'final') return finalCell(st);
-    var sc = st.examScores && st.examScores[k], log = st.examLog && st.examLog[k];
-    if (sc && sc.reset) sc = null;
-    if (log && log.reset) log = null;
-    if (!sc && !log) { var cxE = st.cx && st.cx.exams && st.cx.exams[k]; if (cxE && cxE.finished) return { k: 'na', a: (cxE.list && cxE.list.length ? 'تم — ' + cxE.list.length + ' سؤال' : 'اتصفّر — 0 سؤال'), b: (cxE.list && cxE.list.length ? 'الدرجة مش محفوظة في ملفه' : 'المعلم صفّره') }; return null; }
-    if (!sc) return { k: 'na', a: '—', b: 'فيه إجابات محفوظة من غير درجة' };
-    if (!log || !Array.isArray(log.list)) return { k: 'na', a: d1(sc.s) + '/' + maxOf(sc, k), b: 'مفيش إجابات محفوظة' };
-    var rcu = recomputeUnit(log, k, st);
-    if (!rcu) {
-      var mm2 = maxOf(sc, k), ov2 = Number(sc.s) > mm2 + 0.001;
-      return { k: ov2 ? 'bad' : 'na', a: (ov2 ? '⚠ ' : '') + d1(sc.s) + '/' + mm2, b: ov2 ? 'الدرجة المحفوظة أكبر من النهاية العظمى' : 'مش متحقق — مفتاح الإجابات على السيرفر' };
-    }
-    if (rcu.s !== sc.s) return { k: 'bad', a: '⚠ ' + d1(sc.s) + '/' + rcu.n, b: 'الحقيقية ' + d1(rcu.s) + '/' + rcu.n + ' — الدرجة مش مطابقة' };
-    return { k: 'ok', a: (hasMarks(st, k) ? '✏️ ' : '') + d1(sc.s) + '/' + rcu.n, b: hasMarks(st, k) ? 'معدّلة يدويًا' : '' };
+    /* درجات الشامل من السيرفر. اللي على ملف الطالب مبقى مصدر الدرجة،
+       ودرجة المعلم اليدوية (examScores[k].edited) هي الوحيدة اللي بتتفضّل عليه لو أحدث. */
+    var srvU = (typeof window.ictServerUnitsOf === 'function' ? window.ictServerUnitsOf(st) : {})[k] || null;
+    var docSc = st.examScores && st.examScores[k];
+    var log = st.examLog && st.examLog[k];
+    if (docSc && docSc.reset) docSc = null;
+    var resetTs = (log && log.reset) || 0;
+    var editedTs = (docSc && Number(docSc.edited)) || 0;
+    var srvTs = srvU ? Number(srvU.ts) || 0 : 0;
+    if (resetTs && resetTs > srvTs && resetTs > editedTs) return { k: 'na', a: 'اتصفّر', b: 'في انتظار إعادة الحل' };
+    if (editedTs && editedTs >= srvTs) return { k: 'ok', a: d1(docSc.s) + '/' + maxOf(docSc, k), b: 'درجة المعلم' };
+    if (srvU) return { k: 'ok', a: d1(srvU.s) + '/' + maxOf(srvU, k), b: 'من السيرفر' };
+    if (docSc) return { k: 'na', a: d1(docSc.s) + '/' + maxOf(docSc, k), b: 'درجة قديمة على الملف' };
+    return null;
   }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

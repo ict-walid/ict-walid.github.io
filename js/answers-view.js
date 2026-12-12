@@ -694,10 +694,14 @@
         if (ms.total && ms.ans === ms.total && es.t && es.n === es.t) done++;
         if (es.n) { cov += es.avg; covN++; }
       });
+      /* درجات الشامل من السيرفر (نفس مصدر جدول المعلم)، واللي على الملف درجة قديمة بس */
+      var srvU = (typeof window.ictServerUnitsOf === 'function') ? (window.ictServerUnitsOf(st) || {}) : {};
       var cells = ['1', '2', '3', '4', 'term'].map(function (k) {
-        var sc = st.examScores && st.examScores[k];
+        var srv = srvU[k] || null;
+        var sc = srv || (st.examScores && st.examScores[k]);
         var scMax = (sc && Number(sc.n) > 0) ? Number(sc.n) : ((k === 'term') ? 80 : 50);
-        return '<td class="' + TD + '">' + (sc && !sc.reset ? (Math.round(Number(sc.s) * 10) / 10) + ' / ' + scMax : '—') + '</td>';
+        var lab = srv ? ' <span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">السيرفر</span>' : '';
+        return '<td class="' + TD + '">' + (sc && !sc.reset ? (Math.round(Number(sc.s) * 10) / 10) + ' / ' + scMax + lab : '—') + '</td>';
       }).join('');
       var srvF = srvFor(st);
       var fin = srvF ? (Number(srvF.r) + ' / ' + Number(srvF.t) + ' <span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">السيرفر</span>')

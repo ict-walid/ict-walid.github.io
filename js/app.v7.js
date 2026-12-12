@@ -924,11 +924,19 @@
       appState.examCorrectCount = studentRecord.examCorrectCount !== undefined ? studentRecord.examCorrectCount : null;
       const finalReview = studentRecord.cx && studentRecord.cx.examLog && studentRecord.cx.examLog.final;
       const finalReset = studentRecord.examLog && studentRecord.examLog.final && studentRecord.examLog.final.reset;
-      if (finalReview && !finalReview.reset && finalReview.t > (finalReset || 0) &&
-          Number.isInteger(finalReview.r) && finalReview.n === 20 && finalReview.r >= 0 && finalReview.r <= finalReview.n &&
-          finalReview.pct === Math.round(finalReview.r * 100 / finalReview.n)) {
-        appState.examScore = finalReview.pct;
-        appState.examCorrectCount = finalReview.r;
+      /* «النهائي متسلَّم» بيتقرا من سجل المراجعة، لكن الدرجة نفسها مالهاش مصدر غير رد السيرفر:
+         بنعرضها من الكاش المحلي اللي اتكتب وقت التسليم على الجهاز ده. */
+      finalSubmitted = !!(finalReview && !finalReview.reset && Number(finalReview.t) > Number(finalReset || 0));
+      if (finalSubmitted) {
+        const fg = (typeof window.ictGradeCache === 'function') ? window.ictGradeCache('final') : null;
+        if (fg && Number(fg.t) >= Number(finalReview.t) && Number.isFinite(Number(fg.s))) {
+          const fgN = Number(fg.n) || 20;
+          appState.examCorrectCount = Number(fg.s);
+          appState.examScore = Number.isFinite(Number(fg.pct)) ? Number(fg.pct) : Math.round(Number(fg.s) * 100 / fgN);
+        } else {
+          appState.examScore = null;
+          appState.examCorrectCount = null;
+        }
       }
       appState.examAnswers = {};
       const assessKey = studentRecord.uid || studentRecord.username;
@@ -1787,7 +1795,8 @@
 
       const allStudents = Object.values(studentsRegistry).filter(s => s && s.username !== 'mr_walid_preview');
       const testedCount = allStudents.filter(s => typeof window.ictServerFinalOf === 'function' && window.ictServerFinalOf(s)).length;
-      const honorCount = allStudents.filter(s => s.examScores && s.examScores.term && s.examScores.term.s >= 76).length;
+      const srvTermOf = s => { try { const u = (typeof window.ictServerUnitsOf === 'function') ? window.ictServerUnitsOf(s) : {}; return (u && u.term) || null; } catch (e) { return null; } };
+      const honorCount = allStudents.filter(s => { const t = srvTermOf(s); return !!(t && Number(t.s) >= 76); }).length;
 
       document.getElementById('td-total-students').textContent = allStudents.length;
       document.getElementById('td-tested-students').textContent = testedCount;
@@ -1809,7 +1818,8 @@
         const lessonsDone = t1Count(st.completedLessons, 't2l:');
         const cardsDone = t1Count(st.masteredCards, 't2c:');
         const finalGrade = typeof window.ictServerFinalOf === 'function' ? window.ictServerFinalOf(st) : null;
-        const termSc = st.examScores && st.examScores.term;
+        const srvTerm = srvTermOf(st);
+        const termSc = srvTerm ? { s: srvTerm.s, n: T2_EXAM_MAX } : (st.examScores && st.examScores.term);
         const isHonor = !!(termSc && termSc.s >= 76);
 
         return `
@@ -2688,6 +2698,8 @@
         const u = appState.currentUser || {};
         const t = u.examScores && u.examScores.term;
         if (t && t.s !== undefined && t.s !== null) return { s: Math.round(Number(t.s) * 10) / 10, n: T2_EXAM_MAX };
+        const c = (typeof window.ictGradeCache === 'function') ? window.ictGradeCache('term') : null;
+        if (c && c.s !== undefined && c.s !== null) return { s: Math.round(Number(c.s) * 10) / 10, n: T2_EXAM_MAX };
       } catch (e) {}
       return null;
     }
@@ -2727,7 +2739,7 @@
         } else {
           statExam.textContent = appState.examScore !== null && appState.examScore !== undefined
             ? `${appState.examCorrectCount || 0}/20 (${appState.examScore}%)`
-            : 'لم يُجرَ بعد';
+            : (finalSubmitted ? 'مسلَّم ✓ (الدرجة عند المعلم)' : 'لم يُجرَ بعد');
         }
       }
     }
@@ -4099,6 +4111,7 @@
      * 12. الاختبار النهائي التشخيصي وشهادة التقدير القابلة للطباعة
      *************************************************************************/
     let finalExamSubmitting = false;
+    var finalSubmitted = false;
     function startFinalExam() {
       if (finalExamSubmitting) return;
       appState.examAnswers = {};
@@ -4226,7 +4239,12 @@
 
       appState.examScore = percentage;
       appState.examCorrectCount = correctTotal;
-      const review = { t: Date.now(), a: picks, items, r: correctTotal, n: grade.total, pct: percentage };
+      finalSubmitted = true;
+      /* الدرجة اللي على الشاشة بتيجي من رد السيرفر فوق، وبتتحفظ كاش على الجهاز للعرض بعد كده. */
+      const reviewTs = Date.now();
+      try { if (window.ictCacheGrade) window.ictCacheGrade('final', { s: correctTotal, n: grade.total, pct: percentage, t: reviewTs }); } catch (eC) {}
+      /* اللي بيتحفظ على ملف الطالب: الإجابات وحكم السيرفر على كل سؤال — من غير أي رقم درجة. */
+      const review = { t: reviewTs, a: picks, items, n: grade.total };
       const student = appState.currentUser;
       student.cx = { ...(student.cx || {}), examLog: { ...((student.cx && student.cx.examLog) || {}), final: review } };
       appState.currentUser = { ...student, updatedAt: Date.now() };

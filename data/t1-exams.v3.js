@@ -244,7 +244,9 @@ async function examFinish(u, force) {
     }
     return;
   }
-  ex.finished = true; try { var __cs = window.cloudStore, __u = (typeof appState !== 'undefined' && appState.currentUser) ? appState.currentUser : null; if (__cs && __cs.ready && __cs.db && __u && __u.uid && d && typeof d.total === 'number') { var __upd = {}; __upd['examScores.' + u] = { s: d.total, n: (d.max || (u === 'term' ? 80 : 50)), t: Date.now() }; __cs.updateDoc(__cs.doc(__cs.db, 'artifacts', __cs.appId, 'public', 'data', 'students', __u.uid), __upd).catch(function () {}); } } catch (eS) {}
+  /* الدرجة مالهاش أي كتابة من المتصفح: السيرفر هو اللي بيحفظها، وهنا بنعرض رده بس.
+     اللي بيتحفظ على الجهاز كاش للعرض، مش درجة على الحساب. */
+  ex.finished = true; try { if (d && typeof d.total === 'number' && typeof window.ictCacheGrade === 'function') window.ictCacheGrade(String(u), { s: d.total, n: (d.max || (u === 'term' ? 80 : 50)), t: Date.now() }); } catch (eS) {}
   ex.items = d.items || {};
   ex.marks = { ver: 3, total: d.total, mcq: d.mcq, essay: d.essay, max: (d.max || 50), mcqMax: (d.mcqMax || 25), essayMax: (d.essayMax || 25), right: d.right, nm: d.nm, ne: d.ne };
   t1PaintCorrection(u, d);
