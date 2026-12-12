@@ -177,7 +177,9 @@
     if (!k || !c) return;
     if (k.prev ? String(c.auth.currentUser.email || '').toLowerCase() !== TEACHER : c.auth.currentUser.uid !== k.doc) return;
     var cx = collect(k);
-    try { appState.currentUser.cx = cx; } catch (e) {}
+    /* ممنوع نستبدل cx بالكامل: سجل مراجعة النهائي (cx.examLog) لازم يفضل في الذاكرة
+       وإلا الواجهة تنسى إن الطالب سلّم وتفقد مراجعة الإجابات */
+    try { appState.currentUser.cx = Object.assign({}, appState.currentUser.cx || {}, cx); } catch (e) {}
     var data = k.prev ? { username: 'mr_walid_preview', uid: PREV_ID, fullName: 'teacher preview', cx: cx, updatedAt: Date.now() } : { cx: cx };
     try {
       var ref = c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', k.doc);
