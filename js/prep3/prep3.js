@@ -844,7 +844,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     h += '<div class="p3-btns"><a class="p3-btn pri" href="' + NOTE_PDF + '" download>تحميل المذكرة PDF</a><a class="p3-btn grn" href="#prep3/exam">امتحان شامل</a><button class="p3-btn ghost" data-share="">شارك الصفحة</button><a class="p3-btn ghost" href="' + SITE + '#login">الرجوع لصفحة تسجيل الدخول</a></div></div></section>';
     h += '<div id="p3-prog-slot">' + progSection() + '</div>';
     h += lessonMap(L);
-    h += '<div class="p3-sec">أدوات المراجعة</div><div id="p3t-tools" class="p3-box"></div><div class="p3-cta"><div><h3>عايز تعرف الجديد وتتابع الدروس والأسئلة؟</h3><p>سجل اسمك ورقمك وهنبعتلك الجديد.</p></div><button class="p3-btn grn" data-reg="">سجل بياناتك</button></div>';
+    h += '<div class="p3-cta"><div><h3>عايز تعرف الجديد وتتابع الدروس والأسئلة؟</h3><p>سجل اسمك ورقمك وهنبعتلك الجديد.</p></div><button class="p3-btn grn" data-reg="">سجل بياناتك</button></div>';
     h += '<p class="p3-note">للتواصل: م/ وليد محمود، واتساب <span dir="ltr">' + PHONE + '</span></p>' + foot() + '</main>' + waFab();
     r.innerHTML = h; r.scrollTop = 0; wire(); wireTerms(r); p3tWire(r);
     /* سجل الطالب من السيرفر: لو رجع بنعيد رسم كارت التقدم بس، ولو مش متاح الكارت بيفضل زي ما هو */
