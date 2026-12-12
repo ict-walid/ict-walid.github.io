@@ -1539,7 +1539,7 @@
     }
 
     async function copyAllRegCodes() {
-      const rows = sortedRegCodes().filter(c => !c.disabled).map(c => (c.label ? c.label + ': ' : '') + c.code);
+      const rows = sortedRegCodes().filter(c => !c.disabled && c.test !== true).map(c => (c.label ? c.label + ': ' : '') + c.code);
       const ok = await copyTextToClipboard(rows.join('\n'));
       regCodeFeedback(ok ? 'تم نسخ ' + rows.length + ' كود.' : 'تعذر النسخ.', ok);
     }
@@ -1551,7 +1551,7 @@
     function exportRegCodesCsv() {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const lines = [['الكود', 'اسم الطالب', 'الاستخدامات', 'الحد الأقصى', 'الحالة'].map(q).join(',')];
-      sortedRegCodes().forEach(c => {
+      sortedRegCodes().filter(c => c.test !== true).forEach(c => {
         const state = c.disabled ? 'معطّل' : ((c.uses || 0) >= (c.max || 1) ? 'مستخدم بالكامل' : 'متاح');
         lines.push([c.code, c.label || '', c.uses || 0, c.max || 1, state].map(q).join(','));
       });
@@ -1586,7 +1586,7 @@
         codes.map(c => {
           const uses = c.uses || 0, max = c.max || 1;
           const full = uses >= max;
-          const state = c.disabled ? '<span class="text-rose-600 font-extrabold">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold">مكتمل</span>' : '<span class="text-teal-600 font-extrabold">متاح</span>');
+          const state = (c.test === true ? '<span class="text-indigo-600 font-extrabold">اختبار دائم</span> ' : '') + (c.disabled ? '<span class="text-rose-600 font-extrabold">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold">مكتمل</span>' : '<span class="text-teal-600 font-extrabold">متاح</span>'));
           const who = (usersByCode[c.code] || []).map(escapeHtml).join('، ');
           const btn = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ';
           return '<tr class="border-b border-slate-100 dark:border-slate-700/60">' +
