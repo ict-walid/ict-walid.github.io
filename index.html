@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '130';
+  var BUILD = '131';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -640,7 +640,7 @@
           <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
             لوحة إدارة ومتابعة الطلاب
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold" dir="ltr">Welcome, Mr/Walid Mahmoud 👨‍🏫</h2>
+          <h2 class="text-lg sm:text-2xl font-extrabold leading-tight" dir="ltr">Welcome, Mr/Walid Mahmoud 👨‍🏫</h2>
           <p class="text-xs sm:text-sm text-blue-100">
             تابع تقدم طلابك في الدروس ودرجاتهم في الاختبار الشامل وأنشئ حسابات جديدة لهم بسهولة.
           </p>
