@@ -3324,7 +3324,7 @@
     function lfDocId(file, i) { return file.replace(/[^A-Za-z0-9-]/g, '_') + '__' + i; }
     const lfCache = {};
     const lfCacheUrl = {};
-    async function lfGet(file) {
+    async function lfGet(file, onProgress) {
       if (lfCache[file]) return lfCache[file];
       const cs = window.cloudStore;
       const ref = (i) => cs.doc(cs.db, 'artifacts', cs.appId, LF_COL[0], LF_COL[1], LF_COL[2], lfDocId(file, i));
@@ -3332,7 +3332,14 @@
       if (!first.exists()) throw new Error('missing');
       const m = first.data();
       const parts = [m.d];
-      const rest = await Promise.all(Array.from({ length: m.n - 1 }, (_, k) => cs.getDoc(ref(k + 1))));
+      const totalParts = m.n;
+      let doneParts = 1;
+      if (onProgress) { try { onProgress(doneParts, totalParts); } catch (e) {} }
+      const rest = await Promise.all(Array.from({ length: m.n - 1 }, (_, k) => cs.getDoc(ref(k + 1)).then((r) => {
+        doneParts++;
+        if (onProgress) { try { onProgress(doneParts, totalParts); } catch (e) {} }
+        return r;
+      })));
       rest.forEach((r) => parts.push(r.data().d));
       const bin = atob(parts.join(''));
       const u8 = new Uint8Array(bin.length);
