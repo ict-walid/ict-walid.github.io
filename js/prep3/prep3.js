@@ -1257,8 +1257,25 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       r.querySelectorAll('[data-play]').forEach(function (b) { b.onclick = function () {
         var box = b.parentNode, src = box.getAttribute('data-vsrc'); if (!src) return;
         box.classList.add('on');
-        box.innerHTML = '<video class="p3-video" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload noremoteplayback" oncontextmenu="return false" data-p3vfix="1"><source type="video/mp4"></video>';
+        var spin = '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;display:inline-block;animation:p3spin .8s linear infinite"></span>';
+        box.innerHTML = '<style>@keyframes p3spin{to{transform:rotate(360deg)}}</style>' +
+          '<div style="position:relative">' +
+          '<div id="p3-vload" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(15,23,42,.78);color:#fff;font-weight:800;font-size:14px;border-radius:20px;z-index:2">' + spin + '<span>بيحمّل الفيديو…</span></div>' +
+          '<video class="p3-video" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload noremoteplayback" oncontextmenu="return false" data-p3vfix="1"><source type="video/mp4"></video>' +
+          '</div>';
         var v = box.querySelector('video');
+        var vload = box.querySelector('#p3-vload');
+        var vDone = function () { if (vload) { vload.remove(); vload = null; } };
+        v.addEventListener('canplay', vDone);
+        v.addEventListener('loadeddata', vDone);
+        v.addEventListener('error', function () {
+          if (!vload) return;
+          vload.innerHTML = '<span>⚠️ مش قادر يحمّل الفيديو. اتأكد من الاتصال بالنت وجرب تاني.</span>';
+        });
+        setTimeout(function () {
+          if (!vload) return;
+          vload.innerHTML = '<span>⚠️ التحميل واخد وقت. جرب تقفل وتدوس تشغيل تاني.</span>';
+        }, 40000);
         v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         var so = v.querySelector('source'); if (so) so.src = src; try { v.load(); } catch (e) { } try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
       }; });
