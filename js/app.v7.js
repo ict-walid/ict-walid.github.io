@@ -795,7 +795,7 @@
       updateProgressUI();
       updateStudentNameUI();
       renderCurriculumGrid();
-      renderLessonExplorer();
+      try { renderLessonExplorer(); } catch (e) {}
       renderFlashcard();
       filterGradedLevel(appState.gradedLevel || 1);
       switchTab('home');
@@ -2777,7 +2777,7 @@
 
           <!-- أقسام الشرح التفصيلية -->
           <div class="space-y-6">
-            ${currentLesson.sections.map(sec => {
+            ${(currentLesson.sections || []).map(sec => {
               if (sec.type === 'table') {
                 return `
                   <div class="space-y-3">
@@ -4385,7 +4385,7 @@
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
       renderCurriculumGrid();
-      renderLessonExplorer();
+      try { renderLessonExplorer(); } catch (e) {}
       renderGlossary();
       selectSim('sim1');
       renderFlashcard();
