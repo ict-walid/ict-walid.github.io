@@ -1822,6 +1822,10 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-blue-950 dark:text-white">الترم التاني قريبًا</h2>
           <p class="text-sm text-slate-600 dark:text-slate-300">الترم التاني لسه مش مفتوح. هيتفتح لما المدرس يفتحه، وهتلاقيه هنا.</p>
         </div>`;
+        /* حالة البوابة ممكن توصل بعد الرسم؛ بنعيد المحاولة مرة كمان بدل ما الطالب يفضل شايف «قريبًا» وهو مفتوح */
+        setTimeout(function () {
+          try { if (appState.activeTab === 'term2' && t2Unlocked()) renderTerm2(); } catch (e) {}
+        }, 1500);
       } else {
         renderTerm2Open(sec);
       }
