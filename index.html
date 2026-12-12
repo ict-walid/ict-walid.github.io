@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '131';
+  var BUILD = '132';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -120,7 +120,7 @@
   <link rel="stylesheet" href="css/design-polish.css?v=2">
   <link rel="stylesheet" href="css/ui-pro.css?v=9">
   <link rel="stylesheet" href="css/sidebar.css?v=9">
-<style id="cnt-ltr">.cnt{direction:ltr;unicode-bidi:isolate;display:inline-block}#stat-lessons,#stat-cards,#stat-practice,#fc-counter{direction:ltr;unicode-bidi:isolate}@media (max-width:480px){#brand-title{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.25 !important;word-break:normal}header #header-account-btn{margin-inline:0}}</style>
+<style id="cnt-ltr">.cnt{direction:ltr;unicode-bidi:isolate;display:inline-block}#stat-lessons,#stat-cards,#stat-practice,#fc-counter{direction:ltr;unicode-bidi:isolate}@media (max-width:480px){#brand-title{font-size:11px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;line-height:1.2 !important;word-break:normal}header #header-account-btn{margin-inline:0}}</style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
 
