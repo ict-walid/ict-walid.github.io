@@ -834,23 +834,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     h += '<div class="p3-ptile"><b>أسئلة جاوبتها (موضوعي)</b><strong>' + n2a(P.answered) + '</strong><small>من ' + n2a(P.bank) + ' سؤال في المنهج</small></div>';
     h += '<div class="p3-ptile"><b>إجابات صح</b><strong>' + (P.graded ? n2a(P.right) + ' من ' + n2a(P.graded) : '—') + '</strong><small>' + (P.graded ? n2a(pctRight) + '٪ من اللي سلّمته' : 'بيتحسب بعد ما تسلّم الدرس') + '</small></div>';
     h += '<div class="p3-ptile"><b>نتيجة الاختبار الشامل</b><strong>' + exTxt + '</strong><small>20 سؤال من كل المنهج</small></div>';
-    h += '</div><div class="p3-plist">';
-    P.per.forEach(function (r) {
-      var meta, chip;
-      if (r.right !== null) {
-        var pct = r.gtot ? Math.round(r.right / r.gtot * 100) : 0;
-        meta = '';
-        chip = '<span class="p3-pgrade' + (pct >= 75 ? '' : pct >= 50 ? ' mid' : ' low') + '">' + n2a(r.right) + ' صح من ' + n2a(r.gtot) + '</span>';
-      } else if (r.ans > 0) {
-        meta = 'جاوبت ' + n2a(r.ans) + ' من ' + n2a(r.tot) + ' سؤال';
-        chip = '<span class="p3-pgrade soon">لسه ما سلّمتش</span>';
-      } else {
-        meta = 'لسه ما بدأتش';
-        chip = '<span class="p3-pgrade soon">ابدأ ←</span>';
-      }
-      h += '<a class="p3-prow" href="#prep3/' + r.id + '"><span class="p3-prow-main"><b>الدرس ' + n2a(r.no) + ':</b> ' + esc(r.title) + '</span><span class="p3-prow-meta"><span class="p3-pmeta">' + meta + '</span>' + chip + '</span></a>';
-    });
-    return h + '</div></section>';
+    h += '</div>';
+    return h + '</section>';
   }
   function home() {
     curKey = '';
