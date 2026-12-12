@@ -1780,6 +1780,8 @@
         termUnsubscribe = cs.onSnapshot(termDocRef(), (snap) => {
           appState.term2Open = !!(snap.exists() && snap.data().term2Open === true);
           refreshTermUI();
+          /* لو الطالب فتح الترم التاني قبل ما حالة البوابة توصل، بنعيد رسم القسم عشان ما يفضلش شايف «قريبًا» */
+          try { if (appState.activeTab === 'term2') renderTerm2(); } catch (e) {}
         }, () => {});
       } catch (e) {}
     }
