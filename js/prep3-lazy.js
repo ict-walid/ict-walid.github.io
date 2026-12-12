@@ -2,7 +2,7 @@
    عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
 (function () {
   'use strict';
-  var SRC = 'js/prep3/prep3.js?v=83';
+  var SRC = 'js/prep3/prep3.js?v=84';
   var loaded = false, loading = false, failed = false;
 
   function wantP3() { return /^#prep3/.test(location.hash || ''); }
