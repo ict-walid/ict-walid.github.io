@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /second-baccalaureate.html
+Allow: /third-preparatory.html
+
+# نسخ قديمة من نفس الصفحة، مش محتاجين جوجل يزحف عليها
+Disallow: /index-old-20261203.html
+Disallow: /index-v22-20261203.html
+
+Sitemap: https://ict-walid.github.io/sitemap.xml

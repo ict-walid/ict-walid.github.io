@@ -1,0 +1,194 @@
+/* حفظ حالة الاختبارات (أسئلة + إجابات) عبر تحديث الصفحة حتى التسليم؛ بعد التسليم أي إعادة تعطي أسئلة جديدة */
+(function () {
+  var PFX = 'ict_exam_v1_', MAX_AGE = 48 * 3600 * 1000;
+  function uid() {
+    try {
+      var u = appState.currentUser;
+      if (appState.isTeacherMode || (u && u.username === 'mr_walid_preview')) return 'preview';
+      if (!u) return null;
+      return String(u.uid || u.username || '');
+    } catch (e) { return null; }
+  }
+  var UNITS = ['1', '2', '3', '4', 'term'], CKEY = 'exam:', cloudTimer = null;
+  function cloudEntry(u) {
+    try {
+      var raw = appState.solvedAssess && appState.solvedAssess[CKEY + u];
+      var v = raw ? JSON.parse(raw) : null;
+      return (v && v.list && v.t) ? v : null;
+    } catch (e) { return null; }
+  }
+  function load() {
+    var id = uid(); if (!id) return null;
+    var all; try { all = JSON.parse(localStorage.getItem(PFX + id) || '{}') || {}; } catch (e) { all = {}; }
+    if (id !== 'preview') UNITS.forEach(function (u) {
+      var c = cloudEntry(u);
+      if (c && (!all[u] || (all[u].t || 0) < c.t)) all[u] = c;
+    });
+    return all;
+  }
+  function cloudPut(u, entry) {
+    try {
+      if (uid() === 'preview' || !entry) return;
+      (appState.solvedAssess = appState.solvedAssess || {})[CKEY + u] = JSON.stringify(entry);
+      if (typeof persistAssessLocal === 'function') persistAssessLocal();
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(function () { try { persistAssessCloud(); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
+  function store(all) { var id = uid(); if (!id) return; try { localStorage.setItem(PFX + id, JSON.stringify(all)); } catch (e) {} }
+  function save(u) {
+    try {
+      var ex = window.__t1ex && window.__t1ex[u]; if (!ex) return;
+      var all = load(); if (!all) return;
+      var res = {}, ans = {}, tm = {};
+      ex.list.forEach(function (it, i) {
+        var r = ex.res[it.id];
+        if (it.type === 'mcq') { if (r) res[i] = r.picked; }
+        else {
+          var ta = document.getElementById(it.id + '-ta');
+          var v = ta ? ta.value : (ex.ans && ex.ans[i]) || '';
+          if (v) ans[i] = v;
+          if (r) res[i] = 'c';
+          var t = null;
+          try { t = (typeof window.__qtimeGet === 'function') ? window.__qtimeGet(it.id) : null; } catch (e2) {}
+          if (!t) { try { t = (appState.solvedAssess || {})['tm:' + it.id] || null; } catch (e3) {} }
+          if (t && t.ms) tm[i] = t;
+        }
+      });
+      ex.ans = ex.ans || {}; Object.keys(ans).forEach(function (k) { ex.ans[k] = ans[k]; });
+      var listOut = ex.list.map(function (it) { return [it.type === 'mcq' ? 'm' : 'e', it.lid, (typeof it.i === 'number' ? it.i : ((typeof T1_ASSESS !== 'undefined' && T1_ASSESS[it.lid]) ? T1_ASSESS[it.lid].indexOf(it.x) : -1))]; });
+      /* تابين مفتوحين على نفس الاختبار: بنضم إجابات التاب التاني بدل ما نكتب عليها */
+      var prev = all[u];
+      var sameExam = !!(prev && prev.list && JSON.stringify(prev.list) === JSON.stringify(listOut));
+      if (sameExam) {
+        Object.keys(prev.res || {}).forEach(function (k) { if (res[k] === undefined) res[k] = prev.res[k]; });
+        Object.keys(prev.ans || {}).forEach(function (k) { if (!ans[k]) ans[k] = prev.ans[k]; });
+        Object.keys(prev.tm || {}).forEach(function (k) { if (!tm[k]) tm[k] = prev.tm[k]; });
+      }
+      all[u] = { t: Date.now(), finished: !!(ex.finished || (sameExam && prev.finished)), res: res, ans: ans, tm: tm,
+        list: listOut };
+      store(all);
+      cloudPut(u, all[u]);
+    } catch (e) {}
+  }
+  function rebuild(u, s) {
+    var list = s.list.map(function (r, i) {
+      if (typeof r === 'string') r = r.split(':');
+      var Q = (typeof T1_QUESTIONS !== 'undefined') ? T1_QUESTIONS : {};
+      var x = (Q[r[1]] || [])[Number(r[2])]; if (!x) throw 0;
+      return { type: r[0] === 'm' ? 'mcq' : 'essay', lid: r[1], i: Number(r[2]), x: x, id: (u === 'term' ? 'exterm-' : 'ex' + u + '-') + i };
+    });
+    return { u: u, list: list, res: {}, finished: false };
+  }
+  var origShow = {};
+  function wrapShow(name, key) {
+    var f = window[name]; if (typeof f !== 'function') return; origShow[name] = f;
+    window[name] = function (a, b) {
+      var u = key || a, fresh = key ? a : b;
+      var args = Array.prototype.slice.call(arguments);
+      var mem = window.__t1ex[u], restoring = !!window.__ictRestoring;
+      var s = null;
+      if (!fresh && !mem) { var all = load(); s = all && all[u]; if (s && (Date.now() - s.t > MAX_AGE || !s.list || !s.list.length)) s = null; }
+      /* الامتحان المتسلَّم يفضل متسلَّم: إعادة الفتح تعرض النتيجة، ولا إعادة إلا بعد تصفير المعلم (السجل الفارغ بعد التصفير = اختبار جديد مختلف) */
+      if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; mem = null; }
+      var replay = null;
+      if (s && !mem) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
+      else if (!fresh && mem) {
+        /* الاختبار محمّل بالفعل في الذاكرة: أعد رسم إجاباته (أو نتيجته لو متسلَّم) على الصفحة الجديدة */
+        replay = { finished: !!mem.finished, res: {}, ans: mem.ans || {} };
+        mem.list.forEach(function (it, i) { var rr = mem.res[it.id]; if (rr) replay.res[i] = it.type === 'mcq' ? rr.picked : 'c'; });
+        mem.res = {}; mem.finished = false;
+      }
+      var r = f.apply(this, args);
+      if (replay) {
+        var ex = window.__t1ex[u];
+        ex.ans = replay.ans || {};
+        ex.list.forEach(function (it, i) {
+          if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
+        });
+        ex.list.forEach(function (it, i) {
+          var v = replay.res[i]; if (v === undefined) return;
+          if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
+        });
+        if (replay.finished) {
+          window.__ictReplayFinish = true; examFinish(u, true);
+          var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+          var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden'); try { var __exF = window.__t1ex[u]; if (__exF) __exF.finished = true; } catch (eF) {}
+          window.scrollTo(0, 0);
+        }
+      }
+      save(u);
+      return r;
+    };
+  }
+  wrapShow('showT1Exam'); wrapShow('showT1TermExam', 'term');
+  /* عند إعادة رسم صفحة الاختبار مباشرة (استعادة الجلسة بعد تحديث الصفحة) بدون المرور بـ showT1Exam:
+     renderT1Exam كان يبني اختبارًا جديدًا يمسح المحفوظ؛ الآن يستعيد المحفوظ أولًا ثم يعيد رسم الإجابات */
+  var origRenderT1 = window.renderT1Exam;
+  if (typeof origRenderT1 === 'function') window.renderT1Exam = function (u) {
+    var k = String(u), replay = null;
+    if (uid() && !(window.__t1ex && window.__t1ex[k])) {
+      var all = load(); var s = all && all[k];
+      if (s && Date.now() - s.t <= MAX_AGE && s.list && s.list.length) { try { window.__t1ex[k] = rebuild(k, s); replay = s; } catch (e) { delete window.__t1ex[k]; replay = null; } }
+    }
+    var html = origRenderT1.apply(this, arguments);
+    if (replay) setTimeout(function () {
+      try {
+        var ex = window.__t1ex[k]; if (!ex) return;
+        ex.ans = replay.ans || {};
+        ex.list.forEach(function (it, i) {
+          if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
+        });
+        ex.list.forEach(function (it, i) {
+          var v = replay.res[i]; if (v === undefined) return;
+          if (it.type === 'mcq') examPick(k, i, v); else examCheckEssay(k, i);
+        });
+        if (replay.finished) {
+          window.__ictReplayFinish = true; examFinish(k, true);
+          var nb = document.getElementById('ex-new-' + k); if (nb) nb.classList.add('hidden');
+          var fb2 = document.getElementById('ex-finish-' + k); if (fb2) fb2.classList.add('hidden'); try { var __exG = window.__t1ex[k]; if (__exG) __exG.finished = true; } catch (eG) {}
+        }
+        save(k);
+      } catch (e) {}
+    }, 0);
+    return html;
+  };
+  ['examPick', 'examCheckEssay', 'examFinish'].forEach(function (n) {
+    var f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function (u) { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') return r.then(function (v) { save(u); return v; }); save(u); return r; };
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.id || !/-ta$/.test(t.id)) return;
+    var m = /^(?:ex(\d)-|exterm-)\d+-ta$/.exec(t.id); if (!m) return;
+    save(m[1] || 'term');
+  });
+  /* دمج أحدث حالة اختبار من الحساب (السحابة) مع المحلية عند تسجيل الدخول */
+  var origMerge = window.mergeCloudAssess;
+  if (typeof origMerge === 'function') window.mergeCloudAssess = function (uid0) {
+    var r = origMerge.apply(this, arguments);
+    try {
+      var cs = window.cloudStore;
+      if (cs && cs.ready && cs.db && uid0 && !(appState.currentUser && appState.currentUser.username === 'mr_walid_preview')) {
+        cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid0, 'assessData', 'picks')).then(function (snap) {
+          if (!snap.exists()) return;
+          var cloud = (snap.data() && snap.data().picks) || {}, ch = false;
+          Object.keys(cloud).forEach(function (k) {
+            if (k.indexOf(CKEY) !== 0) return;
+            try {
+              var c = JSON.parse(cloud[k]), raw = appState.solvedAssess && appState.solvedAssess[k], l = raw ? JSON.parse(raw) : null;
+              if (c && c.t && (!l || (l.t || 0) < c.t)) { (appState.solvedAssess = appState.solvedAssess || {})[k] = cloud[k]; ch = true; }
+            } catch (e) {}
+          });
+          if (ch && typeof persistAssessLocal === 'function') persistAssessLocal();
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    return r;
+  };
+  var lo = window.logoutUser;
+  if (typeof lo === 'function') window.logoutUser = function () {
+    var id = uid(); try { if (id && id !== 'preview') localStorage.removeItem(PFX + id); } catch (e) {} /* preview exam state survives logout/refresh */
+    window.__t1ex = {};
+    return lo.apply(this, arguments);
+  };
+})();

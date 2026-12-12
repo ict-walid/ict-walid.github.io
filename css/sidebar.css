@@ -1,0 +1,140 @@
+/* زر فتح وغلق قائمة الدروس الجانبية — يشتغل في الترم الأول والثاني وقسم تالتة إعدادي */
+[data-side-panel] {
+  position: relative;
+}
+
+.side-toggle {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: -16px;
+  z-index: 25;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  color: #f8fafc;
+  background: #1e3a8a;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.side-toggle:hover {
+  background: #2563eb;
+}
+
+.side-toggle:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* الزر العائم اللي يفتح القائمة تاني وهي مقفولة */
+.side-open {
+  position: fixed;
+  left: 10px;
+  top: 132px;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #f8fafc;
+  background: #1e3a8a;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.4);
+}
+
+.side-open:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+body.side-collapsed.has-side .side-open {
+  display: flex;
+}
+
+body.side-collapsed [data-side-panel] {
+  display: none !important;
+}
+
+body.side-collapsed [data-side-content] {
+  grid-column: 1 / -1 !important;
+}
+
+body.side-collapsed #p3 .p3-lay {
+  grid-template-columns: 1fr !important;
+}
+
+@media (max-width: 480px) {
+  .side-open {
+    top: 214px;
+    padding: 7px 10px;
+  }
+}
+
+/* على الموبايل: الزر العائم يبقى لسان رفيع على حرف الشاشة بعيد عن شريط «انتقل للدرس أو الامتحان» */
+@media (max-width: 640px) {
+  .side-open {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    max-width: 42px;
+    padding: 10px 4px;
+    border-radius: 0 12px 12px 0;
+    border-left: 0;
+    font-size: 9.5px;
+    line-height: 1.25;
+    text-align: center;
+    justify-content: center;
+  }
+  body.side-collapsed.has-side .tab-section {
+    padding-left: 50px;
+  }
+
+  body:has(#p3) .side-open {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    max-width: 46px;
+    padding: 10px 6px;
+    border-radius: 0 12px 12px 0;
+    border-left: 0;
+    font-size: 10.5px;
+    line-height: 1.25;
+    text-align: center;
+    justify-content: center;
+  }
+  body:has(#p3).side-collapsed.has-side #p3 .p3-wrap {
+    padding-left: 54px;
+  }
+}
+
+
+/* side-pinned-mobile: lessons list pinned under the content, no floating button */
+@media (max-width: 1024px) {
+  .side-open { display: none !important; }
+  .side-toggle { display: none !important; }
+  body.side-collapsed.has-side .tab-section { padding-left: 0 !important; }
+  body:has(#p3).side-collapsed.has-side #p3 .p3-wrap { padding-left: 0 !important; }
+  [data-side-grid] { display: flex !important; flex-direction: column; }
+  [data-side-content] { order: 1; width: 100% !important; }
+  [data-side-panel] { order: 2; width: 100% !important; margin-top: 14px; }
+  body:has(#p3) #p3 .p3-lay { display: flex !important; flex-direction: column; }
+  body:has(#p3) #p3 .p3-lay > .p3-side { order: 2; width: 100% !important; margin-top: 14px; }
+  #p3t-tools .p3t-shell { width: 100% !important; }
+  #p3t-tools .p3t-sel { width: 100% !important; max-width: 100% !important; font-size: 14px !important; padding-left: 10px !important; padding-right: 10px !important; text-align: right !important; text-overflow: ellipsis; }
+  .p3-vid { overflow: visible !important; }
+  .p3-video { transform: none !important; filter: none !important; width: 100% !important; height: auto !important; background: #000; }
+  .p3-vlink { display: block; text-align: center; margin-top: 8px; font-size: 12px; font-weight: 700; color: #0d9488; }
+}

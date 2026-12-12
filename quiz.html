@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google Analytics 4 (gtag) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V7VGR8E4BR"></script>
+<script>
+/* جوجل أناليتكس: الموقع صفحة واحدة، فكل تغيير في الـ hash بيتحسب مشاهدة صفحة جديدة */
+(function () {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', 'G-V7VGR8E4BR');
+  var last = location.pathname + location.search + location.hash;
+  function pv() {
+    var now = location.pathname + location.search + location.hash;
+    if (now === last) return;
+    last = now;
+    gtag('event', 'page_view', {
+      page_path: now,
+      page_location: location.href,
+      page_title: document.title
+    });
+  }
+  window.addEventListener('hashchange', function () { setTimeout(pv, 60); });
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>اختبار موقوت — أ/ وليد محمود</title>
+<style>
+  :root{
+    --navy:#0f172a; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+    --gold:#b8860b; --gold-soft:#fdf6e3; --bg:#f6f7fb; --card:#fff;
+    --ok:#15803d; --ok-soft:#ecfdf5; --bad:#b91c1c; --bad-soft:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Tahoma",system-ui,-apple-system,"Noto Kufi Arabic",sans-serif;
+    font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+  header.top{
+    background:var(--navy); color:#fff; padding:12px 14px;
+    display:flex; align-items:center; gap:10px; justify-content:space-between;
+    position:sticky; top:0; z-index:20; box-shadow:0 2px 10px rgba(15,23,42,.15);
+  }
+  header.top b{font-size:15px; font-weight:700}
+  header.top .sub{font-size:12px; color:#cbd5e1; font-weight:400}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .card h2{margin:0 0 10px;font-size:19px}
+  .card h3{margin:18px 0 8px;font-size:16px}
+  .muted{color:var(--muted);font-size:14px}
+  .hidden{display:none !important}
+  label.f{display:block;margin:12px 0 6px;font-size:14px;font-weight:600}
+  input[type=text],input[type=tel],input[type=number],input[type=datetime-local],textarea,select{
+    width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)
+  }
+  textarea{min-height:120px;resize:vertical;line-height:1.9}
+  input:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:#94a3b8}
+  button{
+    font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 18px;cursor:pointer;
+    background:var(--navy);color:#fff;min-height:46px
+  }
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.gold{background:var(--gold)}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  button.small{padding:8px 12px;min-height:36px;font-size:14px;border-radius:10px}
+  button.danger{background:var(--bad-soft);color:var(--bad);border:1px solid #fecaca}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2f7;color:#334155}
+  .pill.open{background:var(--ok-soft);color:var(--ok)}
+  .pill.closed{background:var(--bad-soft);color:var(--bad)}
+  /* timer bar */
+  .bar{
+    position:sticky; top:56px; z-index:15; background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;
+    box-shadow:0 2px 10px rgba(15,23,42,.06)
+  }
+  .bar .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .bar.warn .clock{color:#b45309}
+  .bar.danger .clock{color:var(--bad)}
+  .bar .count{font-size:13px;color:var(--muted)}
+  /* questions */
+  .q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .q .head{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+  .q .num{flex:0 0 auto;background:var(--navy);color:#fff;border-radius:10px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .q .txt{font-weight:700;font-size:16px;white-space:pre-wrap}
+  .opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:8px 0;cursor:pointer;background:#fff}
+  .opt input{margin-top:5px;flex:0 0 auto;width:18px;height:18px;accent-color:#0f172a}
+  .opt.sel{border-color:var(--navy);background:#eef2ff}
+  .opt .t{flex:1}
+  .opt.right{border-color:#86efac;background:var(--ok-soft)}
+  .opt.wrong{border-color:#fca5a5;background:var(--bad-soft)}
+  .opt input:disabled + .t{opacity:.85}
+  .answer-box{margin-top:6px}
+  .note{background:var(--gold-soft);border:1px solid #f1e3b8;border-radius:12px;padding:10px 12px;font-size:14px}
+  .done-big{text-align:center;padding:26px 10px}
+  .done-big .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{background:#f8fafc;font-size:13px;color:#334155;position:sticky;top:0}
+  .tbl-wrap{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .code-big{font-size:26px;font-weight:800;letter-spacing:3px;direction:ltr;text-align:center;background:var(--gold-soft);border:1px dashed #d6bc7a;border-radius:12px;padding:10px}
+  .link-box{word-break:break-all;direction:ltr;text-align:left;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:18px;display:flex;justify-content:center;pointer-events:none;z-index:60}
+  .toast div{background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;max-width:90vw}
+  .toast div.show{opacity:1}
+  .ans-key{font-size:13px;color:var(--ok);font-weight:700}
+  .badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2f7;color:#334155}
+  .badge.auto{background:#fff7ed;color:#c2410c}
+  .badge.late{background:var(--bad-soft);color:var(--bad)}
+  @media (max-width:420px){
+    .wrap{padding:10px 10px 34px}
+    .bar .clock{font-size:20px}
+    th,td{padding:8px 6px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <b id="hdr-title">اختبار موقوت</b>
+    <div class="sub" id="hdr-sub">أ/ وليد محمود</div>
+  </div>
+  <div class="row" id="hdr-actions"></div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ student: intro ============ -->
+  <section id="scr-intro" class="hidden">
+    <div class="card">
+      <h2 id="intro-title">اختبار</h2>
+      <p class="muted" id="intro-meta"></p>
+      <div class="note" id="intro-note"></div>
+      <label class="f" for="in-name">اسمك</label>
+      <input id="in-name" type="text" autocomplete="name" placeholder="اكتب اسمك زي ما هو في الكشف">
+      <label class="f" for="in-ph">رقم الموبايل (اختياري)</label>
+      <input id="in-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+      <div class="row" style="margin-top:16px">
+        <button id="btn-start" class="gold" style="flex:1">ابدأ الاختبار</button>
+      </div>
+      <p class="muted" id="intro-hint" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- ============ student: exam ============ -->
+  <section id="scr-exam" class="hidden">
+    <div class="bar" id="bar">
+      <div>
+        <div class="clock" id="clock">00:00</div>
+        <div class="count" id="count">تمت الإجابة عن 0</div>
+      </div>
+      <div class="row">
+        <button id="btn-submit" class="gold small">تسليم الآن</button>
+      </div>
+    </div>
+    <div id="qs"></div>
+    <div class="card">
+      <button id="btn-submit2" class="gold" style="width:100%">تسليم الإجابات</button>
+      <p class="muted" style="margin:10px 0 0">لو خلص الوقت، الاختبار بيتسلم لوحده.</p>
+    </div>
+  </section>
+
+  <!-- ============ student: done ============ -->
+  <section id="scr-done" class="hidden">
+    <div class="card done-big">
+      <div class="tick">✓</div>
+      <h2 id="done-title">تم تسليم إجاباتك</h2>
+      <p class="muted" id="done-sub"></p>
+    </div>
+  </section>
+
+  <!-- ============ code entry ============ -->
+  <section id="scr-code" class="hidden">
+    <div class="card">
+      <h2>ادخل كود الاختبار</h2>
+      <p class="muted">الكود بيجي من المعلم، ٦ حروف أو أرقام.</p>
+      <input id="in-code" type="text" inputmode="text" autocapitalize="characters" placeholder="ABC123"
+             style="text-align:center;font-size:22px;letter-spacing:4px;direction:ltr">
+      <div class="row" style="margin-top:14px">
+        <button id="btn-code" class="gold" style="flex:1">افتح الاختبار</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ teacher: admin ============ -->
+  <section id="scr-admin" class="hidden">
+    <div class="card">
+      <h2>اعمل اختبار جديد</h2>
+      <label class="f" for="ad-title">عنوان الاختبار</label>
+      <input id="ad-title" type="text" placeholder="مثال: اختبار الدرس الأول — أولى ثانوي">
+      <label class="f" for="ad-mins">المدة بالدقايق</label>
+      <input id="ad-mins" type="number" min="1" max="180" value="15" inputmode="numeric">
+      <label class="f" for="ad-close">يقفل تلقائيًا في (اختياري)</label>
+      <input id="ad-close" type="datetime-local">
+      <label class="f" for="ad-qs">الأسئلة</label>
+      <textarea id="ad-qs" placeholder="نص السؤال؟
+- الاختيار الأول
+- الاختيار الثاني *
+- الاختيار الثالث
+
+سؤال مقالي بدون اختيارات؟"></textarea>
+      <p class="muted" style="margin:8px 0 0">
+        كل سؤال في بلوك لوحده. الاختيارات بتبدأ بشرطة، وعلّم على الصح بنجمة <b>*</b> في آخر السطر.
+        السؤال اللي من غير اختيارات بيبقى إجابة مفتوحة، وبيتصحح بقراءتك.
+      </p>
+      <div class="row" style="margin-top:14px">
+        <button id="btn-create" class="gold" style="flex:1">اعمل الاختبار</button>
+      </div>
+      <div id="ad-out" class="hidden" style="margin-top:16px">
+        <div class="code-big" id="ad-code">------</div>
+        <div class="link-box" id="ad-link"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="ghost small" id="btn-copy-link">انسخ اللينك</button>
+          <button class="ghost small" id="btn-copy-code">انسخ الكود</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">الاختبارات</h2>
+        <button class="ghost small" id="btn-refresh">تحديث</button>
+      </div>
+      <div id="ad-list" style="margin-top:10px"><p class="muted">بيتحمّل…</p></div>
+    </div>
+
+    <div class="card hidden" id="ad-results-card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0" id="ad-res-title">النتائج</h2>
+        <button class="ghost small" id="btn-res-close">إغلاق</button>
+      </div>
+      <div id="ad-res" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast"><div id="toast-txt"></div></div>
+
+<script src="js/server-config.js"></script>
+<script type="module">
+/* ================= إعدادات عامة ================= */
+const SERVER = String(window.SERVER_URL || '').replace(/\/+$/, '');
+const TEACHER_EMAIL = 'teacher@ict-walid.app';
+const $ = (id) => document.getElementById(id);
+const show = (id) => { ['scr-intro','scr-exam','scr-done','scr-code','scr-admin'].forEach(s => $(s).classList.toggle('hidden', s !== id)); };
+
+function devId() {
+  try {
+    let v = localStorage.getItem('qz_dev');
+    if (!v) { v = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem('qz_dev', v); }
+    return v;
+  } catch (e) { return 'd' + Math.random().toString(36).slice(2, 12); }
+}
+const DEV = devId();
+
+function toast(msg, ms) {
+  const t = $('toast-txt'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 2200);
+}
+async function api(action, payload) {
+  if (!SERVER) throw new Error('no_server');
+  const body = Object.assign({ action: action, dev: DEV }, payload || {});
+  const r = await fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  return await r.json();
+}
+function fmtClock(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function fmtTime(ts) {
+  if (!ts) return '—';
+  try { return new Date(ts).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (e) { return new Date(ts).toLocaleString(); }
+}
+const CODE = (new URLSearchParams(location.search).get('c') || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+
+/* ================= الطالب ================= */
+const S = { code: CODE, aid: '', qs: [], answers: {}, deadline: 0, offset: 0, submitted: false, timer: null, saveT: null, dirty: false, mins: 0 };
+
+function clockNow() { return Date.now() + S.offset; }
+function remaining() { return S.deadline - clockNow(); }
+
+function renderQs() {
+  const box = $('qs'); box.innerHTML = '';
+  S.qs.forEach((q, i) => {
+    const el = document.createElement('div'); el.className = 'q';
+    const head = document.createElement('div'); head.className = 'head';
+    const num = document.createElement('div'); num.className = 'num'; num.textContent = String(i + 1);
+    const txt = document.createElement('div'); txt.className = 'txt'; txt.textContent = q.q;
+    head.appendChild(num); head.appendChild(txt); el.appendChild(head);
+    if (q.opts && q.opts.length) {
+      q.opts.forEach((o, k) => {
+        const lab = document.createElement('label'); lab.className = 'opt';
+        const inp = document.createElement('input');
+        inp.type = 'radio'; inp.name = 'q' + i; inp.value = String(k);
+        inp.checked = String(S.answers['q' + i]) === String(k);
+        if (inp.checked) lab.classList.add('sel');
+        const t = document.createElement('div'); t.className = 't'; t.textContent = o;
+        inp.addEventListener('change', () => {
+          S.answers['q' + i] = String(k); S.dirty = true;
+          el.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+          lab.classList.add('sel'); updateCount(); queueSave();
+        });
+        lab.appendChild(inp); lab.appendChild(t); el.appendChild(lab);
+      });
+    } else {
+      const ta = document.createElement('textarea'); ta.className = 'answer-box'; ta.placeholder = 'اكتب إجابتك هنا';
+      ta.value = S.answers['q' + i] || '';
+      ta.addEventListener('input', () => { S.answers['q' + i] = ta.value; S.dirty = true; updateCount(); queueSave(); });
+      el.appendChild(ta);
+    }
+    box.appendChild(el);
+  });
+  updateCount();
+}
+function answeredCount() {
+  let n = 0;
+  S.qs.forEach((q, i) => { const v = S.answers['q' + i]; if (v !== undefined && v !== null && String(v).trim() !== '') n++; });
+  return n;
+}
+function updateCount() { $('count').textContent = 'تمت الإجابة عن ' + answeredCount() + ' من ' + S.qs.length; }
+
+function startTimer() {
+  clearInterval(S.timer);
+  const tick = () => {
+    const left = remaining();
+    $('clock').textContent = fmtClock(left);
+    const bar = $('bar');
+    bar.classList.toggle('warn', left <= 60000 && left > 15000);
+    bar.classList.toggle('danger', left <= 15000);
+    if (left <= 0) { clearInterval(S.timer); doSubmit(true); }
+  };
+  tick(); S.timer = setInterval(tick, 500);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!S.aid || S.submitted) return;
+  if (remaining() <= 0) doSubmit(true); else if (S.dirty) saveNow();
+});
+window.addEventListener('pageshow', () => {
+  if (S.aid && !S.submitted && remaining() <= 0) doSubmit(true);
+});
+
+function queueSave() {
+  if (S.submitted) return;
+  clearTimeout(S.saveT);
+  S.saveT = setTimeout(saveNow, 1200);
+}
+async function saveNow() {
+  if (S.submitted || !S.aid) return;
+  try {
+    const d = await api('quiz.save', { code: S.code, aid: S.aid, answers: S.answers });
+    if (d && d.ok) { S.dirty = false; if (d.deadline) { S.deadline = d.deadline; } if (d.now) { S.offset = d.now - Date.now(); } }
+    else if (d && d.error === 'time_up') { doSubmit(true); }
+  } catch (e) { /* الشبكة قطعت: بنحاول تاني في الدورة اللي بعدها */ }
+}
+setInterval(() => { if (!S.submitted && S.aid && S.dirty) saveNow(); }, 8000);
+
+async function doSubmit(auto) {
+  if (S.submitted || !S.aid) return;
+  S.submitted = true;
+  clearInterval(S.timer); clearTimeout(S.saveT);
+  const btns = [$('btn-submit'), $('btn-submit2')];
+  btns.forEach(b => { if (b) b.disabled = true; });
+  let d = null;
+  try { d = await api('quiz.submit', { code: S.code, aid: S.aid, answers: S.answers, auto: !!auto }); }
+  catch (e) {
+    S.submitted = false;
+    btns.forEach(b => { if (b) b.disabled = false; });
+    toast('النت مقطوع — بنحاول تاني'); setTimeout(() => doSubmit(auto), 2500);
+    return;
+  }
+  if (!d || !d.ok) {
+    if (d && d.error === 'no_attempt') { toast('المحاولة مش موجودة، اعمل تحديث للصفحة'); }
+    S.submitted = false; btns.forEach(b => { if (b) b.disabled = false; });
+    return;
+  }
+  document.querySelectorAll('#qs input,#qs textarea').forEach(x => { x.disabled = true; });
+  window.onbeforeunload = null;
+  $('done-title').textContent = auto ? 'خلص الوقت — تم تسليم إجاباتك تلقائيًا' : 'تم تسليم إجاباتك';
+  $('done-sub').textContent = 'المعلم هيشوف إجاباتك. الوقت: ' + fmtTime(d.submittedAt || Date.now());
+  show('scr-done');
+  try { localStorage.removeItem('qz_aid_' + S.code); } catch (e) {}
+}
+
+function openExam(data, savedAnswers) {
+  S.qs = data.qs || []; S.deadline = data.deadline || 0;
+  S.offset = (data.now || Date.now()) - Date.now();
+  S.answers = savedAnswers || data.answers || {};
+  S.mins = data.mins || 0;
+  $('hdr-title').textContent = data.title || 'اختبار';
+  $('hdr-sub').textContent = (data.count || S.qs.length) + ' سؤال — المدة ' + (data.mins || '') + ' دقيقة';
+  renderQs(); show('scr-exam'); startTimer();
+  window.onbeforeunload = (e) => { if (!S.submitted) { e.preventDefault(); e.returnValue = ''; return ''; } };
+}
+
+async function studentFlow() {
+  $('hdr-sub').textContent = 'بيتحمّل…';
+  let info = null;
+  try { info = await api('quiz.info', { code: S.code }); }
+  catch (e) { $('hdr-sub').textContent = ''; $('scr-code').classList.remove('hidden'); toast('مش قادر أوصل للسيرفر'); return; }
+
+  if (!info || !info.ok) {
+    show('scr-code');
+    $('hdr-sub').textContent = '';
+    if (info && info.error === 'closed') { $('in-code').placeholder = 'الاختبار ده مقفول'; toast('الاختبار ده مقفول', 3500); }
+    else if (info && info.error === 'no_quiz') { toast('الكود غلط أو الاختبار مش موجود', 3500); }
+    return;
+  }
+  $('hdr-title').textContent = info.title;
+  $('hdr-sub').textContent = info.count + ' سؤال — المدة ' + info.mins + ' دقيقة';
+
+  let aid = '';
+  try { aid = localStorage.getItem('qz_aid_' + S.code) || ''; } catch (e) {}
+  if (aid) {
+    try {
+      const d = await api('quiz.load', { code: S.code, aid: aid });
+      if (d && d.ok && d.submittedAt) {
+        S.aid = aid; S.submitted = true;
+        $('done-title').textContent = 'تم تسليم إجاباتك قبل كده';
+        $('done-sub').textContent = 'وقت التسليم: ' + fmtTime(d.submittedAt);
+        show('scr-done'); return;
+      }
+      if (d && d.ok) {
+        S.aid = aid;
+        if (d.deadline - ((d.now || Date.now())) <= 0) { S.answers = d.answers || {}; S.qs = d.qs || []; doSubmit(true); return; }
+        openExam(d, d.answers || {});
+        return;
+      }
+    } catch (e) {}
+    try { localStorage.removeItem('qz_aid_' + S.code); } catch (e) {}
+  }
+
+  $('intro-title').textContent = info.title;
+  $('intro-meta').textContent = info.count + ' سؤال — المدة ' + info.mins + ' دقيقة' + (info.closesAt ? ' — يقفل ' + fmtTime(info.closesAt) : '');
+  $('intro-note').textContent = 'المدة بتبدأ أول ما تضغط «ابدأ الاختبار». لو قفلت الصفحة وفتحتها تاني، الوقت بيكمل من حيث وقف.';
+  $('intro-hint').textContent = '';
+  show('scr-intro');
+  $('btn-start').onclick = async () => {
+    const name = ($('in-name').value || '').trim();
+    const ph = ($('in-ph').value || '').trim();
+    if (name.length < 2) { toast('اكتب اسمك الأول'); $('in-name').focus(); return; }
+    $('btn-start').disabled = true;
+    try {
+      const d = await api('quiz.start', { code: S.code, name: name, ph: ph });
+      if (!d || !d.ok) {
+        $('btn-start').disabled = false;
+        if (d && d.error === 'closed') toast('الاختبار اتقفل', 3000);
+        else if (d && d.error === 'rate') toast('محاولات كتير، استنى شوية', 3000);
+        else toast('مش قادر أبدأ الاختبار', 3000);
+        return;
+      }
+      S.aid = d.aid;
+      try { localStorage.setItem('qz_aid_' + S.code, d.aid); } catch (e) {}
+      openExam(d, d.answers || {});
+    } catch (e) { $('btn-start').disabled = false; toast('النت مقطوع، جرب تاني'); }
+  };
+}
+
+/* ================= المعلم ================= */
+const A = { token: '', quizzes: [] };
+
+async function teacherToken() {
+  const cs = window.cloudStore;
+  if (!cs || !cs.auth || !cs.auth.currentUser) return '';
+  try { return await cs.auth.currentUser.getIdToken(); } catch (e) { return ''; }
+}
+
+function parseQs(text) {
+  const out = [];
+  let cur = null;
+  const push = () => { if (cur && cur.q) out.push(cur); cur = null; };
+  String(text || '').split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line) { push(); return; }
+    if (/^[-•–]\s*/.test(line)) {
+      if (!cur) cur = { q: '', opts: [], key: -1 };
+      let o = line.replace(/^[-•–]\s*/, '').trim();
+      let isKey = false;
+      if (/\*\s*$/.test(o)) { isKey = true; o = o.replace(/\s*\*\s*$/, '').trim(); }
+      if (!o) return;
+      if (isKey) cur.key = cur.opts.length;
+      cur.opts.push(o);
+    } else {
+      push();
+      cur = { q: line.replace(/^(س\s*\d*\s*[:.\-]|Q\s*\d*\s*[:.\-])\s*/i, '').trim(), opts: [], key: -1 };
+    }
+  });
+  push();
+  return out.filter(x => x.q);
+}
+
+function renderList() {
+  const box = $('ad-list');
+  if (!A.quizzes.length) { box.innerHTML = '<p class="muted">مفيش اختبارات لسه.</p>'; return; }
+  const wrap = document.createElement('div'); wrap.className = 'tbl-wrap';
+  const tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th>الاختبار</th><th>الكود</th><th>أسئلة</th><th>تسليم</th><th>الحالة</th><th></th></tr></thead>';
+  const tb = document.createElement('tbody');
+  A.quizzes.forEach(q => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(q.title) + '<div class="muted" style="font-size:12px">' + q.mins + ' دقيقة</div></td>' +
+      '<td style="direction:ltr;font-weight:700">' + esc(q.code) + '</td>' +
+      '<td>' + q.count + '</td>' +
+      '<td>' + q.submitted + ' / ' + q.attempts + '</td>' +
+      '<td><span class="pill ' + (q.open ? 'open' : 'closed') + '">' + (q.open ? 'مفتوح' : 'مقفول') + '</span></td>';
+    const td = document.createElement('td');
+    td.className = 'row'; td.style.gap = '4px';
+    td.appendChild(btn('النتائج', 'ghost small', () => openResults(q.code)));
+    td.appendChild(btn('لينك', 'ghost small', () => copy('https://ict-walid.github.io/quiz.html?c=' + q.code, 'اتنسخ اللينك')));
+    td.appendChild(btn(q.open ? 'إغلاق' : 'فتح', 'ghost small', async () => {
+      await api('quiz.toggle', { token: A.token, code: q.code, open: !q.open }); loadList();
+    }));
+    td.appendChild(btn('حذف', 'danger small', async () => {
+      if (!confirm('تحذف الاختبار «' + q.title + '» وكل إجاباته؟ مفيش رجوع.')) return;
+      await api('quiz.del', { token: A.token, code: q.code }); loadList();
+    }));
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); wrap.appendChild(tbl);
+  box.innerHTML = ''; box.appendChild(wrap);
+}
+function btn(label, cls, fn) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; return b; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || 'اتنسخ'); }
+  catch (e) { window.prompt('انسخ من هنا:', text); }
+}
+
+async function loadList() {
+  $('ad-list').innerHTML = '<p class="muted">بيتحمّل…</p>';
+  try {
+    const d = await api('quiz.list', { token: A.token });
+    if (!d || !d.ok) { $('ad-list').innerHTML = '<p class="muted">مش قادر أجيب الاختبارات (' + esc((d && d.error) || 'error') + ')</p>'; return; }
+    A.quizzes = d.quizzes || [];
+    renderList();
+  } catch (e) { $('ad-list').innerHTML = '<p class="muted">النت مقطوع</p>'; }
+}
+
+async function openResults(code) {
+  const card = $('ad-results-card'); card.classList.remove('hidden');
+  $('ad-res-title').textContent = 'النتائج';
+  $('ad-res').innerHTML = '<p class="muted">بيتحمّل…</p>';
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let d = null;
+  try { d = await api('quiz.results', { token: A.token, code: code }); } catch (e) {}
+  if (!d || !d.ok) { $('ad-res').innerHTML = '<p class="muted">مش قادر أجيب النتائج</p>'; return; }
+  $('ad-res-title').textContent = d.quiz.title + ' — ' + code;
+  if (!d.rows.length) { $('ad-res').innerHTML = '<p class="muted">محدش دخل الاختبار ده لسه.</p>'; return; }
+  const wrap = document.createElement('div'); wrap.className = 'tbl-wrap';
+  const tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th>الطالب</th><th>الدرجة</th><th>التسليم</th><th>إجاباته</th></tr></thead>';
+  const tb = document.createElement('tbody');
+  d.rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const score = r.total ? (r.right + ' / ' + r.total) : '—';
+    const flags = (r.submittedAt ? '' : '<span class="badge">ماسلّمش</span> ') +
+      (r.auto ? '<span class="badge auto">تلقائي</span> ' : '') +
+      (r.late ? '<span class="badge late">متأخر</span>' : '');
+    tr.innerHTML = '<td>' + esc(r.name) + (r.ph ? '<div class="muted" style="font-size:12px;direction:ltr">' + esc(r.ph) + '</div>' : '') + '</td>' +
+      '<td style="font-weight:700">' + score + '</td>' +
+      '<td style="font-size:12px">' + (r.submittedAt ? fmtTime(r.submittedAt) : 'لسه') + '<div>' + flags + '</div></td>';
+    const td = document.createElement('td');
+    const det = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'اعرض'; sum.style.cursor = 'pointer';
+    det.appendChild(sum);
+    const inner = document.createElement('div'); inner.style.marginTop = '8px';
+    d.qs.forEach((q, i) => {
+      const a = r.answers['q' + i];
+      const line = document.createElement('div'); line.style.margin = '6px 0'; line.style.fontSize = '13px';
+      let ansTxt = '';
+      if (q.opts && q.opts.length) {
+        const ai = Number(a);
+        ansTxt = (a === undefined || a === '') ? 'ماسابش' : (q.opts[ai] || '—');
+        if (q.key >= 0) ansTxt += ' — الصح: ' + q.opts[q.key];
+      } else {
+        ansTxt = a ? a : 'ماسابش';
+      }
+      line.innerHTML = '<b>' + (i + 1) + '.</b> ' + esc(q.q.slice(0, 90)) + '<div class="muted">' + esc(ansTxt) + '</div>';
+      inner.appendChild(line);
+    });
+    det.appendChild(inner); td.appendChild(det); tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); wrap.appendChild(tbl);
+  $('ad-res').innerHTML = '';
+  const tools = document.createElement('div'); tools.className = 'row'; tools.style.marginBottom = '8px';
+  tools.appendChild(btn('تحميل CSV', 'ghost small', () => downloadCsv(d)));
+  $('ad-res').appendChild(tools);
+  $('ad-res').appendChild(wrap);
+}
+
+function downloadCsv(d) {
+  const head = ['الاسم', 'الموبايل', 'الدرجة', 'من', 'التسليم', 'تلقائي', 'متأخر'];
+  d.qs.forEach((q, i) => head.push('س' + (i + 1)));
+  const esc2 = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [head.map(esc2).join(',')];
+  d.rows.forEach(r => {
+    const row = [r.name, r.ph, r.right, r.total, r.submittedAt ? new Date(r.submittedAt).toLocaleString('ar-EG') : 'لم يسلم', r.auto ? 'نعم' : 'لا', r.late ? 'نعم' : 'لا'];
+    d.qs.forEach((q, i) => {
+      const a = r.answers['q' + i];
+      let v = '';
+      if (q.opts && q.opts.length) { v = (a === undefined || a === '') ? '' : (q.opts[Number(a)] || ''); }
+      else { v = a || ''; }
+      row.push(v);
+    });
+    lines.push(row.map(esc2).join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'quiz-' + (d.quiz.code || 'results') + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+async function adminFlow() {
+  show('scr-admin');
+  $('hdr-title').textContent = 'الاختبار الموقوت';
+  $('hdr-sub').textContent = 'لوحة المعلم';
+  A.token = await teacherToken();
+  if (!A.token) { $('ad-list').innerHTML = '<p class="muted">الجلسة مش مفتوحة — سجّل دخول المعلم من الموقع الأول.</p>'; return; }
+  loadList();
+  $('btn-refresh').onclick = loadList;
+  $('btn-res-close').onclick = () => $('ad-results-card').classList.add('hidden');
+  $('btn-create').onclick = async () => {
+    const title = ($('ad-title').value || '').trim();
+    const mins = Number($('ad-mins').value || 0);
+    const qs = parseQs($('ad-qs').value);
+    const closeRaw = $('ad-close').value;
+    const closesAt = closeRaw ? new Date(closeRaw).getTime() : 0;
+    if (!title) { toast('اكتب عنوان الاختبار'); return; }
+    if (!(mins >= 1 && mins <= 180)) { toast('المدة لازم تكون من ١ لـ ١٨٠ دقيقة'); return; }
+    if (!qs.length) { toast('مفيش أسئلة'); return; }
+    const bad = qs.filter(q => q.opts.length && q.key < 0).length;
+    if (bad) { toast('فيه ' + bad + ' سؤال اختيارات من غير نجمة على الصح', 3200); return; }
+    $('btn-create').disabled = true;
+    try {
+      const d = await api('quiz.new', { token: A.token, title: title, mins: mins, qs: qs, closesAt: closesAt });
+      if (!d || !d.ok) { toast('مش قادر أعمل الاختبار (' + ((d && d.error) || 'error') + ')', 3200); $('btn-create').disabled = false; return; }
+      $('ad-out').classList.remove('hidden');
+      $('ad-code').textContent = d.code;
+      $('ad-link').textContent = d.link;
+      $('btn-copy-link').onclick = () => copy(d.link, 'اتنسخ اللينك');
+      $('btn-copy-code').onclick = () => copy(d.code, 'اتنسخ الكود');
+      toast('الاختبار جاهز — ' + d.count + ' سؤال');
+      loadList();
+    } catch (e) { toast('النت مقطوع، جرب تاني'); }
+    $('btn-create').disabled = false;
+  };
+}
+
+/* ================= التوجيه ================= */
+function wireCodeScreen() {
+  $('btn-code').onclick = () => {
+    const v = ($('in-code').value || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    if (v.length < 4) { toast('الكود قصير'); return; }
+    location.href = 'quiz.html?c=' + v;
+  };
+  $('in-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-code').click(); });
+}
+
+function wireStudentButtons() {
+  const s = () => { if (confirm('تسليم الإجابات الآن؟ مش هتقدر تعدّل بعد كده.')) doSubmit(false); };
+  $('btn-submit').onclick = s;
+  $('btn-submit2').onclick = s;
+}
+
+async function boot() {
+  wireStudentButtons();
+  wireCodeScreen();
+  if (CODE) { studentFlow(); return; }
+  /* مفيش كود: لو المعلم مسجل دخول نفتح لوحة المعلم، وإلا شاشة الكود */
+  show('scr-code');
+  import('./js/firebase-init.js').catch(() => {});
+  let tries = 0;
+  const wait = setInterval(async () => {
+    tries++;
+    const cs = window.cloudStore;
+    if (cs && cs.auth) {
+      clearInterval(wait);
+      const check = () => {
+        const u = cs.auth.currentUser;
+        if (u && String(u.email || '').toLowerCase() === TEACHER_EMAIL) { adminFlow(); return true; }
+        return false;
+      };
+      if (check()) return;
+      try { cs.onAuthStateChanged(cs.auth, (u) => { if (u && String(u.email || '').toLowerCase() === TEACHER_EMAIL) adminFlow(); }); } catch (e) {}
+      return;
+    }
+    if (tries > 40) clearInterval(wait);
+  }, 250);
+}
+
+boot();
+</script>
+</body>
+</html>

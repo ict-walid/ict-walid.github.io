@@ -1,0 +1,93 @@
+/* تنسيقات المنصة الأساسية (كانت داخل index.html) */
+    /* تنسيقات مخصصة للحركات السلسة وبطاقات المراجعة ثلاثية الأبعاد */
+    body {
+      font-family: 'Cairo', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    /* إصلاح عرض الهاتف: شريط تنقل الشاشات الكبيرة لا يظهر أبدًا على الهاتف، حتى عند تسجيل الدخول */
+    #desktop-main-nav {
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      #desktop-main-nav.nav-visible {
+        display: flex;
+      }
+    }
+
+    /* منع أي تجاوز أفقي لعرض الصفحة على الهواتف دون كسر التثبيت (sticky) */
+    html, body {
+      overflow-x: clip;
+    }
+
+    /* تنسيقات الطباعة الاحترافية لشهادة التقدير فقط دون عناصر الموقع */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header,
+      footer,
+      #name-modal,
+      .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #printable-certificate-area {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }

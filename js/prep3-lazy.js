@@ -1,0 +1,91 @@
+/* بيحمّل قسم تالتة إعدادي (سكربت + ستايل + داتا) أول ما حد يفتح لينك #prep3
+   عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
+(function () {
+  'use strict';
+  var SRC = 'js/prep3/prep3.js?v=82';
+  var loaded = false, loading = false, failed = false;
+
+  function wantP3() { return /^#prep3/.test(location.hash || ''); }
+
+  function dark() {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function showLoading() {
+    if (document.getElementById('p3-loading')) return;
+    var d = document.createElement('div');
+    d.id = 'p3-loading';
+    var bg = dark() ? '#0f172a' : '#f8fafc';
+    var fg = dark() ? '#cbd5e1' : '#475569';
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;gap:10px;' +
+      'background:' + bg + ';color:' + fg + ';font-family:Cairo,system-ui,-apple-system,sans-serif;font-weight:700;font-size:15px;padding:24px;text-align:center');
+    d.innerHTML = '<style>@keyframes p3lspin{to{transform:rotate(360deg)}}</style>' +
+      '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block;animation:p3lspin .7s linear infinite"></span>' +
+      '<span>بيفتح قسم تالتة إعدادي…</span>';
+    document.body.appendChild(d);
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+  }
+
+  function hideLoading() {
+    try { performance.mark('p3-ready'); } catch (e) {}
+    var d = document.getElementById('p3-loading');
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+  }
+
+  /* الشاشة بتفضل ظاهرة لحد ما القسم يرسم محتواه فعلًا (بدل ما تختفي مع تحميل السكربت
+     ويسيب الطالب على صفحة فاضية)، وبحد أقصى 20 ثانية */
+  function p3Ready() {
+    var p3 = document.getElementById('p3');
+    if (!p3) return false;
+    if (p3.querySelector('.p3-load')) return false;
+    return !!(p3.querySelector('.p3-wrap') || p3.querySelector('.p3-cover') || p3.querySelector('.p3-box'));
+  }
+  function waitReady(n) {
+    if (p3Ready() || n > 200) {
+      hideLoading();
+      try { document.documentElement.style.overflow = ''; } catch (e) {}
+      return;
+    }
+    setTimeout(function () { waitReady(n + 1); }, 100);
+  }
+
+  function showError() {
+    var d = document.getElementById('p3-loading');
+    if (!d) { showLoading(); d = document.getElementById('p3-loading'); }
+    if (!d) return;
+    d.innerHTML = '<div style="max-width:420px;line-height:1.9">' +
+      '<div style="font-size:17px;margin-bottom:8px">القسم مش بيتحمّل دلوقتي</div>' +
+      '<div style="font-size:13.5px;font-weight:600;opacity:.9">اتأكد إن النت شغال وجرب تاني، أو افتح اللينك من جديد.</div>' +
+      '<div style="margin-top:14px"><a href="./" style="color:#0d9488;font-weight:800;text-decoration:none">‹ رجوع للمنصة</a></div></div>';
+  }
+
+  function load() {
+    if (loaded || loading) return;
+    loading = true;
+    showLoading();
+    var s = document.createElement('script');
+    s.src = SRC;
+    s.async = true;
+    s.onload = function () {
+      loaded = true; loading = false; failed = false;
+      if (window.Prep3 && window.Prep3.route) { try { window.Prep3.route(); } catch (e) {} }
+      waitReady(0);
+    };
+    s.onerror = function () { loading = false; failed = true; showError(); };
+    var cover = document.createElement('script');
+    cover.src = 'js/prep3-cover.js?v=1';
+    cover.onload = cover.onerror = function () { document.head.appendChild(s); };
+    document.head.appendChild(cover);
+  }
+
+  function check() {
+    if (!wantP3()) { if (!loaded) hideLoading(); return; }
+    if (failed) { showError(); return; }
+    load();
+  }
+
+  window.addEventListener('hashchange', check);
+  window.addEventListener('pageshow', check);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
+})();
