@@ -236,7 +236,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   var LET = ['أ', 'ب', 'ج', 'د'];
   function ensureCss() {
     if (cssDone) return; cssDone = true;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + '../../css/prep3.css?v=20'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + '../../css/prep3.css?v=21'; document.head.appendChild(l);
   }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p3_' + k)); localStorage.setItem('p3_' + k, JSON.stringify(v)); } catch (e) { } }
   function srcTag() { try { return (new URLSearchParams(location.search).get('src') || 'direct').slice(0, 20); } catch (e) { return 'direct'; } }
