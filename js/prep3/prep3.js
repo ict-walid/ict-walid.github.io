@@ -726,10 +726,21 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     return h + '</div>';
   }
 
+  /* خريطة المنهج موجودة في «المنهج» وفي الصفحة الرئيسية، فتاب «الشرح» بيفتح آخر درس اتفتح.
+     لو القسم مقفول بكود ولسه محدش دخل، بنفضل نعرض الخريطة زي الأول عشان الطالب يشوف الدروس. */
   function lessonIndex() {
-    curKey = '';
-    var r = mount(); r.innerHTML = top('lessons') + '<main class="p3-wrap">' + lessonMap(D().lessons) + foot() + '</main>' + waFab();
-    r.scrollTop = 0; wire();
+    var locked = false;
+    try { locked = !!(GATE && GATE.open === false && !codeOK()); } catch (e) {}
+    if (locked) {
+      curKey = '';
+      var r0 = mount(); r0.innerHTML = top('lessons') + '<main class="p3-wrap">' + lessonMap(D().lessons) + foot() + '</main>' + waFab();
+      r0.scrollTop = 0; wire(); return;
+    }
+    var last = store('last') || 'u1l1', known = false;
+    try { known = D().lessons.some(function (x) { return x.id === last; }); } catch (e) {}
+    if (!known) last = 'u1l1';
+    if (location.hash === '#prep3/' + last) return;
+    location.hash = '#prep3/' + last;
   }
   function reviewPage(tab) {
     curKey = '';
@@ -1328,6 +1339,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return h + '</div>';
     }
     draw();
+    store('last', id);
     curKey = hashFor(id, main, tab);
     if (o && (o.main || o.tab)) setHash(curKey);
     trackScroll(r);
