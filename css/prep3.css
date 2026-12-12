@@ -399,3 +399,5 @@ html.dark #p3 .p3-pres.low .p3-pres-n b{color:#fca5a5}
 html.dark #p3 .p3-pres-t strong{color:#fff}
 html.dark #p3 .p3-pres-t span{color:#94a3b8}
 @media (max-width:480px){#p3 .p3-pres{gap:10px}#p3 .p3-pres-n{min-width:74px;padding:8px 10px}#p3 .p3-pres-n b{font-size:24px}}
+
+@media (max-width:480px){#p3 .p3-nav-brand{font-size:12.5px;gap:7px}#p3 .p3-nav-brand span{white-space:nowrap}#p3 .p3-nav-brand img{width:30px;height:30px}}
