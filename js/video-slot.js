@@ -128,10 +128,21 @@
       var url = URL.createObjectURL(blob);
       var box = card.querySelector('#vs-box');
       box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
+        '<style>@keyframes vsSpin{to{transform:rotate(360deg)}}</style>' +
+        '<div style="position:relative">' +
+        '<div id="vs-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(15,23,42,.78);color:#fff;font-weight:800;font-size:13px;border-radius:16px;z-index:2"><span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;display:inline-block;animation:vsSpin .8s linear infinite"></span><span>بيحمّل الفيديو…</span></div>' +
         '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
-        'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
+        'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>' +
+        '</div>';
       box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
-      var v = box.querySelector('video'); v.src = url;
+      var v = box.querySelector('video');
+      var vload = box.querySelector('#vs-loading');
+      var vDone = function () { if (vload) { vload.remove(); vload = null; } };
+      v.addEventListener('canplay', vDone);
+      v.addEventListener('loadeddata', vDone);
+      v.addEventListener('error', function () { if (vload) vload.innerHTML = '<span>⚠️ مش قادر يحمّل الفيديو. اتأكد من الاتصال بالنت وجرب تاني.</span>'; });
+      setTimeout(function () { if (vload) vload.innerHTML = '<span>⚠️ التحميل واخد وقت. اقفل الفيديو وجرب تاني.</span>'; }, 40000);
+      v.src = url;
     }).catch(function () {
       btn.textContent = '▶ تشغيل الفيديو'; delete btn.dataset.busy;
       alert('تعذر تحميل الفيديو. تأكد إنك مسجل دخول وجرب تاني.');
