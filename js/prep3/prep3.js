@@ -135,7 +135,11 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function p3url(doc) { return 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/' + P3BASE + '/' + doc + '?key=' + P3API; }
   /* حالة القسم بتيجي من السيرفر وبتاخد ~3 ثواني، فبنحتفظ بيها في الذاكرة واللوكال ستوريج
      لمدة قصيرة، وبنستخدمها على طول عند التنقل، وبنحدّثها في الخلفية */
-  var GATE_TTL = 3 * 60 * 1000, GATE_CK = 'p3gate', GATE_R = null, GATE_TRIED = 0;
+  var GATE_TTL = 30 * 60 * 1000, GATE_CK = 'p3gate', GATE_R = null, GATE_TRIED = 0;
+  /* مستند صغير في Firestore بقراءة عامة لحالة القسم — أسرع بكتير من نداء Apps Script */
+  var GATE_DOC = 'artifacts/ict-mr-walid-app/public/data/settings/p3gate';
+  var TEACHER_EMAIL = 'teacher@ict-walid.app';
+  var GATE_T0 = 0;
   function gateCached() {
     try {
       var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
@@ -147,13 +151,37 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   function gateSave(g) { try { localStorage.setItem(GATE_CK, JSON.stringify({ open: !!g.open, t: Date.now() })); } catch (e) { } }
   function gateDrop() { try { localStorage.removeItem(GATE_CK); } catch (e) { } }
+  function gateFast() {
+    return fbMods().then(function (m) {
+      var app; try { app = m[0].getApp('prep3'); } catch (e) { app = m[0].initializeApp(FB, 'prep3'); }
+      var db = m[1].getFirestore(app);
+      return m[1].getDoc(m[1].doc(db, GATE_DOC)).then(function (d) {
+        if (!d.exists()) return null;
+        var v = d.data() || {};
+        if (typeof v.open !== 'boolean') return null;
+        return { open: v.open };
+      });
+    }).catch(function () { return null; });
+  }
+  /* بنكتب الحالة في المستند السريع لما نعرفها من السيرفر — المعلم بس اللي مسموح له بالكتابة */
+  function gateFastSave(g) {
+    try {
+      var u = window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser;
+      if (!u || u.email !== TEACHER_EMAIL) return;
+      fbMods().then(function (m) {
+        var app; try { app = m[0].getApp('prep3'); } catch (e) { app = m[0].initializeApp(FB, 'prep3'); }
+        var db = m[1].getFirestore(app);
+        return m[1].setDoc(m[1].doc(db, GATE_DOC), { open: !!g.open, ts: m[1].serverTimestamp() }, { merge: true });
+      }).catch(function () { });
+    } catch (e) { }
+  }
   function gateRefresh() {
     if (!SERVER || GATE_R) return;
     GATE_R = srv('state').then(function (d) {
       GATE_R = null;
       if (!d || !d.ok) return;
       var g = { open: d.gateOpen !== false }, was = GATE ? GATE.open : null;
-      GATE = g; gateSave(g);
+      GATE = g; gateSave(g); gateFastSave(g);
       if (was !== null && was !== g.open && g.open === false && !codeOK()) { try { route(); } catch (e) { } }
     }, function () { GATE_R = null; });
   }
@@ -162,14 +190,25 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var cg = gateCached();
     if (cg) { GATE = cg; gateRefresh(); return Promise.resolve(GATE); }
     if (GATE_P) return GATE_P;
+    GATE_T0 = Date.now();
+    /* شاشة تقدم واضحة لو الحالة اتأخرت أكتر من 1.5 ثانية بدل شاشة ساكتة */
+    var progT = setTimeout(function () {
+      if (!p3HasContent()) { try { loading('بنجهّز القسم… بنقرأ حالة القسم'); } catch (e) { } }
+    }, 1500);
+    var doneProg = function () { if (progT) { clearTimeout(progT); progT = null; } };
     if (SERVER) {
-      var real = srv('state').then(function (d) {
-        if (d && d.ok) { GATE = { open: d.gateOpen !== false }; gateSave(GATE); return GATE; }
-        return legacyGate();
+      /* المسار السريع: مستند Firestore بقراءة عامة (~300 مللي)، وApps Script fallback لو فشل */
+      var fastP = gateFast().then(function (g) {
+        if (g) { GATE = g; gateSave(g); return g; }
+        return srv('state').then(function (d) {
+          if (d && d.ok) { GATE = { open: d.gateOpen !== false }; gateSave(GATE); gateFastSave(GATE); return GATE; }
+          return legacyGate();
+        });
       });
+      var real = fastP.then(function (g) { doneProg(); return g; }, function () { doneProg(); return legacyGate(); });
       /* شبكة أمان: لو السيرفر اتأخر، منسيبش الصفحة مستنية للأبد.
          بنكمل رندر على طول، ولو الرد وصل بعدين وحالته «مقفول» بنعيد الرندر. */
-      GATE_P = Promise.race([real, new Promise(function (res) { setTimeout(function () { res(null); }, 7000); })]);
+      GATE_P = Promise.race([real, new Promise(function (res) { setTimeout(function () { doneProg(); res(null); }, 7000); })]);
       real.then(function (g) {
         if (!g) return;
         GATE = g;
@@ -177,7 +216,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }, function () { });
       return GATE_P;
     }
-    GATE_P = legacyGate();
+    GATE_P = legacyGate().then(function (g) { doneProg(); return g; }, function () { doneProg(); return legacyGate(); });
     return GATE_P;
   }
   function legacyGate() {
@@ -292,9 +331,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     r.__p3sy = function () { if (curKey) saveScroll(curKey, r.scrollTop); };
     r.addEventListener('scroll', r.__p3sy, { passive: true });
   }
-  function loading() {
+  function loading(note) {
     var r = mount();
-    r.innerHTML = '<style>#p3 .p3-load{display:flex;align-items:center;justify-content:center;gap:10px;padding:64px 16px;font-weight:700;font-size:15px;color:#64748b}#p3 .p3-spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,148,136,.22);border-top-color:#0d9488;animation:p3spin .7s linear infinite}@keyframes p3spin{to{transform:rotate(360deg)}}</style><div class="p3-load"><span class="p3-spin"></span> جاري تحميل الدرس...</div>';
+    var msg = note || 'جاري تحميل الدرس...';
+    r.innerHTML = '<style>#p3 .p3-load{display:flex;align-items:center;justify-content:center;gap:10px;padding:64px 16px 10px;font-weight:700;font-size:15px;color:#64748b}#p3 .p3-spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,148,136,.22);border-top-color:#0d9488;animation:p3spin .7s linear infinite}@keyframes p3spin{to{transform:rotate(360deg)}}#p3 .p3-prog{position:relative;height:4px;border-radius:99px;background:rgba(13,148,136,.15);overflow:hidden;margin:0 auto;max-width:220px}#p3 .p3-prog i{position:absolute;top:0;bottom:0;width:40%;background:#0d9488;border-radius:99px;animation:p3prog 1.1s ease-in-out infinite}@keyframes p3prog{0%{left:-40%}100%{left:100%}}</style><div class="p3-load"><span class="p3-spin"></span> ' + msg + '</div><div class="p3-prog"><i></i></div>';
     r.scrollTop = 0;
   }
 
@@ -1708,7 +1748,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     box.querySelector('#p3g-toggle').onclick = function () {
       var open = stateEl.getAttribute('data-open') === '1';
       q('teacher.gate', { open: !open }).then(function (d) {
-        if (d && d.ok) { GATE = { open: d.gateOpen }; refresh(); }
+        if (d && d.ok) { GATE = { open: d.gateOpen }; gateSave(GATE); gateFastSave(GATE); refresh(); }
         else msgEl.textContent = 'تعذر تغيير الحالة. تأكد إنك داخل بحساب المعلم.';
       }, function () { msgEl.textContent = 'تعذر تغيير الحالة. تأكد إنك داخل بحساب المعلم.'; });
     };
@@ -1831,6 +1871,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       WD_T = null;
       if (!/^#prep3/.test(location.hash || '')) return;
       if (p3HasContent()) { WD_N = 0; return; }
+      /* لو حالة القسم لسه بتيجي، منرسمش بالافتراض إنها مفتوحة — بنسيب شاشة التقدم */
+      if (!GATE && GATE_P && (Date.now() - GATE_T0) < 6000) return;
       WD_N++;
       try {
         console.warn('[prep3] empty render after 2s — retrying', {
