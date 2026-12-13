@@ -881,12 +881,27 @@
 
     function showAuthFeedback(msg, isError = true) {
       const box = document.getElementById('auth-feedback-box');
-      if (!box) return;
+      /* لو الصندوق مش موجود لأي سبب، لازم الطالب يشوف الرسالة برضه */
+      if (!box) { try { window.alert(msg); } catch (e) { } return; }
       box.textContent = msg;
       box.className = isError
         ? 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
         : 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-teal-50 dark:bg-teal-950/60 border border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200';
       box.classList.remove('hidden');
+    }
+
+    /* السحابة بتجهز بعد تحميل الصفحة (وحدة Firebase بتتحمّل متأخرة)، فلو الطالب دوس
+       «دخول» بسرعة قبل ما تجهز، بنستناها لحد 8 ثواني بدل ما نفشل الدخول فورًا */
+    function waitCloudReady(ms) {
+      return new Promise(function (resolve) {
+        const t0 = Date.now();
+        (function tick() {
+          const cs = window.cloudStore;
+          if (cs && cs.ready && cs.auth) return resolve(cs);
+          if (Date.now() - t0 >= ms) return resolve(null);
+          setTimeout(tick, 120);
+        })();
+      });
     }
 
     function hideAuthFeedback() {
@@ -915,7 +930,12 @@
         return;
       }
 
-      const cs = window.cloudStore;
+      let cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.auth) {
+        showAuthFeedback('بنجهّز الاتصال… بنستنى ثانية ونكمل الدخول.', false);
+        cs = await waitCloudReady(8000);
+        hideAuthFeedback();
+      }
       if (!cs || !cs.ready || !cs.auth) {
         showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
         return;
@@ -1051,7 +1071,12 @@
         showAuthFeedback('اكتب بريدك الإلكتروني في خانة البريد أولًا، ثم اضغط «نسيت كلمة المرور؟».');
         return;
       }
-      const cs = window.cloudStore;
+      let cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.auth) {
+        showAuthFeedback('بنجهّز الاتصال… بنستنى ثانية ونكمل.', false);
+        cs = await waitCloudReady(8000);
+        hideAuthFeedback();
+      }
       if (!cs || !cs.ready || !cs.auth) {
         showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
         return;
@@ -1161,7 +1186,12 @@
       try { regGate = await Promise.race([regCheckServer(regCode, email), new Promise(function (res) { setTimeout(function () { res(null); }, 3000); })]); } catch (e) { regGate = null; }
       if (regGate && regGate.locked) { codeFail(); showAuthFeedback(CODE_LOCK_MSG); return; }
 
-      const cs = window.cloudStore;
+      let cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.auth) {
+        showAuthFeedback('بنجهّز الاتصال… بنستنى ثانية ونكمل.', false);
+        cs = await waitCloudReady(8000);
+        hideAuthFeedback();
+      }
       if (!cs || !cs.ready || !cs.auth) {
         showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
         return;
@@ -1268,10 +1298,15 @@
       e.preventDefault();
       hideAuthFeedback();
       const pass = (document.getElementById('teacher-passcode').value || '').trim();
-      const cs = window.cloudStore;
       if (!pass) {
         showAuthFeedback('يرجى إدخال كلمة مرور المعلم.');
         return;
+      }
+      let cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.auth) {
+        showAuthFeedback('بنجهّز الاتصال… بنستنى ثانية ونكمل.', false);
+        cs = await waitCloudReady(8000);
+        hideAuthFeedback();
       }
       if (!cs || !cs.ready || !cs.auth) {
         showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
@@ -1361,7 +1396,11 @@
         return;
       }
 
-      const cs = window.cloudStore;
+      let cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.auth) {
+        showErr('بنجهّز الاتصال… بنستنى ثانية ونكمل.');
+        cs = await waitCloudReady(8000);
+      }
       if (!cs || !cs.ready || !cs.auth) {
         showErr('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
         return;
