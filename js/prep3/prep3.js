@@ -135,7 +135,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function p3url(doc) { return 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/' + P3BASE + '/' + doc + '?key=' + P3API; }
   /* حالة القسم بتيجي من السيرفر وبتاخد ~3 ثواني، فبنحتفظ بيها في الذاكرة واللوكال ستوريج
      لمدة قصيرة، وبنستخدمها على طول عند التنقل، وبنحدّثها في الخلفية */
-  var GATE_TTL = 3 * 60 * 1000, GATE_CK = 'p3gate', GATE_R = null;
+  var GATE_TTL = 3 * 60 * 1000, GATE_CK = 'p3gate', GATE_R = null, GATE_TRIED = 0;
   function gateCached() {
     try {
       var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
@@ -1794,7 +1794,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return;
     }
     if (h === '#prep3-admin') { curKey = ''; return admin(); }
-    if (window.PREP3 && !GATE && !GATE_P) { loadGate().then(function () { route(); }); return; }
+    /* بنستنى حالة القسم (من الكاش فورًا، أو من السيرفر في أول مرة بس) قبل ما نرسم،
+       عشان لو القسم مقفول منروضش محتواه. لو الطلب فشل/اتأخر بنكمّل عادي. */
+    if (window.PREP3 && !GATE && !GATE_TRIED) { GATE_TRIED = 1; loadGate().then(function () { route(); }); return; }
     var gid = (h.match(/^#prep3\/([^\/?]+)/) || [])[1] || '';
     if (GATE && GATE.open === false && !codeOK() && gid && gid !== 'admin' && gid !== 'lessons' && gid !== 'tools') { curKey = ''; return gateScreen(); }
     if (h !== '#prep3/exam' && examTimer) { clearInterval(examTimer); examTimer = null; }
