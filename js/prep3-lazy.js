@@ -2,8 +2,14 @@
    عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
 (function () {
   'use strict';
-  var SRC = 'js/prep3/prep3.js?v=92';
+  var SRC = 'js/prep3/prep3.js?v=93';
   var loaded = false, loading = false, failed = false;
+  /* لو القسم اتفتح بنجاح في نفس الجلسة، منعرضش شريط التحميل تاني عند إعادة التحميل،
+     إلا لو التحميل اتأخر أكتر من 700 مللي (ساعتها بيظهر كشبكة أمان) */
+  var WARM_KEY = 'p3warm', warmT = null;
+  function isWarm() { try { return sessionStorage.getItem(WARM_KEY) === '1'; } catch (e) { return false; } }
+  function markWarm() { try { sessionStorage.setItem(WARM_KEY, '1'); } catch (e) { } }
+  function clearWarmT() { if (warmT) { clearTimeout(warmT); warmT = null; } }
 
   function wantP3() { return /^#prep3/.test(location.hash || ''); }
 
@@ -13,6 +19,7 @@
 
   function showLoading() {
     if (document.getElementById('p3-loading')) return;
+    try { performance.mark('p3-strip'); } catch (e) {}
     var d = document.createElement('div');
     d.id = 'p3-loading';
     var bg = dark() ? '#0f172a' : '#f8fafc';
@@ -27,6 +34,7 @@
   }
 
   function hideLoading() {
+    clearWarmT();
     try { performance.mark('p3-ready'); } catch (e) {}
     var d = document.getElementById('p3-loading');
     if (d && d.parentNode) d.parentNode.removeChild(d);
@@ -42,6 +50,7 @@
   }
   function waitReady(n) {
     if (p3Ready()) {
+      markWarm();
       hideLoading();
       try { document.documentElement.style.overflow = ''; } catch (e) {}
       return;
@@ -60,6 +69,7 @@
   }
 
   function showError() {
+    clearWarmT();
     var d = document.getElementById('p3-loading');
     if (!d) { showLoading(); d = document.getElementById('p3-loading'); }
     if (!d) return;
@@ -72,7 +82,8 @@
   function load() {
     if (loaded || loading) return;
     loading = true;
-    showLoading();
+    if (isWarm()) { clearWarmT(); warmT = setTimeout(function () { warmT = null; showLoading(); }, 700); }
+    else showLoading();
     var s = document.createElement('script');
     s.src = SRC;
     s.async = true;
@@ -83,7 +94,7 @@
     };
     s.onerror = function () { loading = false; failed = true; showError(); };
     var cover = document.createElement('script');
-    cover.src = 'js/prep3-cover.js?v=1';
+    cover.src = 'js/prep3-cover.js?v=2';
     cover.onload = cover.onerror = function () { document.head.appendChild(s); };
     document.head.appendChild(cover);
   }
