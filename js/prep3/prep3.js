@@ -160,7 +160,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   function gateFast() {
     var t0 = Date.now();
-    return fetch(GATE_REST + '&cb=' + Date.now(), { cache: 'no-store' })
+    return fetch(GATE_REST, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http' + r.status); return r.json(); })
       .then(function (d) {
         var f = d && d.fields && d.fields.open;
