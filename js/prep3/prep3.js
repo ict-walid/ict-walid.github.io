@@ -34,7 +34,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         return d;
       }).catch(function () { return null; });
   }
-  var P3K = null, P3K_P = null;
+  var P3K = null, P3K_P = null, DATA_P = null, DATA_FAIL = 0;
   function hydrate() {
     if (!P3K || !window.PREP3) return;
     (window.PREP3.lessons || []).forEach(function (l) {
@@ -137,10 +137,18 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (GATE) return Promise.resolve(GATE);
     if (GATE_P) return GATE_P;
     if (SERVER) {
-      GATE_P = srv('state').then(function (d) {
+      var real = srv('state').then(function (d) {
         if (d && d.ok) { GATE = { open: d.gateOpen !== false }; return GATE; }
         return legacyGate();
       });
+      /* شبكة أمان: لو السيرفر اتأخر، منسيبش الصفحة مستنية للأبد.
+         بنكمل رندر على طول، ولو الرد وصل بعدين وحالته «مقفول» بنعيد الرندر. */
+      GATE_P = Promise.race([real, new Promise(function (res) { setTimeout(function () { res(null); }, 7000); })]);
+      real.then(function (g) {
+        if (!g) return;
+        GATE = g;
+        if (g.open === false && !codeOK()) { try { route(); } catch (e) { } }
+      }, function () { });
       return GATE_P;
     }
     GATE_P = legacyGate();
@@ -1734,14 +1742,30 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     root.querySelectorAll('[data-reg]').forEach(function (b) { b.onclick = function () { reg(b.getAttribute('data-reg')); }; });
   }
 
-  function route() {
+  function routeInner() {
     var h = location.hash || '';
     if (window.PREP3 && !P3K && !P3K_P) { loadKeys().then(function () { if (P3K) route(); }); }
     if (/^#prep3/.test(h) && !window.PREP3) {
       loading();
-      var sc = document.createElement('script'); sc.src = BASE + '../../data/prep3-data.js?v=15'; sc.onload = route;
-      sc.onerror = function () { var r = document.getElementById('p3'); if (r) r.innerHTML = '<div class="p3-load">تعذر تحميل الدرس. جرب تحديث الصفحة.</div>'; };
-      document.head.appendChild(sc); return;
+      /* تحميل الداتا مرة واحدة بس: لو أكتر من نداء جاي في نفس الوقت، مفيش سكربتات مكررة */
+      if (!DATA_P) {
+        DATA_P = new Promise(function (res) {
+          var sc = document.createElement('script');
+          sc.src = BASE + '../../data/prep3-data.js?v=15';
+          sc.onload = function () { res(true); };
+          sc.onerror = function () { res(false); };
+          document.head.appendChild(sc);
+        });
+      }
+      DATA_P.then(function (okData) {
+        DATA_P = null;
+        if (window.PREP3) { try { route(); } catch (e) { } return; }
+        DATA_FAIL++;
+        try { console.error('[prep3] data load failed', { ok: okData, tries: DATA_FAIL }); } catch (e) { }
+        var r = document.getElementById('p3');
+        if (r) r.innerHTML = '<div class="p3-load">تعذر تحميل محتوى القسم. جرب تحديث الصفحة.</div>';
+      });
+      return;
     }
     if (h === '#prep3-admin') { curKey = ''; return admin(); }
     if (window.PREP3 && !GATE && !GATE_P) { loadGate().then(function () { route(); }); return; }
@@ -1762,6 +1786,37 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (m[3] && TAB_OK[m[3]]) o.tab = m[3];
     loading();
     setTimeout(function () { if ((location.hash || '') !== h) return; lesson(m[1], o); }, 40);
+  }
+  /* ===== شبكة أمان: لو الصفحة فضلت فاضية بعد ثانيتين، بنعيد الرندر ونسجّل الحدث ===== */
+  var WD_T = null, WD_N = 0;
+  function p3HasContent() {
+    var r = document.getElementById('p3');
+    if (!r) return false;
+    if (r.querySelector('.p3-load')) return false;
+    return !!r.innerHTML.replace(/\s+/g, '');
+  }
+  function watchdogArm() {
+    if (WD_T) { clearTimeout(WD_T); WD_T = null; }
+    WD_T = setTimeout(function () {
+      WD_T = null;
+      if (!/^#prep3/.test(location.hash || '')) return;
+      if (p3HasContent()) { WD_N = 0; return; }
+      WD_N++;
+      try {
+        console.warn('[prep3] empty render after 2s — retrying', {
+          attempt: WD_N, hash: location.hash, data: !!window.PREP3,
+          gate: GATE ? GATE.open : null, server: !!SERVER, dataFail: DATA_FAIL
+        });
+      } catch (e) { }
+      try { loading(); } catch (e) { }
+      if (WD_N <= 4) { try { route(); } catch (e) { } return; }
+      var r2 = document.getElementById('p3');
+      if (r2) r2.innerHTML = '<div class="p3-load">القسم مش بيفتح دلوقتي. <a href="./" style="color:#0d9488;font-weight:800;margin-inline-start:8px">رجوع للمنصة</a></div>';
+    }, 2000);
+  }
+  function route() {
+    try { routeInner(); } catch (e) { try { console.error('[prep3] route error', e && e.message); } catch (e2) { } }
+    watchdogArm();
   }
   window.addEventListener('hashchange', route);
   window.Prep3 = { route: route };
