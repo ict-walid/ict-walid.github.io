@@ -31,6 +31,19 @@
       document.body.classList.toggle('p3-mode', p3);
 
       if (p3) {
+        /* شبكة أمان: لو القسم لسه مش موجود ومفيش شاشة تحميل، منسيبش الصفحة فاضية */
+        if (!document.getElementById('p3') && !document.getElementById('p3-loading')) {
+          try {
+            var ov = document.createElement('div');
+            ov.id = 'p3-loading';
+            ov.setAttribute('style', 'position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;gap:10px;' +
+              'background:' + (document.documentElement.classList.contains('dark') ? '#0f172a' : '#f8fafc') + ';' +
+              'color:' + (document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#475569') + ';' +
+              'font-family:Cairo,system-ui,-apple-system,sans-serif;font-weight:700;font-size:15px;padding:24px;text-align:center');
+            ov.innerHTML = '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block"></span><span>بيفتح قسم تالتة إعدادي…</span>';
+            document.body.appendChild(ov);
+          } catch (e) {}
+        }
         var mounted = !!document.getElementById('p3');
         if (!mounted || changed) {
           if (window.Prep3 && window.Prep3.route) window.Prep3.route();
@@ -50,7 +63,7 @@
 
   var st = document.createElement('style');
   st.id = 'p3-router-style';
-  st.textContent = 'body.p3-mode > *:not(#p3):not(#side-open-btn):not(script):not(style):not(link):not(template){display:none !important}';
+  st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(script):not(style):not(link):not(template){display:none !important}';
   (document.head || document.documentElement).appendChild(st);
 
   window.addEventListener('hashchange', apply);
