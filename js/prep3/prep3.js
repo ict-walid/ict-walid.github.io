@@ -151,17 +151,38 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   function gateSave(g) { try { localStorage.setItem(GATE_CK, JSON.stringify({ open: !!g.open, t: Date.now() })); } catch (e) { } }
   function gateDrop() { try { localStorage.removeItem(GATE_CK); } catch (e) { } }
+  /* قراءة مباشرة بـ fetch على Firestore REST: مستند صغير، قراءة عامة، مش محتاجة تسجيل دخول
+     ومش محتاجة تحميل وحدة Firebase (اللي كانت بتضيف مئات الكيلوبايتات على المسار الحرج) */
+  var FB_KEY = 'AIzaSyCWY9GlGjJ60fdpAYo7waUn5iORfR41t00';
+  var GATE_REST = 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/artifacts/ict-mr-walid-app/public/data/settings/p3gate?key=' + FB_KEY;
+  function gateLog(src, ms, extra) {
+    try { console.info('[prep3] gate source=' + src + ' ms=' + ms + (extra ? ' ' + extra : '')); } catch (e) { }
+  }
   function gateFast() {
-    return fbMods().then(function (m) {
-      var app; try { app = m[0].getApp('prep3'); } catch (e) { app = m[0].initializeApp(FB, 'prep3'); }
-      var db = m[1].getFirestore(app);
-      return m[1].getDoc(m[1].doc(db, GATE_DOC)).then(function (d) {
-        if (!d.exists()) return null;
-        var v = d.data() || {};
-        if (typeof v.open !== 'boolean') return null;
-        return { open: v.open };
-      });
-    }).catch(function () { return null; });
+    var t0 = Date.now();
+    return fetch(GATE_REST + '&cb=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http' + r.status); return r.json(); })
+      .then(function (d) {
+        var f = d && d.fields && d.fields.open;
+        if (!f || typeof f.booleanValue !== 'boolean') { gateLog('firestore-empty', Date.now() - t0); return null; }
+        gateLog('firestore', Date.now() - t0, 'open=' + f.booleanValue);
+        return { open: f.booleanValue };
+      })
+      .catch(function (e) { gateLog('firestore-fail', Date.now() - t0, String((e && e.message) || e).slice(0, 40)); return null; });
+  }
+  /* شاشة انتظار فيها زرار إعادة المحاولة بدل ما الصفحة تفضل معلقة */
+  function gatePendingScreen() {
+    var r = mount();
+    r.innerHTML = '<style>#p3 .p3-load{display:flex;align-items:center;justify-content:center;gap:10px;padding:64px 16px 10px;font-weight:700;font-size:15px;color:#64748b}#p3 .p3-spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,148,136,.22);border-top-color:#0d9488;animation:p3spin .7s linear infinite}@keyframes p3spin{to{transform:rotate(360deg)}}#p3 .p3-prog{position:relative;height:4px;border-radius:99px;background:rgba(13,148,136,.15);overflow:hidden;margin:0 auto;max-width:220px}#p3 .p3-prog i{position:absolute;top:0;bottom:0;width:40%;background:#0d9488;border-radius:99px;animation:p3prog 1.1s ease-in-out infinite}@keyframes p3prog{0%{left:-40%}100%{left:100%}}</style>' +
+      '<div class="p3-load"><span class="p3-spin"></span> بنجهّز القسم…</div><div class="p3-prog"><i></i></div>' +
+      '<div style="text-align:center;margin-top:18px"><button class="p3-btn pri" id="p3-retry">إعادة المحاولة</button></div>';
+    var b = r.querySelector('#p3-retry');
+    if (b) b.onclick = function () {
+      GATE_P = null; GATE_TRIED = 0;
+      try { loading('بنجهّز القسم…'); } catch (e) { }
+      try { route(); } catch (e) { }
+    };
+    r.scrollTop = 0;
   }
   /* بنكتب الحالة في المستند السريع لما نعرفها من السيرفر — المعلم بس اللي مسموح له بالكتابة */
   function gateFastSave(g) {
@@ -186,35 +207,30 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function loadGate() {
     if (GATE) { gateRefresh(); return Promise.resolve(GATE); }
     var cg = gateCached();
-    if (cg) { GATE = cg; gateRefresh(); return Promise.resolve(GATE); }
+    if (cg) { gateLog('cache', 0, 'open=' + cg.open); GATE = cg; gateRefresh(); return Promise.resolve(GATE); }
     if (GATE_P) return GATE_P;
     GATE_T0 = Date.now();
-    /* شاشة تقدم واضحة لو الحالة اتأخرت أكتر من 1.5 ثانية بدل شاشة ساكتة */
-    var progT = setTimeout(function () {
-      if (!p3HasContent()) { try { loading('بنجهّز القسم… بنقرأ حالة القسم'); } catch (e) { } }
-    }, 1500);
-    var doneProg = function () { if (progT) { clearTimeout(progT); progT = null; } };
+    /* أقصى انتظار 2 ثانية: بعدها شاشة «بنجهّز القسم…» بزرار إعادة محاولة، والمحاولة بتكمل في الخلفية */
+    var screenT = setTimeout(function () {
+      screenT = null;
+      if (!GATE && !p3HasContent()) { try { gatePendingScreen(); } catch (e) { } }
+    }, 2000);
+    var finish = function (g) { if (screenT) { clearTimeout(screenT); screenT = null; } if (g) { GATE = g; gateSave(g); } };
+    var chain;
     if (SERVER) {
-      /* المسار السريع: مستند Firestore بقراءة عامة (~300 مللي)، وApps Script fallback لو فشل */
-      var fastP = gateFast().then(function (g) {
-        if (g) { GATE = g; gateSave(g); return g; }
+      chain = gateFast().then(function (g) {
+        if (g) return g;
+        var t1 = Date.now();
         return srv('state').then(function (d) {
-          if (d && d.ok) { GATE = { open: d.gateOpen !== false }; gateSave(GATE); gateFastSave(GATE); return GATE; }
+          if (d && d.ok) { var gg = { open: d.gateOpen !== false }; gateLog('apps-script', Date.now() - t1, 'open=' + gg.open); gateFastSave(gg); return gg; }
+          gateLog('apps-script-empty', Date.now() - t1);
           return legacyGate();
         });
       });
-      var real = fastP.then(function (g) { doneProg(); return g; }, function () { doneProg(); return legacyGate(); });
-      /* شبكة أمان: لو السيرفر اتأخر، منسيبش الصفحة مستنية للأبد.
-         بنكمل رندر على طول، ولو الرد وصل بعدين وحالته «مقفول» بنعيد الرندر. */
-      GATE_P = Promise.race([real, new Promise(function (res) { setTimeout(function () { doneProg(); res(null); }, 7000); })]);
-      real.then(function (g) {
-        if (!g) return;
-        GATE = g;
-        if (g.open === false && !codeOK()) { try { route(); } catch (e) { } }
-      }, function () { });
-      return GATE_P;
+    } else {
+      chain = legacyGate();
     }
-    GATE_P = legacyGate().then(function (g) { doneProg(); return g; }, function () { doneProg(); return legacyGate(); });
+    GATE_P = chain.then(function (g) { finish(g); return g; }, function () { finish(null); return null; });
     return GATE_P;
   }
   function legacyGate() {
