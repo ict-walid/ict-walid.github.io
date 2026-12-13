@@ -1,7 +1,7 @@
 /* راوتر واحد للمنصة: اللي معروض على الشاشة لازم يكون نفس اللي في العنوان
    prep3 بيملك الصفحة لوحده لما الهاش يبدأ بـ #prep3، وباقي المنصة بتظهر باقي الوقت */
 (function () {
-  var lastHash = null, applying = false, slowT = null;
+  var lastHash = null, applying = false, slowT = null, bootT = null;
 
   function isP3(h) { return /^#prep3/.test(h || ''); }
 
@@ -31,9 +31,13 @@
       document.body.classList.toggle('p3-mode', p3);
 
       if (p3) {
-        /* شبكة أمان: لو القسم لسه مش موجود ومفيش شاشة تحميل، منسيبش الصفحة فاضية */
-        if (!document.getElementById('p3') && !document.getElementById('p3-loading')) {
-          try {
+        /* شبكة أمان: لو القسم لسه مش موجود ومفيش شاشة تحميل بعد 700 مللي، منسيبش الصفحة فاضية.
+           التأخير ده عشان إعادة التحميل السريعة متطلعش شريط تحميل وميض */
+        if (!document.getElementById('p3') && !document.getElementById('p3-loading') && !bootT) {
+          bootT = setTimeout(function () {
+            bootT = null;
+            if (document.getElementById('p3') || document.getElementById('p3-loading')) return;
+            try {
             var ov = document.createElement('div');
             ov.id = 'p3-loading';
             ov.setAttribute('style', 'position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;gap:10px;' +
@@ -42,7 +46,8 @@
               'font-family:Cairo,system-ui,-apple-system,sans-serif;font-weight:700;font-size:15px;padding:24px;text-align:center');
             ov.innerHTML = '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block"></span><span>بيفتح قسم تالتة إعدادي…</span>';
             document.body.appendChild(ov);
-          } catch (e) {}
+            } catch (e) { }
+          }, 700);
         }
         /* لو بعد 20 ثانية لسه مفيش قسم مرسوم، الشاشة بتتحول لرسالة واضحة بدل ما تفضل معلّقة */
         if (!document.getElementById('p3') && !slowT) {
