@@ -892,6 +892,15 @@
 
     /* السحابة بتجهز بعد تحميل الصفحة (وحدة Firebase بتتحمّل متأخرة)، فلو الطالب دوس
        «دخول» بسرعة قبل ما تجهز، بنستناها لحد 8 ثواني بدل ما نفشل الدخول فورًا */
+    function withTimeout(p, ms) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var t = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout ' + ms + 'ms')); } }, ms);
+        Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+          function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+      });
+    }
+
     function waitCloudReady(ms) {
       return new Promise(function (resolve) {
         const t0 = Date.now();
@@ -971,7 +980,19 @@
       try {
         const key = cs.auth.currentUser.uid;
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', key);
-        const snap = await cs.getDoc(docRef);
+        /* الدخول بيتم فعلاً قبل قراءة ملف الطالب، والقراءة دي ممكن تتأخر على الشبكات البطيئة،
+           فبنطمن الطالب إنه داخل، وبنعيد المحاولة قبل ما نعلن فشل */
+        showAuthFeedback('تم الدخول… بنحمّل بياناتك، استنى لحظة.', false);
+        let snap = null, lastErr = null;
+        for (let i = 0; i < 2 && !snap; i++) {
+          try { snap = await withTimeout(cs.getDoc(docRef), 8000); }
+          catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 700)); }
+        }
+        if (!snap) {
+          showAuthFeedback('دخلت الحساب، بس تعذر تحميل بياناتك — ' + String((lastErr && lastErr.message) || 'الشبكة بطيئة') + '. جرب تاني.');
+          return;
+        }
+        hideAuthFeedback();
         if (!snap.exists()) {
           showProfileRepair(key, email);
           /* بقى بيكمّل ملفه بكود بدل ما نطرده — showProfileRepair */
