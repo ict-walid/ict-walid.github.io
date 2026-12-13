@@ -139,7 +139,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   /* مستند صغير في Firestore بقراءة عامة لحالة القسم — أسرع بكتير من نداء Apps Script */
   var GATE_DOC = 'artifacts/ict-mr-walid-app/public/data/settings/p3gate';
   var TEACHER_EMAIL = 'teacher@ict-walid.app';
-  var GATE_T0 = 0;
+  var GATE_T0 = 0, GATE_FAILED = false;
   function gateCached() {
     try {
       var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
@@ -161,14 +161,51 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function gateFast() {
     var t0 = Date.now();
     return fetch(GATE_REST, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('http' + r.status); return r.json(); })
-      .then(function (d) {
-        var f = d && d.fields && d.fields.open;
-        if (!f || typeof f.booleanValue !== 'boolean') { gateLog('firestore-empty', Date.now() - t0); return null; }
-        gateLog('firestore', Date.now() - t0, 'open=' + f.booleanValue);
-        return { open: f.booleanValue };
+      .then(function (r) {
+        if (!r.ok) { gateLog('firestore-fail', Date.now() - t0, 'status=' + r.status); return null; }
+        return r.json().then(function (d) {
+          var f = d && d.fields && d.fields.open;
+          if (!f || typeof f.booleanValue !== 'boolean') { gateLog('firestore-empty', Date.now() - t0, 'status=' + r.status); return null; }
+          gateLog('firestore', Date.now() - t0, 'status=' + r.status + ' open=' + f.booleanValue);
+          return { open: f.booleanValue };
+        });
       })
-      .catch(function (e) { gateLog('firestore-fail', Date.now() - t0, String((e && e.message) || e).slice(0, 40)); return null; });
+      .catch(function (e) { gateLog('firestore-fail', Date.now() - t0, 'err=' + String((e && e.message) || e).slice(0, 40)); return null; });
+  }
+  /* آخر حالة متخزنة حتى لو الكاش منتهي — آخر خط دفاع قبل رسالة الفشل */
+  function gateCachedAny() {
+    try {
+      var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.open !== 'boolean') return null;
+      return { open: o.open };
+    } catch (e) { return null; }
+  }
+  /* نداء Apps Script بمهلة 3 ثواني + تسجيل الحالة بالتفصيل (من غير ما نلمس srv بتاعة التصحيح) */
+  function srvGate() {
+    var t0 = Date.now(), ctrl = null, opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ action: 'state', dev: devId() }), redirect: 'follow' };
+    if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
+    var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, 3000);
+    return fetch(SERVER, opts).then(function (r) {
+      clearTimeout(tm);
+      if (!r.ok) { gateLog('apps-script-fail', Date.now() - t0, 'status=' + r.status); return null; }
+      return r.json().then(function (d) {
+        if (d && d.ok) { var g = { open: d.gateOpen !== false }; gateLog('apps-script', Date.now() - t0, 'status=' + r.status + ' open=' + g.open); return g; }
+        gateLog('apps-script-empty', Date.now() - t0, 'status=' + r.status);
+        return null;
+      }, function () { gateLog('apps-script-fail', Date.now() - t0, 'bad-json'); return null; });
+    }).catch(function (e) { clearTimeout(tm); gateLog('apps-script-fail', Date.now() - t0, 'err=' + String((e && e.name) || e)); return null; });
+  }
+  /* شاشة فشل نهائي (بعد فشل كل المصادر) فيها زرار إعادة محاولة */
+  function gateFailScreen() {
+    var r = mount();
+    r.innerHTML = '<div class="p3-load" style="flex-direction:column;text-align:center;line-height:1.9">' +
+      '<div style="font-size:16px;color:#0f172a;font-weight:800">القسم مش بيتحمّل دلوقتي</div>' +
+      '<div style="font-size:13.5px;font-weight:600;color:#64748b;max-width:380px">اتأكد إن النت شغال وجرب تاني.</div>' +
+      '<button class="p3-btn pri" id="p3-retry2" style="margin-top:14px">إعادة المحاولة</button></div>';
+    var b = r.querySelector('#p3-retry2');
+    if (b) b.onclick = function () { GATE_FAILED = false; GATE_P = null; GATE_TRIED = 0; try { loading('بنجهّز القسم…'); } catch (e) { } try { route(); } catch (e) { } };
+    r.scrollTop = 0;
   }
   /* شاشة انتظار فيها زرار إعادة المحاولة بدل ما الصفحة تفضل معلقة */
   function gatePendingScreen() {
@@ -215,22 +252,32 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       screenT = null;
       if (!GATE && !p3HasContent()) { try { gatePendingScreen(); } catch (e) { } }
     }, 2000);
-    var finish = function (g) { if (screenT) { clearTimeout(screenT); screenT = null; } if (g) { GATE = g; gateSave(g); } };
-    var chain;
-    if (SERVER) {
-      chain = gateFast().then(function (g) {
+    var finish = function (g) {
+      if (screenT) { clearTimeout(screenT); screenT = null; }
+      if (g) { GATE = g; gateSave(g); GATE_FAILED = false; }
+    };
+    /* الترتيب: Firestore → Apps Script → آخر حالة متخزنة → إعادة محاولة بعد ثانيتين → رسالة فشل */
+    var attempt = function (n) {
+      /* المصدرين بيبدأوا مع بعض (كل واحد ~1-1.5 ثانية)، والأولوية لـ Firestore لو رد */
+      var fastP = gateFast();
+      var srvP = SERVER ? srvGate() : Promise.resolve(null);
+      return fastP.then(function (g) {
         if (g) return g;
-        var t1 = Date.now();
-        return srv('state').then(function (d) {
-          if (d && d.ok) { var gg = { open: d.gateOpen !== false }; gateLog('apps-script', Date.now() - t1, 'open=' + gg.open); gateFastSave(gg); return gg; }
-          gateLog('apps-script-empty', Date.now() - t1);
-          return legacyGate();
+        return srvP.then(function (g2) {
+          if (g2) { gateFastSave(g2); return g2; }
+          var st = gateCachedAny();
+          if (st) { gateLog('stale-cache', 0, 'open=' + st.open); return st; }
+          if (n < 1) {
+            gateLog('retry', 0);
+            return new Promise(function (res) { setTimeout(res, 2000); }).then(function () { return attempt(n + 1); });
+          }
+          gateLog('all-failed', Date.now() - GATE_T0);
+          GATE_FAILED = true;
+          return null;
         });
       });
-    } else {
-      chain = legacyGate();
-    }
-    GATE_P = chain.then(function (g) { finish(g); return g; }, function () { finish(null); return null; });
+    };
+    GATE_P = attempt(0).then(function (g) { finish(g); return g; }, function () { finish(null); GATE_FAILED = true; return null; });
     return GATE_P;
   }
   function legacyGate() {
@@ -1851,6 +1898,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     /* بنستنى حالة القسم (من الكاش فورًا، أو من السيرفر في أول مرة بس) قبل ما نرسم،
        عشان لو القسم مقفول منروضش محتواه. لو الطلب فشل/اتأخر بنكمّل عادي. */
     if (window.PREP3 && !GATE && !GATE_TRIED) { GATE_TRIED = 1; loadGate().then(function () { route(); }); return; }
+    if (window.PREP3 && GATE_FAILED && !GATE) { return gateFailScreen(); }
     var gid = (h.match(/^#prep3\/([^\/?]+)/) || [])[1] || '';
     if (GATE && GATE.open === false && !codeOK() && gid && gid !== 'admin' && gid !== 'lessons' && gid !== 'tools') { curKey = ''; return gateScreen(); }
     if (h !== '#prep3/exam' && examTimer) { clearInterval(examTimer); examTimer = null; }
