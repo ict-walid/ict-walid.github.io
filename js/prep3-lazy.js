@@ -2,7 +2,7 @@
    عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
 (function () {
   'use strict';
-  var SRC = 'js/prep3/prep3.js?v=89';
+  var SRC = 'js/prep3/prep3.js?v=90';
   var loaded = false, loading = false, failed = false;
 
   function wantP3() { return /^#prep3/.test(location.hash || ''); }
@@ -41,8 +41,18 @@
     return !!(p3.querySelector('.p3-wrap') || p3.querySelector('.p3-cover') || p3.querySelector('.p3-box'));
   }
   function waitReady(n) {
-    if (p3Ready() || n > 200) {
+    if (p3Ready()) {
       hideLoading();
+      try { document.documentElement.style.overflow = ''; } catch (e) {}
+      return;
+    }
+    /* بعد 20 ثانية: رسالة واضحة بدل الفراغ، لكن بنفضل نراقب لحد دقيقتين
+       عشان لو القسم رسم نفسه بعد كده الشاشة تتشال لوحدها */
+    if (n === 200) {
+      try { console.warn('[prep3] still empty after 20s — showing notice'); } catch (e) {}
+      showError();
+    }
+    if (n > 1200) {
       try { document.documentElement.style.overflow = ''; } catch (e) {}
       return;
     }
