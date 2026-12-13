@@ -2,7 +2,7 @@
    عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
 (function () {
   'use strict';
-  var SRC = 'js/prep3/prep3.js?v=97';
+  var SRC = 'js/prep3/prep3.js?v=98';
   var loaded = false, loading = false, failed = false;
   /* لو القسم اتفتح بنجاح في نفس الجلسة، منعرضش شريط التحميل تاني عند إعادة التحميل،
      إلا لو التحميل اتأخر أكتر من 700 مللي (ساعتها بيظهر كشبكة أمان) */
@@ -58,6 +58,8 @@
     /* بعد 20 ثانية: رسالة واضحة بدل الفراغ، لكن بنفضل نراقب لحد دقيقتين
        عشان لو القسم رسم نفسه بعد كده الشاشة تتشال لوحدها */
     if (n === 200) {
+      var p3n = document.getElementById('p3');
+      if (p3n && p3n.innerHTML.replace(/\s+/g, '')) { return; }  /* القسم عرض شاشته بنفسه — منغطيهاش */
       try { console.warn('[prep3] still empty after 20s — showing notice'); } catch (e) {}
       showError();
     }
