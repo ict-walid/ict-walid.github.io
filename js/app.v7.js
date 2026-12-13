@@ -895,13 +895,24 @@
     function waitCloudReady(ms) {
       return new Promise(function (resolve) {
         const t0 = Date.now();
+        let lastRetry = 0;
         (function tick() {
           const cs = window.cloudStore;
           if (cs && cs.ready && cs.auth) return resolve(cs);
-          if (Date.now() - t0 >= ms) return resolve(null);
+          const el = Date.now() - t0;
+          if (el >= ms) return resolve(null);
+          /* بنعيد محاولة تحميل تهيئة Firebase كل 1.5 ثانية طالما لسه مش جاهزة */
+          if (el - lastRetry > 1500 && typeof window.__cloudRetry === 'function') {
+            lastRetry = el;
+            try { window.__cloudRetry(); } catch (e) { }
+          }
           setTimeout(tick, 120);
         })();
       });
+    }
+    function cloudFailMsg() {
+      const why = window.__cloudErr ? (' — ' + window.__cloudErr) : '';
+      return 'تعذر الاتصال بالسحابة' + why + '. اتأكد من النت وجرب تاني.';
     }
 
     function hideAuthFeedback() {
@@ -937,7 +948,7 @@
         hideAuthFeedback();
       }
       if (!cs || !cs.ready || !cs.auth) {
-        showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
+        showAuthFeedback(cloudFailMsg());
         return;
       }
 
@@ -1078,7 +1089,7 @@
         hideAuthFeedback();
       }
       if (!cs || !cs.ready || !cs.auth) {
-        showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
+        showAuthFeedback(cloudFailMsg());
         return;
       }
       try {
@@ -1193,7 +1204,7 @@
         hideAuthFeedback();
       }
       if (!cs || !cs.ready || !cs.auth) {
-        showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
+        showAuthFeedback(cloudFailMsg());
         return;
       }
 
@@ -1309,7 +1320,7 @@
         hideAuthFeedback();
       }
       if (!cs || !cs.ready || !cs.auth) {
-        showAuthFeedback('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
+        showAuthFeedback(cloudFailMsg());
         return;
       }
       try {
@@ -1402,7 +1413,7 @@
         cs = await waitCloudReady(8000);
       }
       if (!cs || !cs.ready || !cs.auth) {
-        showErr('تعذر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.');
+        showErr(cloudFailMsg());
         return;
       }
 
