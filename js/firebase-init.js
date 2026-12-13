@@ -78,6 +78,8 @@
         }
       } catch (err) {
         window.cloudStore.mode = 'local';
+        window.__cloudErr = String((err && err.message) || err || 'init failed').slice(0, 120);
+        try { console.error('[cloud] firebase init failed: ' + window.__cloudErr); } catch (e) { }
         if (typeof window.onCloudReady === 'function') {
           window.onCloudReady();
         }
