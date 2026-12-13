@@ -166,13 +166,11 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   /* بنكتب الحالة في المستند السريع لما نعرفها من السيرفر — المعلم بس اللي مسموح له بالكتابة */
   function gateFastSave(g) {
     try {
-      var u = window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser;
-      if (!u || u.email !== TEACHER_EMAIL) return;
-      fbMods().then(function (m) {
-        var app; try { app = m[0].getApp('prep3'); } catch (e) { app = m[0].initializeApp(FB, 'prep3'); }
-        var db = m[1].getFirestore(app);
-        return m[1].setDoc(m[1].doc(db, GATE_DOC), { open: !!g.open, ts: m[1].serverTimestamp() }, { merge: true });
-      }).catch(function () { });
+      var cs = window.cloudStore;
+      var u = cs && cs.auth && cs.auth.currentUser;
+      /* لازم نكتب من نسخة Firebase اللي عليها جلسة المعلم (مش نسخة القسم اللي من غير تسجيل) */
+      if (!u || u.email !== TEACHER_EMAIL || !cs.db || !cs.setDoc || !cs.doc) return;
+      cs.setDoc(cs.doc(cs.db, GATE_DOC), { open: !!g.open, ts: new Date() }, { merge: true }).catch(function () { });
     } catch (e) { }
   }
   function gateRefresh() {
