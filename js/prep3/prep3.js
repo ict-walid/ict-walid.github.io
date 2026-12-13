@@ -28,7 +28,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         /* الكود مش سليم أو القسم اتقفل: بنرجّعه لشاشة الكود */
         if (d && d.error === 'need_code') {
           try { localStorage.removeItem('p3code'); } catch (e) { }
-          GATE = null; GATE_P = null;
+          GATE = null; GATE_P = null; gateDrop();
           setTimeout(function () { try { route(); } catch (e) { } }, 50);
         }
         return d;
@@ -133,12 +133,38 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
 
   var GATE = null, GATE_P = null;
   function p3url(doc) { return 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/' + P3BASE + '/' + doc + '?key=' + P3API; }
+  /* حالة القسم بتيجي من السيرفر وبتاخد ~3 ثواني، فبنحتفظ بيها في الذاكرة واللوكال ستوريج
+     لمدة قصيرة، وبنستخدمها على طول عند التنقل، وبنحدّثها في الخلفية */
+  var GATE_TTL = 3 * 60 * 1000, GATE_CK = 'p3gate', GATE_R = null;
+  function gateCached() {
+    try {
+      var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.open !== 'boolean' || !o.t) return null;
+      if ((Date.now() - o.t) > GATE_TTL) return null;
+      return { open: o.open };
+    } catch (e) { return null; }
+  }
+  function gateSave(g) { try { localStorage.setItem(GATE_CK, JSON.stringify({ open: !!g.open, t: Date.now() })); } catch (e) { } }
+  function gateDrop() { try { localStorage.removeItem(GATE_CK); } catch (e) { } }
+  function gateRefresh() {
+    if (!SERVER || GATE_R) return;
+    GATE_R = srv('state').then(function (d) {
+      GATE_R = null;
+      if (!d || !d.ok) return;
+      var g = { open: d.gateOpen !== false }, was = GATE ? GATE.open : null;
+      GATE = g; gateSave(g);
+      if (was !== null && was !== g.open && g.open === false && !codeOK()) { try { route(); } catch (e) { } }
+    }, function () { GATE_R = null; });
+  }
   function loadGate() {
-    if (GATE) return Promise.resolve(GATE);
+    if (GATE) { gateRefresh(); return Promise.resolve(GATE); }
+    var cg = gateCached();
+    if (cg) { GATE = cg; gateRefresh(); return Promise.resolve(GATE); }
     if (GATE_P) return GATE_P;
     if (SERVER) {
       var real = srv('state').then(function (d) {
-        if (d && d.ok) { GATE = { open: d.gateOpen !== false }; return GATE; }
+        if (d && d.ok) { GATE = { open: d.gateOpen !== false }; gateSave(GATE); return GATE; }
         return legacyGate();
       });
       /* شبكة أمان: لو السيرفر اتأخر، منسيبش الصفحة مستنية للأبد.
@@ -158,7 +184,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     return fetch(p3url('gate'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       var open = true;
       if (d && d.fields && d.fields.open && d.fields.open.booleanValue !== undefined) open = d.fields.open.booleanValue;
-      GATE = { open: open }; return GATE;
+      GATE = { open: open }; gateSave(GATE); return GATE;
     }).catch(function () { GATE = { open: true }; return GATE; });
   }
   function codeOK() { try { return !!localStorage.getItem('p3code'); } catch (e) { return false; } }
@@ -1784,7 +1810,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var o = {};
     if (m[2]) { if (TAB_OK[m[2]]) { o.main = 'q'; o.tab = m[2]; } else if (MAIN_OK[m[2]]) o.main = m[2]; }
     if (m[3] && TAB_OK[m[3]]) o.tab = m[3];
-    loading();
+    /* شاشة التحميل جوه القسم بتظهر بس لو مفيش محتوى معروض أصلًا (أول فتح)،
+       مش مع كل تنقل بين الدروس */
+    if (!p3HasContent()) loading();
     setTimeout(function () { if ((location.hash || '') !== h) return; lesson(m[1], o); }, 40);
   }
   /* ===== شبكة أمان: لو الصفحة فضلت فاضية بعد ثانيتين، بنعيد الرندر ونسجّل الحدث ===== */
@@ -1818,6 +1846,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     try { routeInner(); } catch (e) { try { console.error('[prep3] route error', e && e.message); } catch (e2) { } }
     watchdogArm();
   }
+  /* بنبدأ طلب حالة القسم بدري بالتوازي مع تحميل الداتا، عشان الإقلاع البارد ميبقاش مستني 3 ثواني زيادة */
+  if (/^#prep3/.test(location.hash || '')) { try { loadGate(); } catch (e) { } }
   window.addEventListener('hashchange', route);
   window.Prep3 = { route: route };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route); else route();
