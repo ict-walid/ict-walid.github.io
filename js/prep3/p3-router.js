@@ -1,7 +1,7 @@
 /* راوتر واحد للمنصة: اللي معروض على الشاشة لازم يكون نفس اللي في العنوان
    prep3 بيملك الصفحة لوحده لما الهاش يبدأ بـ #prep3، وباقي المنصة بتظهر باقي الوقت */
 (function () {
-  var lastHash = null, applying = false;
+  var lastHash = null, applying = false, slowT = null;
 
   function isP3(h) { return /^#prep3/.test(h || ''); }
 
@@ -43,6 +43,20 @@
             ov.innerHTML = '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block"></span><span>بيفتح قسم تالتة إعدادي…</span>';
             document.body.appendChild(ov);
           } catch (e) {}
+        }
+        /* لو بعد 20 ثانية لسه مفيش قسم مرسوم، الشاشة بتتحول لرسالة واضحة بدل ما تفضل معلّقة */
+        if (!document.getElementById('p3') && !slowT) {
+          slowT = setTimeout(function () {
+            slowT = null;
+            if (document.getElementById('p3')) return;
+            var ov2 = document.getElementById('p3-loading');
+            if (!ov2) return;
+            ov2.innerHTML = '<div style="max-width:420px;line-height:1.9">' +
+              '<div style="font-size:17px;margin-bottom:8px">القسم مش بيتحمّل دلوقتي</div>' +
+              '<div style="font-size:13.5px;font-weight:600;opacity:.9">اتأكد إن النت شغال وجرب تاني، أو افتح اللينك من جديد.</div>' +
+              '<div style="margin-top:14px"><a href="./" style="color:#0d9488;font-weight:800;text-decoration:none">‹ رجوع للمنصة</a></div></div>';
+            try { console.warn('[prep3] still no section after 20s — showing notice'); } catch (e) {}
+          }, 20000);
         }
         var mounted = !!document.getElementById('p3');
         if (!mounted || changed) {
