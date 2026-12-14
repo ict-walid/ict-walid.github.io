@@ -208,10 +208,39 @@
         applyRoute(r, true);
         /* nav-resume may restore its own snapshot right after login; the URL wins */
         setTimeout(function () { if (!applying) applyRoute(r, false); }, 900);
+        holdRoute(r);
       } else if (tries > 120) {
         clearInterval(iv);
       }
     }, 500);
+  }
+
+  /* ---------- the URL keeps winning over a late session restore ----------
+     استعادة الجلسة بعد التحديث بترجّع التاب للرئيسية (خريطة المنهج)، ولو وصلت بعد ما
+     مسار اللينك اتفتح بتلغي الدرس واللينك بيفضل بيقول الدرس. بنعيد تطبيق مسار اللينك
+     لحد ما الصفحة تستقر أو الطالب نفسه يلمس الصفحة أو يغيّر اللينك. */
+  function holdRoute(r) {
+    var key = keyOf(r);
+    var head = key.split('/').slice(0, 2).join('/');
+    var started = Date.now();
+    var reapplied = 0;
+    var done = false;
+    function stop() { done = true; }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, stop, { once: true, passive: true });
+    });
+    window.addEventListener('popstate', stop);
+    window.addEventListener('hashchange', function () {
+      if (!/^#t[12](\/|$)/.test(String(location.hash || ''))) stop();
+    });
+    var iv = setInterval(function () {
+      if (done || reapplied > 8 || Date.now() - started > 20000) { clearInterval(iv); return; }
+      var cur = currentRoute();
+      if (!cur) return;
+      if (cur.split('/').slice(0, 2).join('/') === head) return;
+      reapplied++;
+      applyRoute(r, false);
+    }, 300);
   }
 
   window.addEventListener('pageshow', function (ev) {
