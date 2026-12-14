@@ -3024,14 +3024,23 @@
         return cu.getIdToken().then(t => t || '').catch(() => '');
       } catch (e) { return Promise.resolve(''); }
     }
+    /* نداء السيرفر: مهلة 10 ثواني + محاولة تانية تلقائية (قبل كده كان من غير مهلة خالص فيقدر يعلّق) */
+    function aSrvOnce(url, body, ms) {
+      var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' };
+      var ctrl = null;
+      if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
+      var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, ms || 10000);
+      return fetch(url, opts).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
+    }
     function aSrv(action, payload) {
       const url = String(window.SERVER_URL || '').replace(/\/+$/, '');
       if (!url) return Promise.resolve(null);
       return aTokenP().then(tk => {
         const body = { action: action, dev: aDevId(), token: tk };
         Object.keys(payload || {}).forEach(k => { body[k] = payload[k]; });
-        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' })
-          .then(r => r.json()).catch(() => null);
+        return aSrvOnce(url, body, 10000)
+          .catch(function () { return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return aSrvOnce(url, body, 10000); }); })
+          .catch(function () { return null; });
       });
     }
     function aIds(id) {
