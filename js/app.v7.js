@@ -880,14 +880,22 @@
     }
 
     function showAuthFeedback(msg, isError = true) {
-      const box = document.getElementById('auth-feedback-box');
+      /* الطالب واقف في فورم التسجيل؟ الرسالة تظهر تحته على الطول، مش فوق الكارت */
+      const regForm = document.getElementById('form-student-register');
+      const inRegister = !!(regForm && !regForm.classList.contains('hidden'));
+      const regBox = document.getElementById('reg-feedback-box');
+      const mainBox = document.getElementById('auth-feedback-box');
+      const box = (inRegister && regBox) ? regBox : mainBox;
       /* لو الصندوق مش موجود لأي سبب، لازم الطالب يشوف الرسالة برضه */
       if (!box) { try { window.alert(msg); } catch (e) { } return; }
+      if (box === regBox && mainBox) mainBox.classList.add('hidden');
+      if (box === mainBox && regBox) regBox.classList.add('hidden');
       box.textContent = msg;
       box.className = isError
         ? 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
         : 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-teal-50 dark:bg-teal-950/60 border border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200';
       box.classList.remove('hidden');
+      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { } }
     }
 
     /* السحابة بتجهز بعد تحميل الصفحة (وحدة Firebase بتتحمّل متأخرة)، فلو الطالب دوس
@@ -927,6 +935,8 @@
     function hideAuthFeedback() {
       const box = document.getElementById('auth-feedback-box');
       if (box) box.classList.add('hidden');
+      const regBox = document.getElementById('reg-feedback-box');
+      if (regBox) regBox.classList.add('hidden');
     }
 
     function togglePasswordVisibility(inputId) {
@@ -1137,7 +1147,14 @@
     // أثناء التسجيل نتجاهل حدث تغيّر حالة الدخول حتى لا تظهر جلسة مؤقتة قبل أن يؤكد الخادم الكود
     async function handleStudentRegister(e) {
       window.__registering = true;
-      try { await handleStudentRegisterInner(e); } catch (eRegAll) { try { showAuthFeedback('التسجيل وقف قبل ما يكمل (' + String((eRegAll && eRegAll.code) || (eRegAll && eRegAll.message) || 'خطأ').slice(0, 40) + '). جرّب تاني، ولو اتكرر كلم المعلم.'); } catch (eSh) {} } finally { window.__registering = false; }
+      const regBtn = document.getElementById('btn-submit-register');
+      const regBtnTxt = regBtn ? regBtn.textContent : '';
+      if (regBtn) {
+        regBtn.disabled = true;
+        regBtn.classList.add('opacity-70', 'cursor-not-allowed');
+        regBtn.textContent = 'بنتحقق من الكود…';
+      }
+      try { await handleStudentRegisterInner(e); } catch (eRegAll) { try { showAuthFeedback('التسجيل وقف قبل ما يكمل (' + String((eRegAll && eRegAll.code) || (eRegAll && eRegAll.message) || 'خطأ').slice(0, 40) + '). جرّب تاني، ولو اتكرر كلم المعلم.'); } catch (eSh) {} } finally { window.__registering = false; if (regBtn) { regBtn.disabled = false; regBtn.classList.remove('opacity-70', 'cursor-not-allowed'); regBtn.textContent = regBtnTxt; } }
     }
 
     /* حد المحاولات: 7 أكواد غلط ⇒ قفل ساعة */
