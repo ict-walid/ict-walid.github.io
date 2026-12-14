@@ -1933,8 +1933,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       WD_T = null;
       if (!/^#prep3/.test(location.hash || '')) return;
       if (p3HasContent()) { WD_N = 0; return; }
-      /* لو حالة القسم لسه بتيجي، منرسمش بالافتراض إنها مفتوحة — بنسيب شاشة التقدم */
-      if (!GATE && GATE_P && (Date.now() - GATE_T0) < 6000) return;
+      /* لو حالة القسم لسه بتيجي، منرسمش بالافتراض إنها مفتوحة — بنسيب شاشة التقدم،
+         ومنستسلمش طول ما الطلب لسه شغال (حتى 20 ثانية): النت البطيء كان بيخليها تطلع «مش بيفتح» قبل ما الحالة توصل */
+      if (!GATE && GATE_P) {
+        var wGate = Date.now() - (GATE_T0 || Date.now());
+        if (wGate < 20000) { try { loading(); } catch (e) { } watchdogArm(); return; }
+      }
       WD_N++;
       try {
         console.warn('[prep3] empty render after 2s — retrying', {
@@ -1945,11 +1949,20 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       try { loading(); } catch (e) { }
       if (WD_N <= 4) { try { route(); } catch (e) { } return; }
       var r2 = document.getElementById('p3');
-      if (r2) r2.innerHTML = '<div class="p3-load">القسم مش بيفتح دلوقتي. <a href="./" style="color:#0d9488;font-weight:800;margin-inline-start:8px">رجوع للمنصة</a></div>';
+      if (r2) {
+        r2.innerHTML = '<div class="p3-load" style="flex-direction:column;text-align:center;line-height:1.9">' +
+          '<div style="font-size:15px;color:#0f172a;font-weight:800">القسم مش بيفتح دلوقتي</div>' +
+          '<div style="font-size:13px;font-weight:600;color:#64748b">اتأكد إن النت شغال وجرب تاني.</div>' +
+          '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;align-items:center">' +
+          '<button class="p3-btn pri" id="p3-retry3" style="padding:10px 18px">إعادة المحاولة</button>' +
+          '<a href="./" style="color:#0d9488;font-weight:800;padding:10px 8px">رجوع للمنصة</a></div></div>';
+        var rb3 = r2.querySelector('#p3-retry3');
+        if (rb3) rb3.onclick = function () { WD_N = 0; GATE_FAILED = false; GATE_P = null; GATE_TRIED = 0; try { loading('بنجهّز القسم…'); } catch (e) { } try { route(); } catch (e) { } };
+      }
     }, 2000);
   }
   function route() {
-    try { routeInner(); } catch (e) { try { console.error('[prep3] route error', e && e.message); } catch (e2) { } }
+    try { routeInner(); } catch (e) { try { console.error('[prep3] route error', e && e.message, e && e.stack ? String(e.stack).split('\n').slice(0, 3).join(' | ') : ''); } catch (e2) { } }
     watchdogArm();
   }
   /* بنبدأ طلب حالة القسم بدري بالتوازي مع تحميل الداتا، عشان الإقلاع البارد ميبقاش مستني 3 ثواني زيادة */
