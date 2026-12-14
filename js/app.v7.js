@@ -2712,13 +2712,19 @@
     }
 
     async function openLesson(chapterId, lessonId) {
-      if (!window.__curriculumReady) { try { await window.__loadCurriculum(); } catch (e) {} }
+      /* اللينك المباشر بيفتح على قسم الدروس فورًا، وتحميل منهج السحابة يكمل بعده:
+         الشبكة البطيئة كانت بتسيب الطالب على خريطة المنهج لحد ما التحميل يخلص. */
+      const needCloud = !window.__curriculumReady;
       appState.selectedChapter = chapterId;
       appState.selectedLessonId = lessonId;
       appState.openChapters = appState.openChapters || [];
       if (!appState.openChapters.includes(chapterId)) appState.openChapters.push(chapterId);
       switchTab('lessons');
       renderLessonExplorer();
+      if (needCloud) {
+        try { await window.__loadCurriculum(); } catch (e) {}
+        renderLessonExplorer();
+      }
       try {
         const area = document.getElementById('lesson-content-area');
         if (area && !String(area.innerText || '').trim()) {
