@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '147';
+  var BUILD = '148';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -397,6 +397,9 @@
 
         <!-- نموذج 2: إنشاء حساب طالب جديد -->
         <form id="form-student-register" onsubmit="handleStudentRegister(event)" class="hidden space-y-4">
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">
+            مش معاك كود تسجيل؟ كلمني على <a href="https://wa.me/201225632200" target="_blank" rel="noopener" dir="ltr" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline">01225632200</a>
+          </p>
           <div>
             <label for="reg-fullname" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
               الاسم الثلاثي للطالب (يظهر في شهادة التقدير):
@@ -464,6 +467,7 @@
 <button type="submit" id="btn-submit-register" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
             إنشاء الحساب والدخول للمنصة ✨
           </button>
+          <div id="reg-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
         </form>
 
         <!-- نموذج 3: دخول المعلم (Mr/Walid Mahmoud) -->
@@ -1147,7 +1151,7 @@
   <script src="js/essay-grader.js?v=2"></script>
   <script src="data/t1-questions.js?v=2"></script>
   <script src="data/t1-exams.v3.js?v=12"></script>
-  <script src="js/app.v7.js?v=59"></script>
+  <script src="js/app.v7.js?v=60"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
