@@ -145,6 +145,52 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
 
   var GATE = null, GATE_P = null;
+  /* تجربة gate2 (مخفية): ?gate2=1 في الرابط أو gate2=1 جوه الهاش. من غيرها السلوك الحالي بالظبط */
+  var G2 = (function () { try { return /(?:^|[?&])gate2=1/.test(location.search) || /gate2=1/.test(location.hash); } catch (e) { return false; } })();
+  function gateStatic() {
+    var t0 = Date.now();
+    return fetch('data/p3gate.json?cb=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) return null; return r.json().then(function (d) { if (!d || typeof d.open !== 'boolean') return null; gateLog('static', Date.now() - t0, 'open=' + d.open); return { open: d.open }; }); })
+      .catch(function () { return null; });
+  }
+  function gateFast2() {
+    var t0 = Date.now(), ctrl = null, opts = { cache: 'no-store' };
+    if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
+    var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, 2500);
+    return fetch(GATE_REST, opts).then(function (r) {
+      clearTimeout(tm);
+      if (!r.ok) { gateLog('fs2-fail', Date.now() - t0, 'status=' + r.status); return null; }
+      return r.json().then(function (d) { var f = d && d.fields && d.fields.open; if (!f || typeof f.booleanValue !== 'boolean') return null; gateLog('fs2', Date.now() - t0, 'open=' + f.booleanValue); return { open: f.booleanValue }; });
+    }).catch(function (e) { clearTimeout(tm); gateLog('fs2-fail', Date.now() - t0, 'err=' + String((e && e.name) || e)); return null; });
+  }
+  function applyGate2(g) {
+    var was = GATE ? GATE.open : null;
+    GATE = g; gateSave(g);
+    if (was !== g.open) { try { route(); } catch (e) { } }
+  }
+  var GATE_R2 = null;
+  function gateRefresh2() {
+    if (GATE_R2) return;
+    GATE_R2 = gateFast2().then(function (g) {
+      GATE_R2 = null;
+      if (g) { applyGate2(g); return; }
+      return gateStatic().then(function (s) { if (s) applyGate2(s); });
+    }).catch(function () { GATE_R2 = null; });
+  }
+  function loadGate2() {
+    if (GATE) { gateRefresh2(); return Promise.resolve(GATE); }
+    var cached = gateCachedAny();
+    if (cached) { gateLog('cache2', 0, 'open=' + cached.open); GATE = cached; gateRefresh2(); return Promise.resolve(GATE); }
+    if (GATE_P) return GATE_P;
+    GATE_T0 = Date.now();
+    var screenT = setTimeout(function () { screenT = null; if (!GATE && !p3HasContent()) { try { gatePendingScreen(); } catch (e) { } } }, 2000);
+    GATE_P = gateFast2().then(function (g) { return g || gateStatic(); }).then(function (g) {
+      if (screenT) { clearTimeout(screenT); screenT = null; }
+      if (g) { GATE = g; gateSave(g); GATE_FAILED = false; return g; }
+      GATE_FAILED = true; return null;
+    }, function () { if (screenT) { clearTimeout(screenT); screenT = null; } GATE_FAILED = true; return null; });
+    return GATE_P;
+  }
   function p3url(doc) { return 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/' + P3BASE + '/' + doc + '?key=' + P3API; }
   /* حالة القسم بتيجي من السيرفر وبتاخد ~3 ثواني، فبنحتفظ بيها في الذاكرة واللوكال ستوريج
      لمدة قصيرة، وبنستخدمها على طول عند التنقل، وبنحدّثها في الخلفية */
@@ -255,6 +301,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }, function () { GATE_R = null; });
   }
   function loadGate() {
+    if (G2) return loadGate2();
     if (GATE) { gateRefresh(); return Promise.resolve(GATE); }
     var cg = gateCached();
     if (cg) { gateLog('cache', 0, 'open=' + cg.open); GATE = cg; gateRefresh(); return Promise.resolve(GATE); }
