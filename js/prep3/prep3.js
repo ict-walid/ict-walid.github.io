@@ -14,6 +14,19 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
 
   /* سكربت التصحيح على السيرفر — بيشتغل بس لو window.SERVER_URL متحدد */
   var SERVER = (function(){ var u = (window.SERVER_URL || '').replace(/\/+$/, ''); return u; })();
+  /* نداء السيرفر: مهلة 10 ثواني + محاولة تانية تلقائية (التصحيح كان بيفشل على نت بطيء) */
+  function srvFetch(body, ms) {
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' };
+    var ctrl = null;
+    if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
+    var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, ms || 10000);
+    return fetch(SERVER, opts).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function srvTry(body) {
+    return srvFetch(body, 10000).catch(function () {
+      return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return srvFetch(body, 10000); });
+    });
+  }
   function srv(action, payload) {
     if (!SERVER) return Promise.resolve(null);
     var body = { action: action };
@@ -23,8 +36,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (action !== 'state' && action !== 'code') {
       try { var pc = localStorage.getItem('p3code'); if (pc) body.code = pc; } catch (e) { }
     }
-    return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' })
-      .then(function (r) { return r.json(); }).then(function (d) {
+    return srvTry(body)
+      .then(function (d) {
         /* الكود مش سليم أو القسم اتقفل: بنرجّعه لشاشة الكود */
         if (d && d.error === 'need_code') {
           try { localStorage.removeItem('p3code'); } catch (e) { }
@@ -185,7 +198,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function srvGate() {
     var t0 = Date.now(), ctrl = null, opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ action: 'state', dev: devId() }), redirect: 'follow' };
     if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
-    var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, 3000);
+    var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, 10000);
     return fetch(SERVER, opts).then(function (r) {
       clearTimeout(tm);
       if (!r.ok) { gateLog('apps-script-fail', Date.now() - t0, 'status=' + r.status); return null; }
