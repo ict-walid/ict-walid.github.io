@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '162';
+  var BUILD = '163';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -319,7 +319,7 @@
                 تالتة إعدادي
               </a>
               <a href="/sample-lesson.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/30 text-white font-extrabold text-sm sm:text-base hover:bg-white/20 transition">
-                شاهد درس عينة مجاني
+                <span class="text-center">شاهد درس عينة مجاني <span style="font-size:.8em">(تانية بكالوريا)</span></span>
               </a>
             </div>
             <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
