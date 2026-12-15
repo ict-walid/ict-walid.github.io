@@ -91,3 +91,18 @@
         page-break-inside: avoid;
       }
     }
+
+/* ===== جداول شرح تانية بكالوريا على الموبايل =====
+   نفس فكرة تالتة إعدادي: كل صف بلوك لوحده بدل أعمدة مضغوطة،
+   والجداول الواسعة (4 أعمدة أو أكتر) بتفضل زي ما هي. */
+@media (max-width:767px){
+  #section-lessons .overflow-x-auto:has(> table:not(:has(td:nth-child(4)))){border:0;border-radius:0;overflow:visible}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))){display:block;width:100%}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) thead{display:none}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) tbody{display:block}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) tr{display:block;margin:0 0 10px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;overflow:hidden}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) td{display:block;width:auto;text-align:right;border:0;padding:7px 12px;line-height:1.85}
+  #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) td:first-child{font-weight:800;background:#f1f5f9;border-bottom:1px solid #e2e8f0}
+  html.dark #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) tr{border-color:#334155;background:rgba(30,41,59,.55)}
+  html.dark #section-lessons .overflow-x-auto > table:not(:has(td:nth-child(4))) td:first-child{background:rgba(51,65,85,.6)}
+}
