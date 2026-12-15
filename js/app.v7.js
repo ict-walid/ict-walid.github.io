@@ -995,11 +995,11 @@
         showAuthFeedback('تم الدخول… بنحمّل بياناتك، استنى لحظة.', false);
         let snap = null, lastErr = null;
         for (let i = 0; i < 2 && !snap; i++) {
-          try { snap = await withTimeout(cs.getDoc(docRef), 8000); }
+          try { snap = await withTimeout(cs.getDoc(docRef), 20000); }
           catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 700)); }
         }
         if (!snap) {
-          showAuthFeedback('دخلت الحساب، بس تعذر تحميل بياناتك — ' + String((lastErr && lastErr.message) || 'الشبكة بطيئة') + '. جرب تاني.');
+          showAuthFeedback('دخلت حسابك بنجاح، بس السحابة اتأخرت في تحميل بياناتك. بياناتك مش ضايعة: استنى ثانية واضغط «دخول» تاني، ولو اتكرر كلم المعلم.');
           return;
         }
         hideAuthFeedback();
