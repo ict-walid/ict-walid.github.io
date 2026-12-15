@@ -401,3 +401,19 @@ html.dark #p3 .p3-pres-t span{color:#94a3b8}
 @media (max-width:480px){#p3 .p3-pres{gap:10px}#p3 .p3-pres-n{min-width:74px;padding:8px 10px}#p3 .p3-pres-n b{font-size:24px}}
 
 @media (max-width:480px){#p3 .p3-nav-brand{font-size:12.5px;gap:7px}#p3 .p3-nav-brand span{white-space:nowrap}#p3 .p3-nav-brand img{width:30px;height:30px}}
+
+/* ===== v13: جداول الشرح على الموبايل =====
+   الجداول اللي فيها كلام طويل (2-3 أعمدة) كانت بتتضغط والأعمدة تدخل في بعضها.
+   على الموبايل بقى كل صف بلوك لوحده: عنوان الصف فوق والقيم تحته.
+   الجداول اللي 4 أعمدة أو أكتر (أرقام قصيرة) بتفضل جدول عادي زي ما هي. */
+@media (max-width:640px){
+  #p3 .p3-ex table:not(:has(td:nth-child(4))){display:block;width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) tbody{display:block}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) tr{display:block;margin:0 0 10px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;overflow:hidden}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) tr:first-child{display:none}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) td{display:block;width:auto;text-align:right;border:0;padding:7px 12px;line-height:1.85}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) tr:nth-child(even) td{background:transparent}
+  #p3 .p3-ex table:not(:has(td:nth-child(4))) td:first-child{font-weight:800;color:#0f2c66;background:#f1f5f9;border-bottom:1px solid #e2e8f0}
+  html.dark #p3 .p3-ex table:not(:has(td:nth-child(4))) tr{border-color:#334155;background:rgba(30,41,59,.55)}
+  html.dark #p3 .p3-ex table:not(:has(td:nth-child(4))) td:first-child{background:rgba(51,65,85,.6);color:#e2e8f0;border-bottom-color:#334155}
+}
