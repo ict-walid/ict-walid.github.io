@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '157';
+  var BUILD = '158';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -575,7 +575,7 @@
           <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
             <p class="text-2xl">📊</p>
             <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">امتحانات شاملة</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">امتحان شامل على كل وحدة وامتحان شامل على الترم كله، بدرجة من 50 وأسئلة متجددة.</p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">اختبارات شاملة على كل وحدة: 50 سؤالًا (35 اختياري + 15 مقالي)، واختبار نهائي من 20 سؤالًا، 5 أسئلة لكل فصل من فصول الكتاب الأربعة.</p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
             <p class="text-2xl">🔤</p>
