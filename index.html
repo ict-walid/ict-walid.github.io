@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '155';
+  var BUILD = '156';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -50,11 +50,11 @@
   <title>منصة مستر وليد محمود | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات</title>
   <link rel="canonical" href="https://ict-walid.github.io/">
 <script>
-/* دخول المعلم بقى صفحة مستقلة: أي حد بيفتح #teacher هنا بيحوّل على /teacher.html */
+/* اللينك القديم /#teacher بقى يودّي على الرئيسية، مش على صفحة دخول المعلم */
 (function () {
   function go() {
     if (String(location.hash || "") !== "#teacher") return;
-    try { location.replace("/teacher.html"); } catch (e) { }
+    try { location.replace("/"); } catch (e) { }
   }
   go();
   window.addEventListener("hashchange", go);
