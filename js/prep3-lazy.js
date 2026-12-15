@@ -91,13 +91,27 @@
     s.async = true;
     s.onload = function () {
       loaded = true; loading = false; failed = false;
+      if (retryT) { clearTimeout(retryT); retryT = null; }
       if (window.Prep3 && window.Prep3.route) { try { window.Prep3.route(); } catch (e) {} }
       waitReady(0);
     };
-    s.onerror = function () { loading = false; failed = true; showError(); };
+    s.onerror = function () { if (retryT) { clearTimeout(retryT); retryT = null; } loading = false; failed = true; showError(); };
+    /* سكربت القسم يبدأ فورًا. صورة الكفر (١٤٠ كيلو) كانت بتتحمّل قبله وبتعطّله تمامًا،
+       فلو الشبكة بطيئة القسم كان يقف على «بيفتح قسم تالتة إعدادي…» — بقت بتتحمّل بالتوازي */
+    document.head.appendChild(s);
+    var retryT = setTimeout(function () {
+      if (loaded) return;
+      try { console.warn('[prep3] main script slow — retrying once'); } catch (e) { }
+      var s2 = document.createElement('script');
+      s2.src = SRC + '&r=2';
+      s2.async = true;
+      s2.onload = s.onload;
+      s2.onerror = s.onerror;
+      document.head.appendChild(s2);
+    }, 12000);
     var cover = document.createElement('script');
     cover.src = 'js/prep3-cover.js?v=2';
-    cover.onload = cover.onerror = function () { document.head.appendChild(s); };
+    cover.async = true;
     document.head.appendChild(cover);
   }
 
