@@ -32,6 +32,15 @@ h1{font-size:clamp(1.3rem,5vw,2rem);line-height:1.45;margin:.7rem 0 .2rem}
 .think summary{cursor:pointer;font-weight:800;color:var(--cta);font-size:13.5px;margin-top:8px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
+@media(max-width:640px){
+.tw{overflow:visible;border:0;background:none}
+table{display:block;min-width:0}
+thead{display:none}
+tbody{display:block}
+tr{display:block;background:var(--card);border:1px solid var(--edge);border-radius:16px;margin:0 0 10px;overflow:hidden}
+td{display:block;border:0;border-top:1px solid var(--edge);padding:9px 13px}
+td:first-child{border-top:0;font-weight:800;background:var(--head)}
+}
 th,td{border-bottom:1px solid var(--edge);padding:10px 12px;text-align:right;vertical-align:top}
 thead th{background:var(--head);font-size:.9rem}
 tr:last-child td{border-bottom:0}
