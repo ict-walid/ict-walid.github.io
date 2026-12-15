@@ -2536,7 +2536,7 @@
           html = t2FlashView(all);
         } else {
           const m = T2.qmode || 'practice';
-          const mb = (k, l) => `<button onclick="t2Go('${k}')" class="flex-1 min-w-[200px] py-3 px-4 rounded-xl font-extrabold text-sm transition ${m === k ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600'}">${l}</button>`;
+          const mb = (k, l) => `<button onclick="t2Go('${k}')" class="flex-1 min-w-[200px] py-3 px-4 rounded-xl font-extrabold text-sm transition ${m === k ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}">${l}</button>`;
           html += `<div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap gap-2">${mb('practice', '1. أسئلة متدرجة الصعوبة (مع شرح سبب الخطأ)')}${mb('exam', '2. الاختبار النهائي التشخيصي')}</div>`;
           if (m === 'practice') {
             if (!T2.lesson) {
