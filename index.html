@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '156';
+  var BUILD = '157';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -102,7 +102,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=102', 'data/prep3-data.js?v=16'];
+    var pre = ['js/prep3/prep3.js?v=103', 'data/prep3-data.js?v=16'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -152,7 +152,7 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="css/site.css?v=1">
+  <link rel="stylesheet" href="css/site.css?v=2">
 <meta name="description" content="منصة مستر وليد محمود (ICT is good with Mr/Walid) لمراجعة البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات — شرح كامل، بطاقات مراجعة، أسئلة وامتحانات تفاعلية.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <!-- social meta lives at the top of head, next to the single canonical link -->
@@ -1183,7 +1183,7 @@
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
   <script src="js/server-config.js?v=5"></script>
-  <script src="js/prep3-lazy.js?v=65" defer></script>
+  <script src="js/prep3-lazy.js?v=66" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=20" defer></script>
 
