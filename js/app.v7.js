@@ -809,7 +809,7 @@
       const logoutBtn = document.getElementById('header-logout-btn');
       const progressPill = document.getElementById('header-progress-pill');
       const termBar = document.getElementById('term-bar');
-      if (termBar) termBar.classList.toggle('hidden', appState.isTeacherMode || !appState.currentUser);
+      if (termBar) termBar.classList.toggle('hidden', appState.isTeacherMode || !appState.currentUser || !t2Unlocked());
 
       if (appState.isTeacherMode) {
         if (authPortal) authPortal.classList.add('hidden');
@@ -2567,6 +2567,14 @@
       const on = 'py-3 px-3 rounded-2xl text-sm sm:text-base font-extrabold transition border-2 border-blue-700 bg-blue-700 text-white shadow';
       const off = 'py-3 px-3 rounded-2xl text-sm sm:text-base font-extrabold transition border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300';
       const inT2 = appState.activeTab === 'term2';
+      /* Build 162: شريط اختيار الترم ميت والترم التاني مقفول — نخفيه لحد ما المعلم يفتح الترم التاني */
+      const tbar = document.getElementById('term-bar');
+      if (tbar) {
+        const unlockedNow = t2Unlocked();
+        tbar.classList.toggle('hidden', appState.isTeacherMode || !appState.currentUser || !unlockedNow);
+        tbar.classList.toggle('grid-cols-1', !unlockedNow);
+        tbar.classList.toggle('grid-cols-2', unlockedNow);
+      }
       if (b1) b1.className = inT2 ? off : on;
       if (b2) {
         b2.className = inT2 ? on : off;
