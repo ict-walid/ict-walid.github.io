@@ -16,6 +16,12 @@
   var lastRoute = null;
   var timer = null;
   var scrollMap = {};
+  /* أول ما المستخدم بنفسه يغيّر تاب أو مسار (أو يرجع بـ back/forward) بنبدأ نكتب الـ hash.
+     قبل كده مفيش أي كتابة: الزائر الجاي من جوجل بيفضل على العنوان النضيف. */
+  var userNav = false;
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, function () { userNav = true; }, { once: true, passive: true });
+  });
 
   function loggedIn() {
     try { return !!(appState.currentUser || appState.isTeacherMode); } catch (e) { return false; }
@@ -82,6 +88,7 @@
   }
 
   function writeHash(route, replace) {
+    if (!userNav) return;
     var h = '#' + route;
     if (String(location.hash || '') === h) return;
     var st = {};
@@ -182,6 +189,7 @@
 
   /* ---------- back / forward ---------- */
   function onPop() {
+    userNav = true;
     var r = parseHash();
     if (!r) return;
     if (!loggedIn()) { pendingRoute = r; return; }
