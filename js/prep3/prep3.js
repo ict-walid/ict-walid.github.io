@@ -1069,6 +1069,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function exam() {
     var r = mount(), L = D().lessons, N = 20, SECS = 15 * 60;
     var qs = [], ans = {}, left = SECS, done = false, exRes = null, exRight = null, exTotal = null, exTimedOut = false, sending = false, st = 0, exNet = false, timeUp = false;
+    var EX_SRV = null;
     /* أسئلة الامتحان ثابتة للطالب: بنحفظ نفس الـ20 سؤال بترتيبهم مع الإجابات والوقت */
     function saveEx() {
       try {
@@ -1167,6 +1168,15 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         saveEx(); draw();
       }, function () { localBuild(); saveEx(); draw(); });
     }
+    /* آخر نتيجة محفوظة على السيرفر للجهاز ده: بتتسجل حتى من غير كود، وبتفضل بعد ما الصفحة تتقفل وتتفتح */
+    function pullLast() {
+      if (!SERVER) return;
+      srv('examrec', {}).then(function (d) {
+        if (!d || !d.ok || !d.res || !d.res.length) return;
+        EX_SRV = { last: d.res[d.res.length - 1], all: d.res };
+        if (document.getElementById('p3ex-t')) draw();
+      });
+    }
     function stopTick() { if (examTimer) { clearInterval(examTimer); examTimer = null; } }
     function corr(it, i) {
       if (exRes && exRes[i] && exRes[i].correct !== undefined) return exRes[i].correct;
@@ -1179,7 +1189,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var items = qs.map(function (it, i) { return { lesson: it.l.id, kind: it.t, i: it.qi, v: ans[i] }; });
       srv('exam', { items: items }).then(function (d) {
         if (d && d.error === 'rate') { sending = false; stopTick(); draw(); rateNote(); return; }
-        if (d && d.ok && d.results) { exRes = d.results; exRight = (typeof d.right === 'number' ? d.right : null); exTotal = (typeof d.total === 'number' ? d.total : null); sending = false; done = true; stopTick(); saveEx(); draw(); return; }
+        if (d && d.ok && d.results) { exRes = d.results; exRight = (typeof d.right === 'number' ? d.right : null); exTotal = (typeof d.total === 'number' ? d.total : null); sending = false; done = true; stopTick(); saveEx(); if (d.graded !== false) pullLast(); draw(); return; }
         /* مفيش نتائج من السيرفر: بنسيب الامتحان مفتوح بدل ما يتقفل من غير تصحيح */
         sending = false; exNet = true; timeUp = false; if (left <= 0) left = 60; draw();
       }, function () {
@@ -1205,12 +1215,14 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       h += '<section class="p3-lh"><div><span class="p3-pill">امتحان شامل</span><h2>امتحان تالتة إعدادي الشامل</h2><small>' + n2a(qs.length) + ' سؤال من كل الدروس • ' + n2a(SECS / 60) + ' دقيقة</small></div>';
       h += '<div id="p3ex-t" style="font-weight:800;font-size:17px;color:#0d9488;white-space:nowrap">⏱ ' + mmss(left) + '</div></section>';
       var exSvNow = p3SrvExam();
-      if (exSvNow) {
-        h += '<div class="p3-box" style="border-color:#0d9488;text-align:center"><div style="font-weight:800">نتيجتك المحفوظة على السيرفر: ' + n2a(exSvNow.right) + ' من ' + n2a(exSvNow.total) + '</div><div style="font-size:12px;color:#64748b;margin-top:4px">دي نفس النتيجة اللي بتظهر في كارت التقدم على أي جهاز.</div></div>';
+      var exLast = exSvNow ? { r: exSvNow.right, t: exSvNow.total } : (EX_SRV && EX_SRV.last ? { r: EX_SRV.last.r, t: EX_SRV.last.t } : null);
+      if (exLast) {
+        var exHist = (EX_SRV && EX_SRV.all && EX_SRV.all.length > 1) ? EX_SRV.all.slice(0, EX_SRV.all.length - 1).slice(-4) : null;
+        h += '<div class="p3-box" style="border-color:#0d9488;text-align:center"><div style="font-weight:800">آخر نتيجة محفوظة على السيرفر: ' + n2a(exLast.r) + ' من ' + n2a(exLast.t) + '</div>' + (exHist ? '<div style="font-size:12px;color:#64748b;margin-top:4px">محاولات قبل كده: ' + exHist.map(function (x) { return n2a(x.r) + ' من ' + n2a(x.t); }).join(' • ') + '</div>' : '') + '<div style="font-size:12px;color:#64748b;margin-top:4px">دي نفس النتيجة اللي بتظهر في كارت التقدم.</div></div>';
       }
       if (done) {
         var denom = (done && exTotal) ? exTotal : qs.length; var pct = denom ? Math.round(okN * 100 / denom) : 0;
-        h += '<div class="p3-box" style="text-align:center"><div style="font-weight:800;font-size:15px">نتيجتك</div>' + (exTimedOut ? '<div style="font-weight:800;color:#b91c1c;margin-bottom:6px">انتهى الوقت — تم تسليم إجاباتك تلقائيًا</div>' : '') + '<div style="font-weight:900;font-size:34px;color:' + (pct >= 50 ? '#047857' : '#b91c1c') + '">' + n2a(pct) + '%</div><div style="font-weight:700">' + n2a(okN) + ' صح من ' + n2a(denom) + '</div><div style="font-size:12px;color:#64748b;margin-top:6px">ده امتحان تدريبي على كل الدروس، والدرجة مش بتتحفظ في أي مكان.</div></div>';
+        h += '<div class="p3-box" style="text-align:center"><div style="font-weight:800;font-size:15px">نتيجتك</div>' + (exTimedOut ? '<div style="font-weight:800;color:#b91c1c;margin-bottom:6px">انتهى الوقت — تم تسليم إجاباتك تلقائيًا</div>' : '') + '<div style="font-weight:900;font-size:34px;color:' + (pct >= 50 ? '#047857' : '#b91c1c') + '">' + n2a(pct) + '%</div><div style="font-weight:700">' + n2a(okN) + ' صح من ' + n2a(denom) + '</div><div style="font-size:12px;color:#64748b;margin-top:6px">درجتك بتتحفظ على السيرفر، وهتلاقيها هنا تاني لما ترجع للصفحة.</div></div>';
       }
       h += '<div class="p3-qs">';
       qs.forEach(function (it, i) {
@@ -1272,6 +1284,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
     }
     if (!loadEx()) build(); if (timeUp && !done) { grade(); }
+    pullLast();
     draw();
   }
 
