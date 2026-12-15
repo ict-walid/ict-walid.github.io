@@ -28,7 +28,7 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '153';
+  var BUILD = '154';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -49,6 +49,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
   <title>ICT is good with Mr/Walid | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات</title>
   <link rel="canonical" href="https://ict-walid.github.io/">
+<script>
+/* دخول المعلم بقى صفحة مستقلة: أي حد بيفتح #teacher هنا بيحوّل على /teacher.html */
+(function () {
+  function go() {
+    if (String(location.hash || "") !== "#teacher") return;
+    try { location.replace("/teacher.html"); } catch (e) { }
+  }
+  go();
+  window.addEventListener("hashchange", go);
+})();
+</script>
   <meta name="theme-color" content="#1E3A8A">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -335,17 +346,14 @@
       <div id="login" class="max-w-xl mx-auto space-y-6 scroll-mt-24">
         <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-lg space-y-5">
         <!-- أزرار التبديل بين: تسجيل دخول طالب / إنشاء حساب جديد / دخول المعلم -->
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-700/70 p-1.5 rounded-2xl">
+        <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-700/70 p-1.5 rounded-2xl">
           <button type="button" onclick="switchAuthMode('login')" id="auth-tab-login" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
             تسجيل الدخول
           </button>
           <button type="button" onclick="switchAuthMode('register')" id="auth-tab-register" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
             حساب طالب جديد
           </button>
-          <button type="button" onclick="switchAuthMode('teacher')" id="auth-tab-teacher" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
-            دخول المعلم 👨‍🏫
-          </button>
-        </div>
+                  </div>
 
         <!-- صندوق تنبيهات مخصص بدل alert() -->
         <div id="auth-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
@@ -471,7 +479,7 @@
         </form>
 
         <!-- نموذج 3: دخول المعلم (Mr/Walid Mahmoud) -->
-        <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4">
+        <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4" style="display:none">
           <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3.5 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
             <strong>لوحة تحكم المعلم (Mr/Walid Mahmoud):</strong> تتيح لك متابعة جميع الطلاب المسجلين، درجاتهم في الاختبار الشامل، واستحقاقهم لشهادات التقدير، وإنشاء حسابات جديدة للطلاب.
           </div>
@@ -595,6 +603,7 @@
             <p class="font-extrabold text-blue-950 dark:text-blue-100">تانية بكالوريا</p>
             <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">البرمجة والذكاء الاصطناعي (ICT) — المنصة كاملة</p>
             <a href="#login" class="inline-block text-xs font-extrabold text-blue-700 dark:text-blue-300 underline">افتح القسم</a>
+            <a href="/second-baccalaureate.html" class="inline-block text-xs font-extrabold text-blue-700 dark:text-blue-300 underline">صفحة الصف</a>
           </li>
           <li class="rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-700 p-3.5 space-y-1">
             <p class="font-extrabold text-blue-950 dark:text-blue-100">الصف الأول الثانوي</p>
@@ -604,6 +613,7 @@
             <p class="font-extrabold text-blue-950 dark:text-blue-100">الصف الثالث الإعدادي</p>
             <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">تكنولوجيا المعلومات والاتصالات (ICT) — مذكرة شرح ومراجعة</p>
             <a href="#prep3" class="inline-block text-xs font-extrabold text-blue-700 dark:text-blue-300 underline">افتح القسم</a>
+            <a href="/third-preparatory.html" class="inline-block text-xs font-extrabold text-blue-700 dark:text-blue-300 underline">صفحة الصف</a>
           </li>
         </ul>
       </section>
@@ -1169,7 +1179,7 @@
   <script src="js/qtime.js?v=2"></script>
   <script src="js/net-status.js?v=3"></script>
   <script src="js/mark-notice.js?v=4"></script>
-  <script src="js/2b-route.js?v=5"></script>
+  <script src="js/2b-route.js?v=6"></script>
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
   <script src="js/server-config.js?v=5"></script>
