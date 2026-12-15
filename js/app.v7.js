@@ -809,7 +809,11 @@
       const logoutBtn = document.getElementById('header-logout-btn');
       const progressPill = document.getElementById('header-progress-pill');
       const termBar = document.getElementById('term-bar');
-      if (termBar) termBar.classList.toggle('hidden', appState.isTeacherMode || !appState.currentUser || !t2Unlocked());
+      if (termBar) {
+        const hideBar = appState.isTeacherMode || !appState.currentUser || !t2Unlocked();
+        termBar.classList.toggle('hidden', hideBar);
+        termBar.style.display = hideBar ? 'none' : '';
+      }
 
       if (appState.isTeacherMode) {
         if (authPortal) authPortal.classList.add('hidden');
@@ -2571,7 +2575,9 @@
       const tbar = document.getElementById('term-bar');
       if (tbar) {
         const unlockedNow = t2Unlocked();
-        tbar.classList.toggle('hidden', appState.isTeacherMode || !appState.currentUser || !unlockedNow);
+        const hideBar2 = appState.isTeacherMode || !appState.currentUser || !unlockedNow;
+        tbar.classList.toggle('hidden', hideBar2);
+        tbar.style.display = hideBar2 ? 'none' : '';
         tbar.classList.toggle('grid-cols-1', !unlockedNow);
         tbar.classList.toggle('grid-cols-2', unlockedNow);
       }
