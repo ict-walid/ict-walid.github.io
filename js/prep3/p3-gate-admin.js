@@ -356,8 +356,20 @@
     loadLeads();
   }
 
-  function loadLeads() {
-    F.getDocs(F.collection(window.cloudStore.db, LEADS)).then(function (snap) {
+  function loadLeads(tries) {
+    tries = tries || 0;
+    var cs = window.cloudStore;
+    var listNow = function () { return document.getElementById('td-p3-leads-list'); };
+    if (!F || !cs || !cs.db) {
+      if (tries < 8) { setTimeout(function () { loadLeads(tries + 1); }, 500); return; }
+      var l0 = listNow(); if (l0) l0.textContent = 'تعذر تحميل بيانات المسجلين.';
+      return;
+    }
+    if (cs.auth && !cs.auth.currentUser && tries < 8) {
+      setTimeout(function () { loadLeads(tries + 1); }, 500);
+      return;
+    }
+    F.getDocs(F.collection(cs.db, LEADS)).then(function (snap) {
       var rows = [];
       snap.forEach(function (d) { rows.push(d.data() || {}); });
       rows.sort(function (a, b) { return ((b.ts && b.ts.seconds) || 0) - ((a.ts && a.ts.seconds) || 0); });
@@ -380,7 +392,8 @@
         }).join('') + '</tbody></table>' +
         (rows.length > 200 ? '<div class="text-[11px] font-bold text-slate-500 mt-2">معروض أول 200 من ' + rows.length + '. استخدم CSV للكل.</div>' : '');
     }).catch(function () {
-      var l = document.getElementById('td-p3-leads-list');
+      if (tries < 3) { setTimeout(function () { loadLeads(tries + 1); }, 1200 * (tries + 1)); return; }
+      var l = listNow();
       if (l) l.textContent = 'تعذر تحميل بيانات المسجلين.';
     });
   }
