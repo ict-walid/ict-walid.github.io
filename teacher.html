@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '170';
+  var BUILD = '171';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -156,7 +156,7 @@
     function load() {
       if (window.cloudStore && window.cloudStore.ready) return;
       tries++;
-      var src = './js/firebase-init.js?v=3&r=' + tries;
+      var src = './js/firebase-init.js?v=4&r=' + tries;
       try { import(src).catch(retry); } catch (e) { retry(e); }
     }
     window.__cloudRetry = load;
@@ -1186,7 +1186,7 @@
   <script src="js/essay-grader.js?v=2"></script>
   <script src="data/t1-questions.js?v=3"></script>
   <script src="data/t1-exams.v3.js?v=12"></script>
-  <script src="js/app.v7.js?v=67"></script>
+  <script src="js/app.v7.js?v=68"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
