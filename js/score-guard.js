@@ -212,22 +212,26 @@
     if (!list.length) return;
     cu.getIdToken().then(function (tk) {
       if (!tk) throw new Error('no token');
-      var i = 0;
-      function step() {
-        if (i >= list.length) return Promise.resolve();
-        var st = list[i++], key = String(st.uid), version = SRV_PENDING[key];
-        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ action: 'teacher.progress', token: tk, uid: key }), redirect: 'follow' })
-          .then(function (r) { return r.json(); })
-          .then(function (j) {
-            if (j && j.ok && SRV_PENDING[key] === version) {
-              SRV[key] = { units: j.units || {}, final: j.final || null };
-              var c2 = srvCacheRead(); c2[key] = { units: j.units || {}, final: j.final || null, t: Date.now() }; srvCacheWrite(c2);
-            }
-          })
-          .catch(function () {}).then(step);
-      }
-      return Promise.all([step(), step(), step(), step()]);
+      /* طلب واحد للسيرفر بيرجّع درجات كل الطلاب بدل طلب لكل طالب
+         (كانت اللوحة بتعمل ~36 طلب في كل رسم). */
+      var keys = list.map(function (st) { return String(st.uid); });
+      var vers = {};
+      keys.forEach(function (k) { vers[k] = SRV_PENDING[k]; });
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'teacher.progress.batch', token: tk, uids: keys }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var got = (j && j.ok && j.byUid) ? j.byUid : null;
+          if (!got) return;
+          var c2 = srvCacheRead();
+          keys.forEach(function (k) {
+            var d = got[k];
+            if (!d || SRV_PENDING[k] !== vers[k]) return;
+            SRV[k] = { units: d.units || {}, final: d.final || null };
+            c2[k] = { units: d.units || {}, final: d.final || null, t: Date.now() };
+          });
+          srvCacheWrite(c2);
+        });
     }).then(function () {
       if (appState.isTeacherMode && typeof window.renderTeacherDashboard === 'function') window.renderTeacherDashboard();
     }).catch(function () { list.forEach(function (st) { delete SRV_PENDING[String(st.uid)]; }); });

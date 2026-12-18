@@ -346,17 +346,26 @@
     if (!els.length) return;
     tokenP().then(function (tk) {
       if (!tk) { if (tries++ < 20) setTimeout(run, 1500); return; }
-      var i = 0;
-      (function next() {
-        if (i >= els.length) return;
-        var el = els[i++];
-        var uid = el.getAttribute('data-tdfin');
-        el.setAttribute('data-tdfin-done', '1');   /* منع التكرار قبل ما الطلب يرجع */
-        call(uid, tk).then(function (d) {
-          if (d && d.ok) { try { paint(el, d); } catch (e) {} }
-          setTimeout(next, 120);
-        });
-      })();
+      /* طلب واحد لكل الخلايا الظاهرة بدل طلب لكل طالب */
+      var uids = [];
+      els.forEach(function (el) {
+        var u = el.getAttribute('data-tdfin');
+        if (u && uids.indexOf(u) < 0) uids.push(u);
+        el.setAttribute('data-tdfin-done', '1');
+      });
+      var burl = String(window.SERVER_URL || '').replace(/\/+$/, '');
+      if (!burl || !uids.length) return;
+      fetch(burl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'teacher.progress.batch', token: tk, uids: uids }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var got = (j && j.ok && j.byUid) ? j.byUid : {};
+          els.forEach(function (el) {
+            var d = got[el.getAttribute('data-tdfin')];
+            if (d) { try { paint(el, d); } catch (e) {} }
+          });
+        })
+        .catch(function () { els.forEach(function (el) { el.removeAttribute('data-tdfin-done'); }); });
     });
   }
   var t = null;
