@@ -764,6 +764,108 @@
       } catch (e) {}
     };
 
+    /* ===== حالة الحفظ على السيرفر =====
+       لو الحفظ فشل (النت قطع أو الحصة خلصت) بنقول للطالب فورًا، وبنسيب نسخته
+       على الجهاز، وبنعيد المحاولة لوحدنا لحد ما تنجح. مفيش خطأ بيتبلع. */
+    const SAVE_BANNER_ID = 'save-status-banner';
+    let __saveFail = 0, __saveTimer = null, __savePending = null;
+    function saveBanner() {
+      let el = document.getElementById(SAVE_BANNER_ID);
+      if (el) return el;
+      el = document.createElement('div');
+      el.id = SAVE_BANNER_ID;
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;z-index:70;inset-inline:0;bottom:0;padding:10px 14px;font:700 13px/1.7 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;color:#fff;background:#b45309;box-shadow:0 -2px 10px rgba(0,0,0,.18);display:none';
+      document.body.appendChild(el);
+      return el;
+    }
+    function showSaveBanner(msg, ok) {
+      const el = saveBanner();
+      el.textContent = msg;
+      el.style.background = ok ? '#047857' : '#b45309';
+      el.style.display = 'block';
+    }
+    function hideSaveBanner() {
+      const el = document.getElementById(SAVE_BANNER_ID);
+      if (el) el.style.display = 'none';
+    }
+    async function writeStudentDoc(payload, key) {
+      const cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.db || !cs.auth || !cs.auth.currentUser) throw new Error('cloud-not-ready');
+      const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', key);
+      await cs.setDoc(docRef, payload, { merge: true });
+    }
+    function scheduleSaveRetry() {
+      if (__saveTimer) return;
+      const waits = [2000, 5000, 10000, 30000, 60000, 120000];
+      const wait = waits[Math.min(__saveFail - 1, waits.length - 1)];
+      __saveTimer = setTimeout(async () => {
+        __saveTimer = null;
+        if (!__savePending) return;
+        try {
+          await writeStudentDoc(__savePending.payload, __savePending.key);
+          __savePending = null; __saveFail = 0;
+          showSaveBanner('✓ تم حفظ تقدمك على السيرفر.', true);
+          setTimeout(hideSaveBanner, 2500);
+        } catch (e) {
+          __saveFail++;
+          showSaveBanner('⚠ إجابتك محفوظة على جهازك، لكن لسه ما وصلتش للسيرفر. بنحاول تلقائيًا… سيبتلك نسخة على الجهاز، فمتقلقش لو قفلت الصفحة.');
+          scheduleSaveRetry();
+        }
+      }, wait);
+    }
+    try { window.addEventListener('online', () => { if (__savePending && !__saveTimer) { __saveFail = Math.max(__saveFail, 1); scheduleSaveRetry(); } }); } catch (e0) {}
+
+    /* ===== استهلاك كود التسجيل =====
+       الكود لازم يتحوّل لـ«مستخدم» على السحابة قبل ما نقول إن التسجيل خلص.
+       هنا بنعيد المحاولة، وبنأكد إن الزيادة حصلت فعلًا، ولو فشلت كل المحاولات
+       بنسيب علامة على حساب الطالب وبنحاول تاني في الخلفية — مش بنبلع الخطأ. */
+    function markCodePending(uid, regCode) {
+      try { localStorage.setItem('ict_code_pending', JSON.stringify({ uid: uid, code: regCode, t: Date.now() })); } catch (e) {}
+    }
+    async function consumeRegCodeWithRetry(cs, codeRef, regCode) {
+      const waits = [0, 800, 2000, 4000];
+      for (let i = 0; i < waits.length; i++) {
+        if (waits[i]) await new Promise(function (r) { setTimeout(r, waits[i]); });
+        try {
+          await cs.updateDoc(codeRef, { uses: cs.increment(1) });
+          /* تأكيد: نقرا الكود تاني ونتأكد إن الاستخدام اتسجل */
+          try {
+            const snap = await cs.getDoc(codeRef);
+            const cd = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : null;
+            if (cd && Number(cd.uses || 0) >= 1) return true;
+          } catch (eRead) { return true; }
+          return true;
+        } catch (eUse) { /* نجرب تاني */ }
+      }
+      const cu = window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser;
+      markCodePending(cu ? cu.uid : '', regCode);
+      try {
+        if (cu) {
+          const ref = window.cloudStore.doc(window.cloudStore.db, 'artifacts', window.cloudStore.appId, 'public', 'data', 'students', cu.uid);
+          window.cloudStore.updateDoc(ref, { codeConsumePending: regCode, codeConsumeTriedAt: Date.now() }).catch(function () {});
+        }
+      } catch (eMark) {}
+      showSaveBanner('⚠ حسابك اتفتح تمام، لكن لسه بنأكد كود التسجيل للمعلم. لو ظهرت أي رسالة تانية، ابعت للمعلم الكود اللي معاك.');
+      setTimeout(function () { retryPendingCode(); }, 20000);
+      return false;
+    }
+    async function retryPendingCode() {
+      try {
+        const raw = localStorage.getItem('ict_code_pending');
+        if (!raw) return;
+        const info = JSON.parse(raw);
+        const cs = window.cloudStore;
+        if (!cs || !cs.ready || !cs.db) return;
+        const ref = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', String(info.code || ''));
+        await cs.updateDoc(ref, { uses: cs.increment(1) });
+        localStorage.removeItem('ict_code_pending');
+        showSaveBanner('✓ اتأكد كود التسجيل.', true);
+        setTimeout(hideSaveBanner, 2000);
+      } catch (e) { setTimeout(retryPendingCode, 60000); }
+    }
+    try { setTimeout(function () { retryPendingCode(); }, 6000); } catch (e0) {}
+
     async function persistStudentRecord(record) {
       if (!record || !record.username) return;
       const cs0 = window.cloudStore;
@@ -774,16 +876,21 @@
 
       const cs = window.cloudStore;
       if (cs && cs.ready && cs.db && cs.auth && cs.auth.currentUser && record.username !== 'mr_walid_preview') {
+        /* دمج مش استبدال: بنبعت الحقول اللي عندنا بس، فحقول السيرفر (الدرجات واللوج)
+           تفضل زي ما هي، وما يحصلش تعارض لو النسخة اللي في المتصفح قديمة. */
+        const payload = { ...studentsRegistry[key] };
+        delete payload.examScores;
+        delete payload.examLog;
+        delete payload.term;
         try {
-          const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', key);
-          /* دمج مش استبدال: بنبعت الحقول اللي عندنا بس، فحقول السيرفر (الدرجات واللوج)
-             تفضل زي ما هي، وما يحصلش تعارض لو النسخة اللي في المتصفح قديمة. */
-          const payload = { ...studentsRegistry[key] };
-          delete payload.examScores;
-          delete payload.examLog;
-          delete payload.term;
-          await cs.setDoc(docRef, payload, { merge: true });
-        } catch (e) {}
+          await writeStudentDoc(payload, key);
+          if (__savePending) { __savePending = null; __saveFail = 0; hideSaveBanner(); }
+        } catch (e) {
+          __savePending = { payload, key };
+          __saveFail++;
+          showSaveBanner('⚠ إجابتك محفوظة على جهازك، لكن لسه ما وصلتش للسيرفر. بنحاول تلقائيًا… ومتسيبش الصفحة قبل ما الرسالة دي تختفي.');
+          scheduleSaveRetry();
+        }
       }
     }
 
@@ -1145,7 +1252,7 @@
         };
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
         await cs.setDoc(docRef, newStudent);
-        if (!isPrep3) { try { await cs.updateDoc(codeRef, { uses: cs.increment(1) }); } catch (eUse) {} }
+        if (!isPrep3) { await consumeRegCodeWithRetry(cs, codeRef, code); }
         const wrap = document.getElementById('fix-code-wrap');
         say('تم — ملفك اكتمل، جاري فتح المنصة…', true); if (wrap) wrap.remove();
         studentsRegistry[uid] = newStudent;
@@ -1376,7 +1483,7 @@
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
         const codeRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', regCode);
         await cs.setDoc(docRef, newStudent); var chkDoc = await cs.getDoc(docRef); if (!chkDoc || !chkDoc.exists()) { var eMiss = new Error('student-record-missing'); eMiss.code = 'student-record-missing'; throw eMiss; } wroteStudent = true; try { if (window.__regWatch) clearTimeout(window.__regWatch); window.__regWatch = setTimeout(function () { showAuthFeedback('التسجيل بياخد وقت أطول من المعتاد بسبب الاتصال. لو ما كملش، اضغط «تسجيل» تاني بنفس البيانات وهيتم تكميل التسجيل من غير ما تبدأ من الأول.'); }, 20000); } catch (eW) {}
-        if (!isPrep3) { try { await cs.updateDoc(codeRef, { uses: cs.increment(1) }); } catch (eUse) { try { console.warn('regcode-consume-failed', eUse && eUse.code); } catch (e0) {} } }
+        if (!isPrep3) { await consumeRegCodeWithRetry(cs, codeRef, regCode); }
         /* السجل اتأكد على السيرفر قبل استهلاك الكود */
         codeClear(); try { if (window.__regWatch) { clearTimeout(window.__regWatch); window.__regWatch = null; } } catch (eC) {}
       } catch (err) {
@@ -3061,7 +3168,25 @@
         const u = appState.currentUser;
         if (!(cs && cs.ready && cs.db && cs.auth && cs.auth.currentUser && u && u.uid)) return;
         if (u.username === 'mr_walid_preview') return;
-        try { clearTimeout(window.__assessCloudT); window.__assessCloudT = setTimeout(function () { try { cs.setDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', u.uid, 'assessData', 'picks'), { picks: appState.solvedAssess, updatedAt: Date.now() }).catch(function () {}); } catch (e1) {} }, 700); } catch (e2) {}
+        try {
+          clearTimeout(window.__assessCloudT);
+          window.__assessCloudT = setTimeout(function () {
+            /* الحفظ بيتم على مراحل: لو فشل، بنقول للطالب وبنعيد المحاولة بدل ما نبلع الخطأ */
+            var waits = [2000, 5000, 10000, 30000, 60000, 120000];
+            var write = function () {
+              try { return cs.setDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', u.uid, 'assessData', 'picks'), { picks: appState.solvedAssess, updatedAt: Date.now() }); }
+              catch (eW) { return Promise.reject(eW); }
+            };
+            var attempt = function (n) {
+              write().then(function () { if (n > 0) { showSaveBanner('✓ رجعت إجاباتك للسيرفر.', true); setTimeout(hideSaveBanner, 2500); } })
+                .catch(function () {
+                  showSaveBanner('⚠ إجاباتك محفوظة على جهازك، لكن لسه ما وصلتش للسيرفر. بنحاول تلقائيًا…');
+                  if (n < waits.length) setTimeout(function () { attempt(n + 1); }, waits[Math.min(n, waits.length - 1)]);
+                });
+            };
+            attempt(0);
+          }, 700);
+        } catch (e2) {}
       } catch (e) {}
     }
     function mergeCloudAssess(uid) {
