@@ -28,7 +28,11 @@
 <script>
 /* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
 (function () {
-  var BUILD = '154';
+/* رقم النسخة (BUILD) — لازم يطابق آخر رقم في build.json.
+   وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
+   الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
+   لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
+  var BUILD = '170';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -47,7 +51,24 @@
 </script>
   <meta charset="UTF-8" >
   <meta name="viewport" content="width=device-width, initial-scale=1.0" >
-  <title>لوحة متابعة الطلاب | م/ وليد محمود</title>
+  <!-- =====================================================================
+     خريطة الصفحة — اقرأ ده الأول قبل أي تعديل يدوي
+     ---------------------------------------------------------------------
+     صفحة المعلم (لوحة المتابعة) — مش ظاهرة في نتائج جوجل عن قصد. ترتيب الملف:
+       1) أول الـhead: جوجل أناليتكس (إحصائيات الزيارات) وكشف النسخة الجديدة.
+       2) بيانات الظهور في جوجل: العنوان والوصف والأيقونة (meta).
+       3) الخطوط والتصميم (Tailwind) — نادرًا ما تحتاج تلمسها.
+       4) الشريط العلوي والقائمة السفلية للموبايل.
+       5) صندوق كلمة مرور المعلم.
+       6) لوحة المعلم (section-teacher-dashboard).
+       7) شاشات الطالب: الرئيسية، الدروس، القاموس، المختبر، البطاقات، التدريبات.
+       8) الفوتر.
+       9) آخر الصفحة: قائمة ملفات الجافاسكريبت — ترتيبها مهم، ومينفعش تتقدّم أو تتأخر.
+     ---------------------------------------------------------------------
+     أهم حاجة: أي نص ثابت في الصفحة (عناوين، وصف، أزرار) بيتعدّل هنا مباشرة.
+     لكن نصوص الدروس والأسئلة نفسها مش هنا — دي في مجلد js و data.
+     ===================================================================== -->
+<title>لوحة متابعة الطلاب | م/ وليد محمود</title>
   <link rel="canonical" href="https://ict-walid.github.io/teacher.html">
   <meta name="robots" content="noindex, nofollow">
   <meta name="googlebot" content="noindex, nofollow">
@@ -135,7 +156,7 @@
     function load() {
       if (window.cloudStore && window.cloudStore.ready) return;
       tries++;
-      var src = './js/firebase-init.js?v=2&r=' + tries;
+      var src = './js/firebase-init.js?v=3&r=' + tries;
       try { import(src).catch(retry); } catch (e) { retry(e); }
     }
     window.__cloudRetry = load;
@@ -1157,16 +1178,21 @@
   <!-- ===================================================================== -->
   <!-- البيانات التعليمية والمنطق البرمجي التفاعلي (JavaScript) -->
   <!-- ===================================================================== -->
+  <!-- ملاحظة مهمة قبل ما تلمس السطور اللي تحت:
+       • ترتيب الملفات مهم — كل ملف بيعتمد على اللي قبله. متغيّرش الترتيب.
+       • رقم ?v= في آخر كل لينك هو رقم إصدار الملف عشان المتصفح ما يفضلش
+         يشغّل نسخة قديمة من الكاش. أي ملف بتعدّله: زوّد الرقم بتاعه واحد.
+       • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
   <script src="js/essay-grader.js?v=2"></script>
-  <script src="data/t1-questions.js?v=2"></script>
+  <script src="data/t1-questions.js?v=3"></script>
   <script src="data/t1-exams.v3.js?v=12"></script>
-  <script src="js/app.v7.js?v=61"></script>
+  <script src="js/app.v7.js?v=67"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
   <script src="js/exam-persist.js?v=11"></script>
   <script src="js/answer-lock.js?v=10"></script>
-  <script src="js/score-guard.js?v=21"></script>
+  <script src="js/score-guard.js?v=22"></script>
   <script src="js/progress-board.js?v=12"></script>
   <script src="js/answers-view.js?v=23"></script>
   <script src="js/student-marks.js?v=2"></script>
@@ -1181,7 +1207,7 @@
   <script src="js/2b-route.js?v=6"></script>
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
-  <script src="js/server-config.js?v=5"></script>
+  <script src="js/server-config.js?v=6"></script>
   <script src="js/prep3-lazy.js?v=65" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=21" defer></script>
