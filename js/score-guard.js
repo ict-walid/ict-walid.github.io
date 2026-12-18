@@ -166,6 +166,21 @@
 
   /* درجة النهائي المعتمدة تأتي من السيرفر، لا من سجل المراجعة عند الطالب. */
   var SRV = Object.create(null), SRV_PENDING = Object.create(null);
+  /* كاش درجات السيرفر: الجدول بيترسم كل ما بيانات الطلاب تتغير، ولو كل رسمة
+     طلبنا درجة كل طالب من السيرفر يبقى طلب لكل طالب في كل مرة (N+1).
+     بنحفظ النتيجة ١٠ دقايق ونستخدمها، وفيه زر تحديث بيمسح الكاش. */
+  var SRV_TTL = 10 * 60 * 1000;
+  var SRV_CACHE_KEY = 'sg_srv_cache_v1';
+  function srvCacheRead() {
+    try { var raw = localStorage.getItem(SRV_CACHE_KEY); if (!raw) return {}; var o = JSON.parse(raw); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function srvCacheWrite(obj) { try { localStorage.setItem(SRV_CACHE_KEY, JSON.stringify(obj)); } catch (e) {} }
+  function srvCacheFresh(row) { return !!(row && row.t && (Date.now() - Number(row.t)) < SRV_TTL); }
+  (function hydrateSrvCache() {
+    var c = srvCacheRead();
+    Object.keys(c).forEach(function (k) { if (srvCacheFresh(c[k])) SRV[k] = { units: c[k].units || {}, final: c[k].final || null }; });
+  })();
+  window.ictClearSrvCache = function () { try { localStorage.removeItem(SRV_CACHE_KEY); } catch (e) {} SRV = Object.create(null); SRV_PENDING = Object.create(null); };
   function activeServerFinal(st, f) {
     if (!f || !Number.isInteger(f.r) || f.t !== 20 || f.r < 0 || f.r > f.t || f.pct !== Math.round(f.r * 100 / f.t)) return null;
     var log = st && st.examLog && st.examLog.final;
@@ -190,6 +205,8 @@
       var version = String((review && review.t) || reset || 0);
       if (SRV_PENDING[key] === version) return false;
       SRV_PENDING[key] = version;
+      var cached = srvCacheRead()[key];
+      if (srvCacheFresh(cached)) { SRV[key] = { units: cached.units || {}, final: cached.final || null }; return false; }
       return true;
     });
     if (!list.length) return;
@@ -202,7 +219,12 @@
         return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify({ action: 'teacher.progress', token: tk, uid: key }), redirect: 'follow' })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (j && j.ok && SRV_PENDING[key] === version) SRV[key] = { units: j.units || {}, final: j.final || null }; })
+          .then(function (j) {
+            if (j && j.ok && SRV_PENDING[key] === version) {
+              SRV[key] = { units: j.units || {}, final: j.final || null };
+              var c2 = srvCacheRead(); c2[key] = { units: j.units || {}, final: j.final || null, t: Date.now() }; srvCacheWrite(c2);
+            }
+          })
           .catch(function () {}).then(step);
       }
       return Promise.all([step(), step(), step(), step()]);

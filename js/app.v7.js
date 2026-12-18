@@ -3242,15 +3242,66 @@
       var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, ms || 10000);
       return fetch(url, opts).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
     }
+    /* ===== طابور التصحيح =====
+       كل طلبات التصحيح بتعدي من هنا. بنحدد عدد الطلبات المتزامنة عشان سيرفر
+       التصحيح ما يتزحمش يوم الامتحان، وبنعيد المحاولة لو الشبكة اتعثرت،
+       وبنمنع إن نفس الطلب يتبعت مرتين (تسليم مكرر من تابين). */
+    const SRV_MAX_PARALLEL = 3;
+    let __srvActive = 0;
+    const __srvWaiters = [];
+    const __srvInflight = Object.create(null);
+    let __srvBusyTimer = null;
+    function srvAcquire() {
+      return new Promise(function (resolve) {
+        const tryRun = function () {
+          if (__srvActive < SRV_MAX_PARALLEL) { __srvActive++; resolve(); }
+          else __srvWaiters.push(tryRun);
+        };
+        tryRun();
+      });
+    }
+    function srvRelease() {
+      __srvActive = Math.max(0, __srvActive - 1);
+      const next = __srvWaiters.shift();
+      if (next) next();
+    }
+    function srvBusyStart() {
+      if (__srvBusyTimer) return;
+      __srvBusyTimer = setTimeout(function () {
+        __srvBusyTimer = null;
+        showSaveBanner('⏳ جاري تصحيح إجاباتك… استنى لحظة ومتقفلش الصفحة.');
+      }, 3000);
+    }
+    function srvBusyEnd() {
+      if (__srvBusyTimer) { clearTimeout(__srvBusyTimer); __srvBusyTimer = null; }
+      const b = document.getElementById(SAVE_BANNER_ID);
+      if (b && /جاري تصحيح/.test(b.textContent || '')) hideSaveBanner();
+    }
     function aSrv(action, payload) {
       const url = String(window.SERVER_URL || '').replace(/\/+$/, '');
       if (!url) return Promise.resolve(null);
-      return aTokenP().then(tk => {
-        const body = { action: action, dev: aDevId(), token: tk };
-        Object.keys(payload || {}).forEach(k => { body[k] = payload[k]; });
-        return aSrvOnce(url, body, 10000)
-          .catch(function () { return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return aSrvOnce(url, body, 10000); }); })
-          .catch(function () { return null; });
+      /* منع التكرار: نفس الطلب لنفس الجهاز خلال ٢٠ ثانية ما بيتبعتش مرتين */
+      const dedupeKey = String(action) + '|' + aDevId() + '|' + JSON.stringify(payload || {});
+      const now = Date.now();
+      if (__srvInflight[dedupeKey] && now - __srvInflight[dedupeKey] < 20000) return Promise.resolve(null);
+      __srvInflight[dedupeKey] = now;
+      return srvAcquire().then(function () {
+        return aTokenP().then(function (tk) {
+          const body = { action: action, dev: aDevId(), token: tk };
+          Object.keys(payload || {}).forEach(k => { body[k] = payload[k]; });
+          srvBusyStart();
+          const attempt = function (n) {
+            return aSrvOnce(url, body, 12000).catch(function () {
+              if (n >= 2) throw new Error('srv-failed');
+              return new Promise(function (res) { setTimeout(res, 1200 * (n + 1)); }).then(function () { return attempt(n + 1); });
+            });
+          };
+          return attempt(0).catch(function () {
+            showSaveBanner('⚠ سيرفر التصحيح مش بيرد دلوقتي. إجاباتك محفوظة على جهازك — استنى شوية واضغط «تسليم» تاني.');
+            return null;
+          });
+        }).then(function (r) { srvRelease(); srvBusyEnd(); return r; },
+                function (e) { srvRelease(); srvBusyEnd(); return null; });
       });
     }
     function aIds(id) {
