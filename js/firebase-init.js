@@ -18,6 +18,11 @@
       appId: "1:783826795702:web:4831b8394d623b1c06fa17"
     };
 
+    /* الربط السحابي: البيانات بتتحفظ في مسار ثابت جوه Firestore شكله
+       artifacts / appId / public / data / students — و appId هنا هو
+       'ict-mr-walid-app'. متغيّرش appId ولا مسار المجلدات: تغييره معناه
+       إن المنصة تبدأ من الصفر ومتشوفش حسابات الطلاب القديمة. */
+
     window.cloudStore = {
       ready: false,
       mode: 'local', // 'cloud' عند تفعيل الربط السحابي أو 'local' للحفظ التلقائي المباشر
