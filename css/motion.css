@@ -1,0 +1,155 @@
+
+/* ==========================================================================
+   حركات خفيفة (ديسمبر ٢٠٢٦)
+   ١) ظهور تدريجي للبطاقات مع السكرول — الأنيميشن بيتفعّل من js/reveal.js
+      الصنف rv-on بيتحط على <html> بعد ما السكربت يشتغل، فلو الجافاسكربت
+      وقف لأي سبب مفيش أي محتوى بيختفي.
+   ٢) حالة تحميل متحركة (شيمر) للفيديو وملفات الـPDF بدل النص الثابت.
+   مفيش مكتبات خارجية، وكل الحركة بتتوقف مع prefers-reduced-motion.
+   ========================================================================== */
+
+/* ١) البطاقات */
+html.rv-on .rv {
+  opacity: 0;
+  transform: translateY(14px);
+}
+html.rv-on .rv.rv-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease-out, transform 0.45s ease-out;
+}
+
+/* ٢) اللمعان المشترك */
+@keyframes rvShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes rvSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* فيديو (تانية بكالوريا): بلاطة 16:9 بلمعان + سبينر + شريط تقدم */
+.vs-skel {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+}
+.vs-skel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(51, 65, 85, 0) 20%, rgba(100, 116, 139, 0.45) 40%, rgba(51, 65, 85, 0) 60%);
+  background-size: 200% 100%;
+  animation: rvShimmer 1.4s linear infinite;
+}
+.vs-skel > * { position: relative; }
+.vs-skel .vs-skel-spin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  animation: rvSpin 0.8s linear infinite;
+}
+.vs-skel .vs-skel-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.vs-skel .vs-skel-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #8b5cf6;
+  transition: width 0.3s linear;
+}
+
+/* فيديو (تالتة إعدادي): نفس الإحساس جوه القسم */
+#p3 .p3-skel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-weight: 800;
+  font-size: 14px;
+  text-align: center;
+}
+#p3 .p3-skel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(51, 65, 85, 0) 20%, rgba(100, 116, 139, 0.45) 40%, rgba(51, 65, 85, 0) 60%);
+  background-size: 200% 100%;
+  animation: rvShimmer 1.4s linear infinite;
+}
+#p3 .p3-skel > * { position: relative; }
+
+/* ملفات PDF: صفحة ورقية وهمية بلمعان بدل «... جاري التحميل» */
+.vo-skel { padding: 6px 0 0; }
+.vo-skel-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 6px;
+  padding: 24px 18px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+.vo-skel-line {
+  height: 12px;
+  border-radius: 6px;
+  margin: 0 0 14px;
+  background: linear-gradient(100deg, #e2e8f0 20%, #f8fafc 40%, #e2e8f0 60%);
+  background-size: 200% 100%;
+  animation: rvShimmer 1.3s linear infinite;
+}
+.vo-skel-line:nth-child(3n) { width: 74%; }
+.vo-skel-line:nth-child(4n) { width: 90%; }
+.vo-skel-line:last-child { margin-bottom: 0; }
+
+/* ٣) احترام تقليل الحركة في كل الموقع (مش في مكان واحد) */
+@media (prefers-reduced-motion: reduce) {
+  html, body { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html.rv-on .rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .vs-skel::before,
+  #p3 .p3-skel::before,
+  .vo-skel-line {
+    animation: none !important;
+  }
+  .vo-skel-line { background: #e2e8f0; }
+  .vs-skel .vs-skel-spin,
+  #p3 .p3-skel .vs-skel-spin {
+    animation: none !important;
+    border-top-color: rgba(255, 255, 255, 0.65);
+  }
+  .vs-skel .vs-skel-bar i { transition: none !important; }
+}
