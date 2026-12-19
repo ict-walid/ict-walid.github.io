@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '173';
+  var BUILD = '174';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -124,7 +124,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=103', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=104', 'data/prep3-data.js?v=17'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -185,6 +185,7 @@
   <link rel="stylesheet" href="css/design-polish.css?v=2">
   <link rel="stylesheet" href="css/ui-pro.css?v=9">
   <link rel="stylesheet" href="css/sidebar.css?v=9">
+  <link rel="stylesheet" href="css/motion.css?v=1">
 <style id="cnt-ltr">.cnt{direction:ltr;unicode-bidi:isolate;display:inline-block}#stat-lessons,#stat-cards,#stat-practice,#fc-counter{direction:ltr;unicode-bidi:isolate}@media (max-width:480px){#brand-title{font-size:11px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;line-height:1.2 !important;word-break:normal}header #header-account-btn{margin-inline:0}}</style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
@@ -1204,13 +1205,14 @@
   <script src="js/exam-guard.js?v=3"></script>
   <script src="js/lesson-gate.js?v=4"></script>
   <script src="js/answer-split.js?v=1"></script>
-  <script src="js/video-slot.js?v=7"></script>
-  <script src="js/view-only.js?v=9"></script>
+  <script src="js/video-slot.js?v=8"></script>
+  <script src="js/view-only.js?v=10"></script>
   <script src="js/qtime.js?v=2"></script>
   <script src="js/net-status.js?v=3"></script>
   <script src="js/mark-notice.js?v=4"></script>
   <script src="js/2b-route.js?v=6"></script>
   <script src="js/sidebar-collapse.js?v=4"></script>
+  <script src="js/reveal-scroll.js?v=1" defer></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
   <script src="js/server-config.js?v=6"></script>
   <script src="js/prep3-lazy.js?v=66" defer></script>
