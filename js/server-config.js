@@ -7,4 +7,4 @@
    الجديد هنا (لازم ينتهي بـ /exec). اللينك الغلط بيوقف التصحيح كله.
    الملف ده هو آخر ملف بيتحمّل في الصفحة، فمتغيّرش مكانه.
    ===================================================================== */
-window.SERVER_URL = 'https://script.google.com/macros/s/AKfycbxZCJcJhlI17TGmIyfB8WjZNn81UjZnu79YMKANW27Z39IC3uCrPjk75uUBQUytPiMb/exec';
+window.SERVER_URL = 'https://script.google.com/macros/s/AKfycbyV0gI5kzT2Qg5LKuAf0i2aycn0dWsvYWAk4zmcqhDIsUmCtnGaDuN9TqIxLsqY8VAI/exec';
