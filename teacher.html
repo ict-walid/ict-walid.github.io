@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '176';
+  var BUILD = '177';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -114,7 +114,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=102', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=104', 'data/prep3-data.js?v=17'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -164,7 +164,7 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="css/site.css?v=1">
+  <link rel="stylesheet" href="css/site.css?v=2">
 <meta name="description" content="صفحة دخول المعلم على منصة م/ وليد محمود لمتابعة الطلاب ودرجاتهم.">
 <meta name="robots" content="noindex, nofollow">
 <!-- social meta lives at the top of head, next to the single canonical link -->
@@ -1186,7 +1186,7 @@
   <script src="js/essay-grader.js?v=2"></script>
   <script src="data/t1-questions.js?v=3"></script>
   <script src="data/t1-exams.v3.js?v=12"></script>
-  <script src="js/app.v7.js?v=70"></script>
+  <script src="js/app.v7.js?v=71"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
@@ -1199,8 +1199,8 @@
   <script src="js/exam-guard.js?v=3"></script>
   <script src="js/lesson-gate.js?v=4"></script>
   <script src="js/answer-split.js?v=1"></script>
-  <script src="js/video-slot.js?v=7"></script>
-  <script src="js/view-only.js?v=9"></script>
+  <script src="js/video-slot.js?v=10"></script>
+  <script src="js/view-only.js?v=10"></script>
   <script src="js/qtime.js?v=2"></script>
   <script src="js/net-status.js?v=3"></script>
   <script src="js/mark-notice.js?v=4"></script>
@@ -1208,7 +1208,7 @@
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
   <script src="js/server-config.js?v=6"></script>
-  <script src="js/prep3-lazy.js?v=65" defer></script>
+  <script src="js/prep3-lazy.js?v=66" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=21" defer></script>
 

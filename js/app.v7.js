@@ -1834,7 +1834,13 @@
       if (!el) return;
       const codes = sortedRegCodes();
       const total = codes.length;
-      const avail = codes.filter(c => !c.disabled && (c.uses || 0) < (c.max || 1)).length;
+      /* أي كود ليه طالب مسجل بيه يتحسب مستخدم حتى لو العدّاد نفسه ما اتزودش
+         (حصل مرة مع كود اتسجل بيه طالب وفضل ظاهر «متاح» في اللوحة). */
+      const usersByCode = {};
+      Object.values(studentsRegistry).forEach(s => { if (s && s.regCode) { (usersByCode[s.regCode] = usersByCode[s.regCode] || []).push(s.username); } });
+      const boundCount = code => (usersByCode[code] || []).length;
+      const effUses = c => Math.max(c.uses || 0, boundCount(c.code));
+      const avail = codes.filter(c => !c.disabled && effUses(c) < (c.max || 1)).length;
       const sum = document.getElementById('rc-summary');
       if (sum) sum.textContent = total + ' كود | متاح: ' + avail;
       if (regCodesError) {
@@ -1845,12 +1851,10 @@
         el.innerHTML = '<div class="text-xs text-slate-500 font-bold p-3">لا توجد أكواد بعد. اكتب العدد واضغط «إنشاء».</div>';
         return;
       }
-      const usersByCode = {};
-      Object.values(studentsRegistry).forEach(s => { if (s && s.regCode) { (usersByCode[s.regCode] = usersByCode[s.regCode] || []).push(s.username); } });
             el.innerHTML = '<div class="hidden sm:block overflow-x-auto"><table class="w-full text-xs sm:text-sm text-right"><thead><tr class="text-slate-500 border-b border-slate-200 dark:border-slate-700">' +
         '<th class="py-2 px-2">الكود</th><th class="py-2 px-2">اسم الطالب</th><th class="py-2 px-2">الاستخدام</th><th class="py-2 px-2">الحالة</th><th class="py-2 px-2">إجراءات</th></tr></thead><tbody>' +
         codes.map(c => {
-          const uses = c.uses || 0, max = c.max || 1;
+          const uses = effUses(c), max = c.max || 1;
           const full = uses >= max;
           const state = (c.test === true ? '<span class="text-indigo-600 font-extrabold">اختبار دائم</span> ' : '') + (c.disabled ? '<span class="text-rose-600 font-extrabold">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold">مكتمل</span>' : '<span class="text-teal-600 font-extrabold">متاح</span>'));
           const who = (usersByCode[c.code] || []).map(escapeHtml).join('، ');
@@ -1868,7 +1872,7 @@
         }).join('') + '</tbody></table></div>' +
         '<div class="sm:hidden space-y-3">' +
         codes.map(c => {
-          const uses = c.uses || 0, max = c.max || 1;
+          const uses = effUses(c), max = c.max || 1;
           const full = uses >= max;
           const state = c.disabled ? '<span class="text-rose-600 font-extrabold text-xs">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold text-xs">مكتمل</span>' : '<span class="text-teal-600 font-extrabold text-xs">متاح</span>');
           const who = (usersByCode[c.code] || []).map(escapeHtml).join('، ');
@@ -2873,9 +2877,9 @@
         if (t2t) {
           statExam.textContent = t2t.s + ' / ' + t2t.n;
         } else {
-          statExam.textContent = appState.examScore !== null && appState.examScore !== undefined
-            ? `${appState.examCorrectCount || 0}/20 (${appState.examScore}%)`
-            : (finalSubmitted ? 'مسلَّم ✓ (الدرجة عند المعلم)' : 'لم يُجرَ بعد');
+          /* الكارت ده للاختبار الشامل بتاع الترم (من 80). نتيجة الاختبار
+             التشخيصي السريع (من 20) مالهاش لازمة هنا — بتظهر في قسمها. */
+          statExam.textContent = 'لم يُجرَ بعد';
         }
       }
     }
@@ -4478,12 +4482,21 @@
       const correctTotal = grade.right;
       const percentage = grade.pct;
       const items = Object.fromEntries(FINAL_EXAM_QUESTIONS.map(q => [q.id, { right: grade.items[q.id].right }]));
-      const chapterStats = {
-        1: { title: "الفصل الأول: تكنولوجيا المعلومات والمجتمع", correct: 0, total: 5 },
-        2: { title: "الفصل الثاني: الأمن السيبراني", correct: 0, total: 5 },
-        3: { title: "الفصل الثالث: تطبيقات الويب", correct: 0, total: 5 },
-        4: { title: "الفصل الرابع: تصميم الويب والوسائط", correct: 0, total: 5 }
+      /* أعداد أسئلة كل فصل بتتحسب من الأسئلة نفسها، مش أرقام ثابتة */
+      const chapterTitles = {
+        1: "الفصل الأول: تكنولوجيا المعلومات والمجتمع",
+        2: "الفصل الثاني: الأمن السيبراني",
+        3: "الفصل الثالث: تطبيقات الويب",
+        4: "الفصل الرابع: تصميم الويب والوسائط"
       };
+      const chapterStats = {};
+      Object.keys(chapterTitles).forEach(cid => {
+        chapterStats[cid] = {
+          title: chapterTitles[cid],
+          correct: 0,
+          total: FINAL_EXAM_QUESTIONS.filter(q => String(q.chapterId) === String(cid)).length
+        };
+      });
       const missedLessonsMap = {};
 
       FINAL_EXAM_QUESTIONS.forEach(qItem => {
@@ -4551,12 +4564,13 @@
       }).replace(/[\u0660-\u0669]/g, d => '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d));
 
       let scoreAchievementText = '';
+      const examPct = Math.round(correctTotal * 100 / FINAL_EXAM_QUESTIONS.length);
       if (lostMarks === 0) {
-        scoreAchievementText = `الدرجة النهائية الكاملة (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة 100%)`;
-      } else if (lostMarks === 1) {
-        scoreAchievementText = `تقدير امتياز مع مرتبة الشرف (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة 95%)`;
+        scoreAchievementText = `الدرجة النهائية الكاملة (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة ${examPct}%)`;
+      } else if (examPct >= 95) {
+        scoreAchievementText = `تقدير امتياز مع مرتبة الشرف (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة ${examPct}%)`;
       } else {
-        scoreAchievementText = `تقدير امتياز (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة 90%)`;
+        scoreAchievementText = `تقدير (<span class="cnt">${correctTotal} / ${FINAL_EXAM_QUESTIONS.length}</span> — بنسبة ${examPct}%)`;
       }
 
       const certificateSectionHTML = qualifiesForCertificate ? `
@@ -4703,7 +4717,7 @@
               </span>
             </div>
             <div class="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white pt-2">${percentage}%</div>
-            <div class="text-sm font-bold text-slate-500">أجبت بشكل صحيح عن ${correctTotal} من أصل 20 سؤالًا</div>
+            <div class="text-sm font-bold text-slate-500">أجبت بشكل صحيح عن ${correctTotal} من أصل ${FINAL_EXAM_QUESTIONS.length} سؤالًا</div>
             <div class="text-base sm:text-lg font-extrabold ${gradeColor}">${gradeLabel}</div>
           </div>
 
@@ -4756,7 +4770,7 @@
 
           <div class="flex justify-center pt-4">
             <button onclick="startFinalExam()" class="px-6 py-3 rounded-2xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-extrabold text-sm transition">
-              إعادة الاختبار النهائي ↻
+              إعادة الاختبار التشخيصي ↻
             </button>
           </div>
         </div>
