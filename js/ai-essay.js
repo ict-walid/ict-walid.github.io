@@ -1,15 +1,17 @@
 /* =====================================================================
    تصحيح المقالي بالمعنى (موديل جوجل) — طبقة فوق التصحيح المحلي.
    ---------------------------------------------------------------------
-   قبل ما examFinish يحسب النتيجة، بنبعت كل إجابات المقالي في طلب واحد
-   للسيرفر (action: essayai)، والسيرفر بيرد بدرجة كل سؤال.
-   لو السيرفر رد، الدرجات دي هي اللي بتتحسب؛ ولو فشل أو اتأخر أو المفتاح
-   مش متظبط، الكود بيكمل بالتصحيح المحلي عادي من غير ما الطالب يشوف خطأ.
-   الملف ده مش بيلمس أي بيانات طالب: بيبعت السؤال والإجابة بس.
+   قبل ما الطالب يسلّم الامتحان، بنجمع إجابات المقالي كلها ونبعتهم في طلب
+   واحد للسيرفر (action: essayai)، والسيرفر بيرد بدرجة كل سؤال (من الموديل).
+   الدرجات دي بتتحفظ في essayGrade، فكل حسابات الدرجة بعد كده (شاشة الطالب،
+   سجل الإجابات، ولوحة المعلم) بتستخدم نفس الرقم.
+   لو السيرفر فشل أو اتأخر أو المفتاح مش متظبط، بنكمل بالتصحيح المحلي عادي
+   من غير ما الطالب يشوف أي خطأ.
+   الملف ده مش بيبعت أي بيانات طالب: السؤال والإجابة بس.
    ===================================================================== */
 (function () {
-  var orig = window.examFinish;
   var TIMEOUT_MS = 25000;
+  var busy = {};
 
   function essayItems(u) {
     var ex = window.__t1ex && window.__t1ex[u];
@@ -52,28 +54,35 @@
     }).catch(function () { return null; });
   }
 
-  function install(orig) {
-  window.examFinish = function (u) {
-    var args = arguments, self = this;
+  function merge(scores) {
+    if (!scores) return;
+    window.__AI_ESSAY = window.__AI_ESSAY || {};
+    Object.keys(scores).forEach(function (k) { window.__AI_ESSAY[k] = scores[k]; });
+  }
+
+  /* نمسك ضغطة التسليم قبل ما onclick بتاعها يشتغل، نجيب الدرجات، وبعدين نكمل التسليم */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('button[onclick*="examFinish("]') : null;
+    if (!el) return;
+    var m = /examFinish\('([^']+)'\)/.exec(el.getAttribute('onclick') || '');
+    if (!m) return;
+    var u = m[1];
+    if (busy[u] || el.getAttribute('data-ai-done') === '1') return;
     var items = [];
     try { items = essayItems(u); } catch (e) {}
-    if (!items.length) return orig.apply(self, args);
-    return askAI(items).then(function (scores) {
-      if (scores) {
-        window.__AI_ESSAY = window.__AI_ESSAY || {};
-        Object.keys(scores).forEach(function (k) { window.__AI_ESSAY[k] = scores[k]; });
-      }
-      return orig.apply(self, args);
-    }).catch(function () { return orig.apply(self, args); });
-  };
-  window.examFinish.__aiWrap = true;
-  window.examFinish.__sg = orig.__sg;
-  }
-  /* examFinish بيتعرّف في data/t1-exams.v3.js اللي بيتحمّل بعدنا، فبنستنى لحد ما يظهر */
-  var tries = 0;
-  (function wait() {
-    var f = window.examFinish;
-    if (typeof f === 'function' && !f.__aiWrap) { install(f); return; }
-    if (++tries < 60) setTimeout(wait, 300);
-  })();
+    if (!items.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    busy[u] = true;
+    askAI(items).then(function (scores) {
+      merge(scores);
+      busy[u] = false;
+      el.setAttribute('data-ai-done', '1');
+      el.click();
+    }).catch(function () {
+      busy[u] = false;
+      el.setAttribute('data-ai-done', '1');
+      el.click();
+    });
+  }, true);
 })();
