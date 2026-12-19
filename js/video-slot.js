@@ -7,7 +7,7 @@
   var MAX_MB = 40;
   var manifest = null, manifestBusy = false, tick = null;
   /* الكارت اللي فيه فيديو شغال: بنحافظ عليه لو الدرس عمل إعادة رسم */
-  var liveCard = null, liveKey = null, liveMiss = 0;
+  var liveCard = null, liveKey = null, liveMiss = 0, livePlaying = false;
 
   function cs() { return window.cloudStore; }
   function ready() { var c = cs(); return !!(c && c.ready && c.db && c.doc && c.getDoc); }
@@ -44,7 +44,7 @@
     if (b) b.addEventListener('click', function () { play(card, lid); });
   }
   function closeVideo(card, lid) {
-    if (liveCard === card) { liveCard = null; liveKey = null; liveMiss = 0; }
+    if (liveCard === card) { liveCard = null; liveKey = null; liveMiss = 0; livePlaying = false; }
     var v = card.querySelector('#vs-video');
     try {
       var fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -140,7 +140,13 @@
     if (!tg || !manifest) return;
     /* رجّع الكارت الشغال مكانه لو الصفحة أعادت رسم نفسها وهو بره الشجرة */
     if (liveCard && keys.indexOf(liveKey) >= 0 && !document.body.contains(liveCard)) {
+      var lv = liveCard.querySelector('#vs-video');
+      var lt = lv ? lv.currentTime : 0;
       try { tg.place(liveCard, null); } catch (e) {}
+      if (lv) {
+        if (Math.abs(lv.currentTime - lt) > 0.5) { try { lv.currentTime = lt; } catch (e) {} }
+        if (livePlaying && lv.paused) { try { lv.play(); } catch (e) {} }
+      }
     }
     var prev = null;
     for (var j = 0; j < keys.length; j++) {
@@ -176,6 +182,10 @@
       box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
       liveCard = card; liveKey = lid; liveMiss = 0;
       var v = box.querySelector('video');
+      /* نتذكر إن الفيديو كان شغال عشان نكمّله لو الدرس أعاد رسم نفسه */
+      v.addEventListener('play', function () { livePlaying = true; });
+      v.addEventListener('pause', function () { if (document.body.contains(v)) livePlaying = false; });
+      v.addEventListener('ended', function () { livePlaying = false; });
       v.src = url;
     }).catch(function () {
       box.innerHTML = '<div id="vs-loading" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(127,29,29,.92);color:#fff;font-weight:800;font-size:13px;border-radius:16px;padding:26px 14px;text-align:center"><span>⚠️ التحميل وقف. اتأكد من الاتصال بالنت وجرب تاني.</span></div>' + playHtml((manifest && manifest[lid]) || {});
