@@ -9,7 +9,6 @@
    ===================================================================== */
 (function () {
   var orig = window.examFinish;
-  if (typeof orig !== 'function' || orig.__aiWrap) return;
   var TIMEOUT_MS = 25000;
 
   function essayItems(u) {
@@ -53,6 +52,7 @@
     }).catch(function () { return null; });
   }
 
+  function install(orig) {
   window.examFinish = function (u) {
     var args = arguments, self = this;
     var items = [];
@@ -68,4 +68,12 @@
   };
   window.examFinish.__aiWrap = true;
   window.examFinish.__sg = orig.__sg;
+  }
+  /* examFinish بيتعرّف في data/t1-exams.v3.js اللي بيتحمّل بعدنا، فبنستنى لحد ما يظهر */
+  var tries = 0;
+  (function wait() {
+    var f = window.examFinish;
+    if (typeof f === 'function' && !f.__aiWrap) { install(f); return; }
+    if (++tries < 60) setTimeout(wait, 300);
+  })();
 })();
