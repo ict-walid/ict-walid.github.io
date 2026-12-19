@@ -1,4 +1,4 @@
-/* video-slot.js v4 (فيديوهين لكل درس: شرح المنصة + شرح المعلم، الترم الأول والتاني) - v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
+/* video-slot.js v5 (فيديوهين لكل درس: شرح المنصة + شرح المعلم، الترم الأول والتاني) - v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
    الفيديو بيتخزن في Firestore قطع قطع (نفس طريقة ملفات PDF) في artifacts/<app>/public/data/lessonFiles.
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
@@ -6,6 +6,8 @@
   var MANIFEST_ID = 'vmanifest';
   var MAX_MB = 40;
   var manifest = null, manifestBusy = false, tick = null;
+  /* الكارت اللي فيه فيديو شغال: بنحافظ عليه لو الدرس عمل إعادة رسم */
+  var liveCard = null, liveKey = null, liveMiss = 0;
 
   function cs() { return window.cloudStore; }
   function ready() { var c = cs(); return !!(c && c.ready && c.db && c.doc && c.getDoc); }
@@ -42,6 +44,7 @@
     if (b) b.addEventListener('click', function () { play(card, lid); });
   }
   function closeVideo(card, lid) {
+    if (liveCard === card) { liveCard = null; liveKey = null; liveMiss = 0; }
     var v = card.querySelector('#vs-video');
     try {
       var fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -62,9 +65,26 @@
     var sec = document.getElementById('section-term2');
     if (!sec || (sec.offsetParent === null && !sec.getClientRects().length)) return null;
     try { if (typeof T2 === 'undefined' || T2.view !== 'explain' || !T2.lesson) return null; } catch (e) { return null; }
-    var nav = sec.lastElementChild;
-    if (!nav || !nav.classList.contains('justify-between')) return null;
-    return { lid: String(T2.lesson), place: function (card, prev) { if (prev) prev.insertAdjacentElement('afterend', card); else nav.insertAdjacentElement('beforebegin', card); } };
+    /* الترم التاني بيترسم جوه #t2-content-area (كارت أبيض جواه عنوان الدرس وبعده المحتوى)،
+       مش شريط تنقل في آخر القسم — فالكارت بيتحط جوه الكارت الأبيض: بعد ملف الدرس لو موجود،
+       وإلا بعد سطر عنوان الدرس. نفس مكانه في الترم الأول. */
+    var area = document.getElementById('t2-content-area');
+    var host = (area && area.children.length) ? area.children[0] : area;
+    var head = null, anchor = null;
+    if (host) {
+      for (var i = 0; i < host.children.length; i++) {
+        if (String(host.children[i].className || '').indexOf('justify-between') >= 0) { head = host.children[i]; break; }
+      }
+      var lf = host.querySelectorAll('[data-lf]');
+      if (lf.length) anchor = lf[0].closest('[class*="bg-sky-50"]') || lf[0].closest('.rounded-2xl');
+      if (!anchor) anchor = head;
+    }
+    return { lid: String(T2.lesson), place: function (card, prev) {
+      if (prev && prev.parentElement) { prev.insertAdjacentElement('afterend', card); return; }
+      if (anchor && anchor.parentElement) { anchor.insertAdjacentElement('afterend', card); return; }
+      if (host) { host.insertBefore(card, host.firstChild); return; }
+      sec.appendChild(card);
+    } };
   }
   function t1Target() {
     var area = document.getElementById('lesson-content-area');
@@ -104,12 +124,24 @@
   function renderLessonCard() {
     var tg = t2Target() || t1Target();
     var keys = tg ? [tg.lid, tg.lid + SUF] : [];
+    /* الكارت اللي فيه فيديو شغال: لو الدرس اتغيّر نقفله، ولو الهدف مش ظاهر لحظة (إعادة رسم) بنستناه
+       ثانيتين قبل ما نقفله — عشان الصفحة متمسحش الفيديو من تحت إيد الطالب. */
+    if (liveCard) {
+      if (tg && keys.indexOf(liveKey) < 0) { closeVideo(liveCard, liveKey); }
+      else if (!tg) { liveMiss++; if (liveMiss > 12) closeVideo(liveCard, liveKey); }
+      else { liveMiss = 0; }
+    }
     var cards = document.querySelectorAll('.vs-card');
     for (var i = 0; i < cards.length; i++) {
       var k = cards[i].getAttribute('data-key');
-      if (!tg || keys.indexOf(k) < 0 || !manifest || !manifest[k]) cards[i].remove();
+      if (cards[i] === liveCard) continue;
+      if ((tg && keys.indexOf(k) < 0) || (manifest && !manifest[k])) cards[i].remove();
     }
     if (!tg || !manifest) return;
+    /* رجّع الكارت الشغال مكانه لو الصفحة أعادت رسم نفسها وهو بره الشجرة */
+    if (liveCard && keys.indexOf(liveKey) >= 0 && !document.body.contains(liveCard)) {
+      try { tg.place(liveCard, null); } catch (e) {}
+    }
     var prev = null;
     for (var j = 0; j < keys.length; j++) {
       if (!manifest[keys[j]]) continue;
@@ -142,6 +174,7 @@
         '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
         'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
       box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
+      liveCard = card; liveKey = lid; liveMiss = 0;
       var v = box.querySelector('video');
       v.src = url;
     }).catch(function () {
