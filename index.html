@@ -619,6 +619,626 @@
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">شهادة تقدير في نهاية الترم، وتقدمك ودرجاتك محفوظين على حسابك على أي جهاز.</p>
           </div>
         </div>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google Analytics 4 (gtag) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V7VGR8E4BR"></script>
+<script>
+/* جوجل أناليتكس: الموقع صفحة واحدة، فكل تغيير في الـ hash بيتحسب مشاهدة صفحة جديدة */
+(function () {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', 'G-V7VGR8E4BR');
+  var last = location.pathname + location.search + location.hash;
+  function pv() {
+    var now = location.pathname + location.search + location.hash;
+    if (now === last) return;
+    last = now;
+    gtag('event', 'page_view', {
+      page_path: now,
+      page_location: location.href,
+      page_title: document.title
+    });
+  }
+  window.addEventListener('hashchange', function () { setTimeout(pv, 60); });
+})();
+</script>
+
+<script>
+/* كشف نسخة جديدة: لو الصفحة متخزنة في الكاش بيفتح النسخة الجديدة تلقائيًا */
+(function () {
+/* رقم النسخة (BUILD) — لازم يطابق آخر رقم في build.json.
+   وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
+   الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
+   لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
+  var BUILD = '175';
+  try {
+    fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var v = d && d.v ? String(d.v) : '';
+        if (!v) return;
+        if (!(parseInt(v, 10) > parseInt(BUILD, 10))) return;
+        if (sessionStorage.getItem('ict_build_seen') === v) return;
+        sessionStorage.setItem('ict_build_seen', v);
+        var base = location.href.split('#')[0].split('?')[0];
+        location.replace(base + '?b=' + v + location.hash);
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+  <meta charset="UTF-8" >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+  <!-- =====================================================================
+     خريطة الصفحة — اقرأ ده الأول قبل أي تعديل يدوي
+     ---------------------------------------------------------------------
+     الصفحة الرئيسية للمنصة (تانية بكالوريا). ترتيب الملف:
+       1) أول الـhead: جوجل أناليتكس (إحصائيات الزيارات) وكشف النسخة الجديدة.
+       2) بيانات الظهور في جوجل: العنوان والوصف والأيقونة (meta).
+       3) الخطوط والتصميم (Tailwind) — نادرًا ما تحتاج تلمسها.
+       4) الشريط العلوي والقائمة السفلية للموبايل.
+       5) بوابة الدخول: تسجيل دخول الطالب / حساب جديد / دخول المعلم،
+          وتحتها المحتوى العام اللي بيظهر لزائر جوجل قبل الدخول.
+       6) لوحة المعلم (section-teacher-dashboard).
+       7) شاشات الطالب: الرئيسية، الدروس، القاموس، المختبر، البطاقات، التدريبات.
+       8) الفوتر.
+       9) آخر الصفحة: قائمة ملفات الجافاسكريبت — ترتيبها مهم، ومينفعش تتقدّم أو تتأخر.
+     ---------------------------------------------------------------------
+     أهم حاجة: أي نص ثابت في الصفحة (عناوين، وصف، أزرار) بيتعدّل هنا مباشرة.
+     لكن نصوص الدروس والأسئلة نفسها مش هنا — دي في مجلد js و data.
+     ===================================================================== -->
+<title>منصة مستر وليد محمود | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات</title>
+  <link rel="canonical" href="https://ict-walid.github.io/">
+<script>
+/* اللينك القديم /#teacher بقى يودّي على الرئيسية، مش على صفحة دخول المعلم */
+(function () {
+  function go() {
+    if (String(location.hash || "") !== "#teacher") return;
+    try { location.replace("/"); } catch (e) { }
+  }
+  go();
+  window.addEventListener("hashchange", go);
+})();
+</script>
+  <meta name="theme-color" content="#1E3A8A">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/android-chrome-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Social / link preview (kept high in <head> so scrapers hit it first) -->
+  <meta property="og:site_name" content="منصة مستر وليد محمود">
+  <meta property="og:title" content="منصة مستر وليد محمود | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات">
+  <meta property="og:description" content="منصة مستر وليد محمود (ICT is good with Mr/Walid) لمراجعة البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات — شرح كامل، بطاقات مراجعة، أسئلة وامتحانات تفاعلية.">
+  <meta property="og:url" content="https://ict-walid.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:image" content="https://ict-walid.github.io/img/og-image.jpg">
+  <meta property="og:image:secure_url" content="https://ict-walid.github.io/img/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ICT is good with Mr/Walid | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="منصة مستر وليد محمود | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات">
+  <meta name="twitter:description" content="منصة مستر وليد محمود (ICT is good with Mr/Walid) لمراجعة البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات — شرح كامل، بطاقات مراجعة، أسئلة وامتحانات تفاعلية.">
+  <meta name="twitter:image" content="https://ict-walid.github.io/img/og-image.jpg">
+  
+  <!-- الخطوط: محفوظة معنا داخل مجلد fonts بدل تحميلها من جوجل -->
+  <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css?v=1">
+  
+  <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+  <link rel="stylesheet" href="css/tailwind.css?v=1">
+  <script src="js/theme-init.js?v=2"></script>
+  <script>
+  /* أول ما حد يفتح #prep3: شاشة تحميل تظهر فورًا قبل أي سكربت تقيل، وتحميل prep3.js يبدأ بدري
+     بدل ما يستنى باقي السكربتات تخلص (كان بيأخر أول ظهور للمحتوى) */
+  (function () {
+    if (!/^#prep3/.test(location.hash || '')) return;
+    try { performance.mark('p3-boot'); } catch (e) {}
+    /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
+    var pre = ['js/prep3/prep3.js?v=104', 'data/prep3-data.js?v=17'];
+    for (var i = 0; i < pre.length; i++) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
+      document.head.appendChild(l);
+    }
+    var warm = false;
+    try { warm = sessionStorage.getItem('p3warm') === '1'; } catch (e) { }
+    var show = function () {
+      if (document.getElementById('p3') || document.getElementById('p3-loading')) return;
+      var st = document.createElement('style');
+      st.textContent = '#p3-loading{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;gap:10px;background:#f8fafc;color:#475569;font-family:Cairo,system-ui,-apple-system,sans-serif;font-weight:700;font-size:15px;padding:24px;text-align:center}#p3-loading i{width:20px;height:20px;border-radius:50%;border:3px solid rgba(13,148,136,.25);border-top-color:#0d9488;display:inline-block;animation:p3spin .7s linear infinite}@keyframes p3spin{to{transform:rotate(360deg)}}html.dark #p3-loading{background:#0f172a;color:#cbd5e1}';
+      document.head.appendChild(st);
+      var d = document.createElement('div');
+      d.id = 'p3-loading';
+      d.innerHTML = '<i></i><span>بيفتح قسم تالتة إعدادي…</span>';
+      (document.body || document.documentElement).appendChild(d);
+      try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+    };
+    /* أول زيارة في التاب: الشريط يظهر فورًا. زيارة متكررة: بيتأخر 700 مللي
+       عشان إعادة التحميل السريعة متطلعش وميض */
+    if (warm) setTimeout(show, 700); else show();
+  })();
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- مكان الربط السحابي الخارجي (للاستضافة المجانية: Netlify / GitHub Pages) -->
+  <!-- ===================================================================== -->
+  <script>
+  /* تحميل تهيئة Firebase مع إعادة محاولة تلقائية: لو الشبكة قطعت أو الموديول فشل،
+     بنجرب تاني (بعد 1 و2 ثانية) ونسجل السبب الحقيقي بدل رسالة عامة */
+  (function () {
+    window.cloudStore = window.cloudStore || { ready: false, mode: 'loading' };
+    var tries = 0, delays = [1000, 2000];
+    function retry(e) {
+      window.__cloudErr = String((e && e.message) || e || 'unknown').slice(0, 120);
+      try { console.warn('[cloud] firebase init attempt ' + tries + ' failed: ' + window.__cloudErr); } catch (x) { }
+      if (tries <= delays.length) setTimeout(load, delays[tries - 1] || 1000);
+    }
+    function load() {
+      if (window.cloudStore && window.cloudStore.ready) return;
+      tries++;
+      var src = './js/firebase-init.js?v=4&r=' + tries;
+      try { import(src).catch(retry); } catch (e) { retry(e); }
+    }
+    window.__cloudRetry = load;
+    load();
+  })();
+  </script>
+
+  <link rel="stylesheet" href="css/site.css?v=2">
+<meta name="description" content="منصة مستر وليد محمود (ICT is good with Mr/Walid) لمراجعة البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات — شرح كامل، بطاقات مراجعة، أسئلة وامتحانات تفاعلية.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<!-- social meta lives at the top of head, next to the single canonical link -->
+<meta name="google-site-verification" content="LH4kzrbUz6Dcr8qInmp9eNEtHAbNjONqse6Mx5pq5Uo" />
+<meta name="google-site-verification" content="tmIBBrUbasUVdeVN_NWE2TKWvPQPu37c-pGboEiQ9So" />
+<meta name="google-site-verification" content="FZVGt8T_epuSc9iHNmhau3iH2qR_u9-DcfjzLAkWC0E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ict-walid.github.io/#website","name":"ICT is good with Mr/Walid","alternateName":["منصة مستر وليد محمود","منصة مستر وليد محمود | برمجة وذكاء اصطناعي وتكنولوجيا المعلومات","ICT-WALID","ict-walid.github.io"],"url":"https://ict-walid.github.io/","inLanguage":"ar","description":"منصة مستر وليد محمود: شرح البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات، أسئلة وامتحانات شاملة، قاموس مصطلحات ومختبر تفاعلي لتانية بكالوريا وتالتة إعدادي.","publisher":{"@id":"https://ict-walid.github.io/#org"}},{"@type":"EducationalOrganization","@id":"https://ict-walid.github.io/#org","name":"ICT is good with Mr/Walid","alternateName":"منصة مستر وليد محمود","url":"https://ict-walid.github.io/","logo":{"@type":"ImageObject","url":"https://ict-walid.github.io/img/android-chrome-512x512.png","width":512,"height":512},"image":"https://ict-walid.github.io/img/android-chrome-512x512.png","description":"منصة تعليمية لمستر وليد محمود لتعليم البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات.","founder":{"@id":"https://ict-walid.github.io/#person"},"areaServed":"EG","knowsLanguage":"ar","sameAs":["https://www.facebook.com/profile.php?id=61591118354083"],"contactPoint":{"@type":"ContactPoint","telephone":"+201225632200","contactType":"customer support","areaServed":"EG","availableLanguage":"ar"}},{"@type":"Person","@id":"https://ict-walid.github.io/#person","name":"وليد محمود","alternateName":["مستر وليد محمود","م/وليد محمود","Mr/Walid Mahmoud","المهندس وليد محمود"],"jobTitle":"مدرس البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات","url":"https://ict-walid.github.io/","image":"https://ict-walid.github.io/img/android-chrome-512x512.png","knowsLanguage":"ar","worksFor":{"@id":"https://ict-walid.github.io/#org"},"sameAs":["https://www.facebook.com/profile.php?id=61591118354083"],"description":"مدرس البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات، يشرح المنهج أونلاين وفي السناتر."},{"@type":"Course","@id":"https://ict-walid.github.io/#course-2bac","name":"البرمجة والذكاء الاصطناعي (ICT) لتانية بكالوريا","description":"منهج البرمجة والذكاء الاصطناعي لتانية بكالوريا: 4 فصول و14 درس في الترم الأول، و3 فصول و9 دروس في الترم التاني.","inLanguage":"ar","url":"https://ict-walid.github.io/","provider":{"@id":"https://ict-walid.github.io/#org"}},{"@type":"Course","@id":"https://ict-walid.github.io/#course-3prep","name":"تكنولوجيا المعلومات والاتصالات (ICT) لتالتة إعدادي","description":"مذكرة شرح ومراجعة وأسئلة على كل درس لتالتة إعدادي، مع فيديو شرح لكل درس.","inLanguage":"ar","url":"https://ict-walid.github.io/","provider":{"@id":"https://ict-walid.github.io/#org"}},{"@type":"Course","@id":"https://ict-walid.github.io/#course-1sec","name":"تكنولوجيا المعلومات والاتصالات (ICT) لأولى ثانوي","description":"مراجعات وأسئلة على منهج تكنولوجيا المعلومات والاتصالات لأولى ثانوي.","inLanguage":"ar","url":"https://ict-walid.github.io/","provider":{"@id":"https://ict-walid.github.io/#org"}}]}</script>
+  <link rel="stylesheet" href="css/design-polish.css?v=2">
+  <link rel="stylesheet" href="css/ui-pro.css?v=9">
+  <link rel="stylesheet" href="css/sidebar.css?v=9">
+  <link rel="stylesheet" href="css/motion.css?v=1">
+<style id="cnt-ltr">.cnt{direction:ltr;unicode-bidi:isolate;display:inline-block}#stat-lessons,#stat-cards,#stat-practice,#fc-counter{direction:ltr;unicode-bidi:isolate}@media (max-width:480px){#brand-title{font-size:11px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;line-height:1.2 !important;word-break:normal}header #header-account-btn{margin-inline:0}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- نافذة تعديل اسم الطالب -->
+  <!-- ===================================================================== -->
+  <div id="name-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg sm:text-xl font-extrabold text-blue-950 dark:text-white">تعديل الاسم الظاهر في الشهادة 🎓</h3>
+        <button onclick="closeNameModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        اكتب اسمك الثلاثي ليظهر في الترحيب بالصفحة الرئيسية، وفي الشريط العلوي، وعلى شهادة التقدير القابلة للطباعة.
+      </p>
+      <div>
+        <label for="student-name-input" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">اسم الطالب:</label>
+        <input           type="text"
+          id="student-name-input"
+          placeholder="مثال: أحمد محمد محمود"
+          onkeydown="if(event.key === 'Enter') saveStudentName()"
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+        >
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeNameModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+          إلغاء
+        </button>
+        <button onclick="saveStudentName()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          حفظ الاسم ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- الشريط العلوي (Header) والتنقل الرئيسي -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- شعار المنصة وعنوان المنهج -->
+        <div class="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0 flex-1" onclick="handleBrandClick()">
+          <img src="img/logo.webp" onerror="this.onerror=null;this.src='img/logo.png'" alt="شعار منصة م/وليد محمود" width="40" height="40" fetchpriority="high"
+               class="w-10 h-10 shrink-0 object-contain" loading="eager" decoding="async">
+          <div class="min-w-0">
+            <p id="brand-title" dir="ltr" class="text-[13px] sm:text-base font-extrabold text-blue-950 dark:text-white leading-tight truncate text-right">
+              ICT is good with Mr/Walid
+            </p>
+            <p class="hidden sm:block text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+              برمجة وذكاء اصطناعي وتكنولوجيا المعلومات
+            </p>
+          </div>
+        </div>
+
+        <!-- أزرار التنقل للشاشات الكبيرة -->
+        <nav id="desktop-main-nav" class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl" aria-label="التنقل الرئيسي">
+          <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            خريطة المنهج
+          </button>
+          <button onclick="switchTab('lessons')" id="nav-lessons" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            الشرح التفاعلي
+          </button>
+          <button onclick="switchTab('glossary')" id="nav-glossary" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            قاموس المصطلحات
+          </button>
+          <button onclick="switchTab('lab')" id="nav-lab" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            المختبر والمحاكاة
+          </button>
+          <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            بطاقات المراجعة
+          </button>
+          <button onclick="switchTab('practice')" id="nav-practice" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-bold transition-all">
+            الأسئلة والاختبار
+          </button>
+        </nav>
+
+        <!-- أدوات مساعدة: حساب الطالب + مؤشر التقدم + تسجيل الخروج + الوضع الليلي -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="header-account-btn" onclick="handleHeaderAccountClick()" title="حساب الطالب" class="flex items-center gap-1.5 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 px-3 py-1.5 rounded-xl transition">
+            <span class="text-xs">👤</span>
+            <span id="header-student-name" class="hidden sm:inline text-xs font-extrabold text-teal-900 dark:text-teal-200 max-w-[115px] truncate">تسجيل الدخول</span>
+          </button>
+
+          <div id="header-progress-pill" class="hidden sm:flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1.5 rounded-xl">
+            <span class="text-xs font-semibold text-blue-900 dark:text-blue-200">إنجازك:</span>
+            <span id="header-progress-text" class="text-xs font-extrabold text-blue-700 dark:text-blue-300">0%</span>
+          </div>
+
+          <button id="header-logout-btn" onclick="logoutUser()" title="تسجيل الخروج" class="hidden items-center gap-1 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-rose-700 dark:text-rose-300 transition">
+            <span>خروج</span>
+            <span>🚪</span>
+          </button>
+
+          <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي المريح للعين" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-300 transition-colors" aria-label="تبديل وضع الإضاءة">
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط التنقل السفلي المخصص للهواتف المحمولة والشاشات المتوسطة -->
+    <div id="mobile-bottom-nav" class="lg:hidden border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 flex items-center justify-around gap-1 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('home')" id="m-nav-home" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">المنهج</button>
+      <button onclick="switchTab('lessons')" id="m-nav-lessons" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">الشرح</button>
+      <button onclick="switchTab('glossary')" id="m-nav-glossary" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">المصطلحات</button>
+      <button onclick="switchTab('lab')" id="m-nav-lab" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">المحاكاة</button>
+      <button onclick="switchTab('flashcards')" id="m-nav-flashcards" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">البطاقات</button>
+      <button onclick="switchTab('practice')" id="m-nav-practice" class="m-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center whitespace-nowrap">الاختبار</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- المحتوى الرئيسي للمنصة -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ******************************************************************* -->
+    <!-- بوابة تسجيل الدخول وإنشاء الحساب للطلاب ولوحة المعلم (AUTH PORTAL) -->
+    <!-- ******************************************************************* -->
+    <section id="auth-portal-section" class="max-w-6xl mx-auto space-y-6 animate-fade-up">
+
+      <!-- ================================================================= -->
+      <!-- الواجهة العامة: تظهر لكل زائر قبل تسجيل الدخول (محتوى عام لمحركات البحث) -->
+      <!-- ================================================================= -->
+      <div class="rounded-3xl bg-gradient-to-l from-blue-950 via-blue-900 to-teal-800 text-white p-6 sm:p-10 shadow-xl">
+        <div class="flex flex-col-reverse lg:flex-row lg:items-center gap-6 lg:gap-10">
+          <div class="flex-1 space-y-4 text-center lg:text-right">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-400/20 border border-teal-300/40 text-teal-100 text-xs sm:text-sm font-extrabold">
+              ✨ ICT is good with Mr/Walid ✨
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">
+              <span dir="ltr">ICT is good with Mr/Walid</span><br>
+              <span class="text-teal-200">برمجة وذكاء اصطناعي وتكنولوجيا المعلومات</span>
+            </h1>
+            <p class="text-sm sm:text-base text-blue-100 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              مراجعة كاملة لمنهج <strong>البرمجة والذكاء الاصطناعي</strong> لتانية بكالوريا:
+              شرح كل درس، قاموس مصطلحات، مختبر ومحاكاة، بنك أسئلة، وامتحانات شاملة، وشهادة تقدير في نهاية الترم.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start pt-1">
+              <a href="#login" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-blue-950 font-extrabold text-sm sm:text-base shadow-lg hover:bg-blue-50 transition">
+                ادخل المنصة 🚀
+              </a>
+              <a href="#curriculum" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/30 text-white font-extrabold text-sm sm:text-base hover:bg-white/20 transition">
+                شوف المنهج
+              </a>
+              <a href="#prep3" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/30 text-white font-extrabold text-sm sm:text-base hover:bg-white/20 transition">
+                تالتة إعدادي
+              </a>
+              <a href="/sample-lesson.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/30 text-white font-extrabold text-sm sm:text-base hover:bg-white/20 transition">
+                <span class="text-center">شاهد درس عينة مجاني <span style="font-size:.8em">(تانية بكالوريا)</span></span>
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
+              <a href="https://wa.me/201225632200" target="_blank" rel="noopener" aria-label="واتساب المعلم 01225632200" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-400/15 hover:bg-teal-400/25 border border-teal-300/50 text-teal-50 text-xs sm:text-sm font-extrabold transition">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="shrink-0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.488"/></svg>
+                <span dir="ltr" class="tracking-wide">01225632200</span>
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+              <a href="https://www.facebook.com/profile.php?id=61591118354083" target="_blank" rel="noopener" aria-label="صفحة فيسبوك م/وليد محمود" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-400/15 hover:bg-blue-400/25 border border-blue-300/50 text-blue-50 text-xs sm:text-sm font-extrabold transition">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="shrink-0"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                <span>م/وليد محمود</span>
+              </a>
+            </div>
+            <p class="text-[11px] sm:text-xs text-blue-200">
+              الترم الأول والترم التاني • شغالة على الموبايل والكمبيوتر • تقدمك ودرجاتك محفوظة على حسابك
+            </p>
+          </div>
+          <div class="shrink-0 flex justify-center lg:justify-end">
+            <img src="img/logo.webp" onerror="this.onerror=null;this.src='img/logo.png'" alt="شعار منصة م/وليد محمود للبرمجة والذكاء الاصطناعي" width="208" height="208"
+                 class="w-36 h-36 sm:w-52 sm:h-52 object-contain drop-shadow-2xl" loading="eager" decoding="async">
+          </div>
+        </div>
+      </div>
+
+      <!-- بوابة الدخول -->
+      <div id="login" class="max-w-xl mx-auto space-y-6 scroll-mt-24">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-lg space-y-5">
+        <!-- أزرار التبديل بين: تسجيل دخول طالب / إنشاء حساب جديد / دخول المعلم -->
+        <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-700/70 p-1.5 rounded-2xl">
+          <button type="button" onclick="switchAuthMode('login')" id="auth-tab-login" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            تسجيل الدخول
+          </button>
+          <button type="button" onclick="switchAuthMode('register')" id="auth-tab-register" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            حساب طالب جديد
+          </button>
+                  </div>
+
+        <!-- صندوق تنبيهات مخصص بدل alert() -->
+        <div id="auth-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
+
+        <!-- نموذج 1: تسجيل دخول الطالب -->
+        <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              البريد الإلكتروني (Gmail):
+            </label>
+            <input               type="email"
+              id="login-username"
+              required
+              dir="ltr"
+              autocomplete="email"
+              placeholder="مثال: ahmed@gmail.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+            >
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              كلمة المرور (Password):
+            </label>
+            <div class="relative">
+              <input                 type="password"
+                id="login-password"
+                required
+                autocomplete="current-password"
+                placeholder="اكتب كلمة المرور الخاصة بك"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+              >
+              <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-blue-600">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="text-left">
+            <button type="button" onclick="handleForgotPassword()" class="text-xs font-extrabold text-blue-700 dark:text-blue-300 hover:underline">نسيت كلمة المرور؟</button>
+          </div>
+
+          <button type="submit" id="btn-submit-login" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-blue-800 to-teal-700 hover:from-blue-700 hover:to-teal-600 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+            دخول إلى المنصة 🚀
+          </button>
+
+          
+        </form>
+
+        <!-- نموذج 2: إنشاء حساب طالب جديد -->
+        <form id="form-student-register" onsubmit="handleStudentRegister(event)" class="hidden space-y-4">
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">
+            مش معاك كود تسجيل؟ كلمني على <a href="https://wa.me/201225632200" target="_blank" rel="noopener" dir="ltr" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline">01225632200</a>
+          </p>
+          <div>
+            <label for="reg-fullname" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              الاسم الثلاثي للطالب (يظهر في شهادة التقدير):
+            </label>
+            <input               type="text"
+              id="reg-fullname"
+              required
+              placeholder="مثال: أحمد محمد محمود"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+            >
+          </div>
+
+          <div>
+            <label for="reg-code" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              كود التسجيل (يعطيه لك المعلم، 8 حروف وأرقام):
+            </label>
+            <input               type="text"
+              id="reg-code"
+              required
+              autocomplete="off"
+              autocapitalize="characters"
+              maxlength="12"
+              dir="ltr"
+              placeholder="مثال: K7M2XQ9P"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold tracking-widest text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+            >
+          </div>
+
+          <div>
+            <label for="reg-email" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              بريدك الإلكتروني (Gmail) الذي ستدخل به وتستعيد به كلمة المرور:
+            </label>
+            <input               type="email"
+              id="reg-email"
+              required
+              dir="ltr"
+              autocomplete="email"
+              placeholder="مثال: ahmed@gmail.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+            >
+          </div>
+
+          <div>
+            <label for="reg-password" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              اختر كلمة مرور خاصة بالموقع (ليست كلمة مرور الجيميل!) - 8 أحرف على الأقل، فيها حرف كبير وحرف صغير ورقم ورمز مثل @ أو #:
+            </label>
+            <div class="relative">
+              <input                 type="password"
+                id="reg-password"
+                required
+                minlength="8"
+                placeholder="مثال: Ict@2026x"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600"
+              >
+              <button type="button" onclick="togglePasswordVisibility('reg-password')" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-blue-600">
+                👁️
+              </button>
+            </div>
+          </div>
+
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">
+            بالتسجيل أنت موافق على
+            <a href="privacy.html" class="text-blue-700 dark:text-blue-400 font-extrabold hover:underline">سياسة الخصوصية</a>.
+          </p>
+<button type="submit" id="btn-submit-register" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+            إنشاء الحساب والدخول للمنصة ✨
+          </button>
+          <div id="reg-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
+        </form>
+
+        <!-- نموذج 3: دخول المعلم (Mr/Walid Mahmoud) -->
+        <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4" style="display:none">
+          <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3.5 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+            <strong>لوحة تحكم المعلم (Mr/Walid Mahmoud):</strong> تتيح لك متابعة جميع الطلاب المسجلين، درجاتهم في الاختبار الشامل، واستحقاقهم لشهادات التقدير، وإنشاء حسابات جديدة للطلاب.
+          </div>
+
+          <div>
+            <label for="teacher-passcode" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+              كلمة مرور المعلم:
+            </label>
+            <div class="relative">
+              <input                 type="password"
+                id="teacher-passcode"
+                required
+                placeholder="أدخل كلمة مرور المعلم"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-600"
+              >
+              <button type="button" onclick="togglePasswordVisibility('teacher-passcode')" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-amber-600">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-md transition">
+            فتح لوحة متابعة الطلاب 👨‍🏫
+          </button>
+        </form>
+      </div>
+
+      </div>
+
+      <!-- المنهج -->
+      <section id="curriculum" class="space-y-4 scroll-mt-24">
+        <div class="text-center space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-blue-950 dark:text-white">منهج البرمجة والذكاء الاصطناعي لتانية بكالوريا</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">المنهج كامل جوه المنصة: 7 فصول و23 درس في الترمين.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="font-extrabold text-blue-950 dark:text-white">الترم الأول</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800">4 فصول • 14 درس</span>
+            </div>
+            <ol class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
+              <li class="flex gap-2">
+                <span class="shrink-0 w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-extrabold flex items-center justify-center">1</span>
+                <span><strong>تكنولوجيا المعلومات والمجتمع:</strong> تطور تكنولوجيا المعلومات والتحول الاجتماعي، كيف يعمل الذكاء الاصطناعي وتطبيقاته، والقضايا الأخلاقية زي التحيز الخوارزمي والخصوصية.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="shrink-0 w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-extrabold flex items-center justify-center">2</span>
+                <span><strong>الأمن السيبراني:</strong> التشفير والمصادقة، المصادقة الثنائية (2FA) ومتعددة العوامل (MFA)، تصميم أمان الشبكات وانعدام الثقة (Zero Trust)، والاستجابة للحوادث وإدارة المخاطر.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="shrink-0 w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-extrabold flex items-center justify-center">3</span>
+                <span><strong>تطبيقات الويب:</strong> البنية العامة لتطبيقات الويب، ورحلة الطلب من المتصفح للسيرفر ورجوع الرد.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="shrink-0 w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-extrabold flex items-center justify-center">4</span>
+                <span><strong>تصميم الويب والوسائط:</strong> التصميم المتمحور حول المستخدم (UCD)، ومبادئ التصميم البصري الأربعة: التباين والتكرار والمحاذاة والتقارب.</span>
+              </li>
+            </ol>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="font-extrabold text-blue-950 dark:text-white">الترم التاني</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800">3 فصول • 9 دروس</span>
+            </div>
+            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              الترم التاني بنفس تنظيم الترم الأول بالظبط: شرح كل درس، بطاقات مراجعة، أسئلة متدرجة بعد كل درس، وامتحانات على كل فصل.
+            </p>
+            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              المحتوى بيظهر للطلاب في وقته، والمعلم بيقدر يراجعه ويتابع تقدم كل طالب من لوحة المتابعة.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- إيه اللي جوه المنصة -->
+      <section id="features" class="space-y-4 scroll-mt-24">
+        <div class="text-center space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-blue-950 dark:text-white">إيه اللي جوه المنصة</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">كل حاجة محتاجها للمراجعة في مكان واحد، وبتشتغل على الموبايل الأول.</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">📘</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">شرح كل درس</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">شرح مرتب ومنظم لكل درس في الترمين، بملف شرح تقدر تقراه جوه المنصة من غير تحميل.</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">📝</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">أسئلة بعد كل درس</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">أسئلة اختيار من متعدد وأسئلة مقالية، والإجابة النموذجية بتظهر بعد ما تكتب إجابتك.</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">📊</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">امتحانات شاملة</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">اختبارات شاملة على كل وحدة (50 سؤالًا: 35 اختياري + 15 مقالي)، واختبار شامل للترم (80 سؤالًا)، واختبار نهائي (20 سؤالًا: 5 لكل فصل).</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">🔤</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">قاموس المصطلحات</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">المصطلحات بالعربي ومعاها المصطلح الإنجليزي، وبحث سريع في القاموس.</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">🧪</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">مختبر ومحاكاة</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">تجارب ومحاكاة بتخلي المفاهيم المجردة زي الشبكات والذكاء الاصطناعي واضحة.</p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-1.5">
+            <p class="text-2xl">🎓</p>
+            <h3 class="font-extrabold text-blue-950 dark:text-white text-sm">شهادة تقدير ومتابعة تقدمك</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">شهادة تقدير في نهاية الترم، وتقدمك ودرجاتك محفوظين على حسابك على أي جهاز.</p>
+          </div>
+        </div>
       </section>
 
       <!-- الصفوف -->
@@ -1205,7 +1825,7 @@
   <script src="js/exam-guard.js?v=3"></script>
   <script src="js/lesson-gate.js?v=4"></script>
   <script src="js/answer-split.js?v=1"></script>
-  <script src="js/video-slot.js?v=8"></script>
+  <script src="js/video-slot.js?v=9"></script>
   <script src="js/view-only.js?v=10"></script>
   <script src="js/qtime.js?v=2"></script>
   <script src="js/net-status.js?v=3"></script>
