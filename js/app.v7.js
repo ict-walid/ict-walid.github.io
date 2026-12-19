@@ -3556,11 +3556,82 @@
       updateProgressUI();
     }
 
+    /* أسئلة الدرس الناقصة: الموضوعي والاختياري، والمقالي اللي أقل من ١٠ كلمات حقيقية */
+    function aMissing(prefix) {
+      const lid = String(prefix).replace(/^(assess|comp)-/, '');
+      const items = aItems(lid);
+      const store = appState.solvedAssess || {};
+      const mcqN = items.filter(x => x.qtype === 'موضوعي').length;
+      let mIdx = 0, eIdx = 0;
+      const mcq = [], essay = [];
+      items.forEach(function (x, i) {
+        const id = prefix + '-' + i;
+        if (x.qtype === 'موضوعي') {
+          mIdx++;
+          const v = store[id];
+          if (!(x.mcq && v !== undefined && v !== null && v !== '')) mcq.push({ n: mIdx, id: id });
+          return;
+        }
+        eIdx++;
+        const txt = String(store['essay:' + id] || '');
+        const rw = (typeof window.ictRealWords === 'function') ? window.ictRealWords(txt) : { ok: String(txt).trim().split(/\s+/).filter(Boolean).length >= 10 };
+        if (!rw.ok) essay.push({ n: mcqN + eIdx, id: id });
+      });
+      return { mcq: mcq, essay: essay };
+    }
+    /* رسالة تحت زر التسليم في الدرس */
+    function aSubmitNote(prefix, text) {
+      const btn = document.querySelector('button[onclick="aSubmitLesson(\'' + prefix + '\')"]');
+      if (!btn) return;
+      const host = btn.parentNode;
+      let box = document.getElementById('a-sub-note-' + prefix);
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'a-sub-note-' + prefix;
+        box.style.cssText = 'margin-top:8px;padding:10px 12px;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-weight:800;font-size:12px;line-height:1.8;text-align:center';
+        host.appendChild(box);
+      }
+      box.textContent = text;
+    }
+    function aClearMissing(prefix) {
+      const box = document.getElementById('a-sub-note-' + prefix);
+      if (box) box.remove();
+      document.querySelectorAll('.a-miss-card').forEach(function (c) {
+        c.style.outline = ''; c.classList.remove('a-miss-card');
+        const t = c.querySelector('.a-miss-tag'); if (t) t.remove();
+      });
+    }
+    function aJumpMissing(prefix, item) {
+      const el = document.getElementById(item.id + '-eta') || document.getElementById(item.id + '-mc');
+      if (!el) return;
+      const card = el.closest ? el.closest('.rounded-2xl') : null;
+      if (card) {
+        card.classList.add('a-miss-card');
+        card.style.outline = '3px solid #dc2626';
+        card.style.outlineOffset = '2px';
+        if (!card.querySelector('.a-miss-tag')) {
+          const tag = document.createElement('div');
+          tag.className = 'a-miss-tag';
+          tag.style.cssText = 'margin-top:6px;font-weight:800;font-size:12px;color:#b91c1c';
+          tag.textContent = 'ناقص — س' + item.n;
+          card.appendChild(tag);
+        }
+      }
+      if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+    }
+
     /* التسليم بزر واحد: مفيش تصحيح تلقائي، والطالب هو اللي بيسلّم */
     function aSubmitLesson(prefix) {
-      const ng = aPending(prefix);
-      const left = ng.need - ng.got;
-      if (left > 0) { aNote(prefix, 'فاضل ' + left + ' سؤال من غير إجابة — جاوبهم كلهم وبعدها سلّم.'); return; }
+      aClearMissing(prefix);
+      const ms = aMissing(prefix);
+      const nums = ms.mcq.concat(ms.essay).map(x => x.n).sort((a, b) => a - b);
+      if (nums.length) {
+        const extra = ms.essay.length ? ' كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).' : '';
+        aSubmitNote(prefix, 'مش هينفع تسلّم: فاضل ' + nums.length + ' سؤال — أرقامهم: ' + nums.join('، ') + '.' + extra);
+        aJumpMissing(prefix, ms.mcq[0] || ms.essay[0]);
+        return;
+      }
       let ok = false;
       try { ok = confirm('تسليم الدرس للتصحيح؟\nبعد التسليم الإجابات بتتقفل ويظهر التصحيح والدرجة، ومش هتقدر تغيّرها.'); } catch (e) { ok = true; }
       if (!ok) return;

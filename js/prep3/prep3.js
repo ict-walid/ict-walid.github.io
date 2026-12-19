@@ -1489,7 +1489,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       r.querySelectorAll('[data-es]').forEach(function (t) { t.oninput = function () { var i = t.getAttribute('data-es'); st.essay[i] = st.essay[i] || {}; st.essay[i].t = t.value; store('a_' + id, st); }; });
       r.querySelectorAll('[data-show]').forEach(function (b) { b.onclick = function () {
         var i = b.getAttribute('data-show'), t = r.querySelector('[data-es="' + i + '"]');
-        if (!t || t.value.trim().length < 2) { alert('اكتب إجابتك الأول وبعدها اعرض الإجابة النموذجية'); return; }
+        /* نفس قاعدة تانية بكالوريا والسيرفر: ١٠ كلمات حقيقية مختلفة على الأقل */
+        var _rw = (typeof window.ictRealWords === 'function') ? window.ictRealWords(t ? t.value : '') : { ok: !!(t && t.value.trim().split(/\s+/).filter(Boolean).length >= 10), count: 0, min: 10 };
+        if (!t || !_rw.ok) { alert('اكتب إجابتك الأول: ' + _rw.min + ' كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة)، وبعدها اعرض الإجابة النموذجية'); return; }
         if (SERVER) {
           b.disabled = true; b.textContent = 'بيتصحح…';
           srv('essay', { lesson: id, i: +i, text: t.value }).then(function (d) {
@@ -1507,7 +1509,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }
     function off(k) { return k === 'tf' ? 0 : k === 'mcq' ? l.tf.length : l.tf.length + l.mcq.length; }
     function essays() {
-      var h = '<div class="p3-box" style="font-weight:600;line-height:1.9">المقالي للمراجعة ومش مطلوب لإكمال الدرس. اكتب إجابتك في الخانة الأول، وبعدها دوس «اعرض الإجابة النموذجية». الإجابة النموذجية من كتاب الوزارة بصفحته.</div>';
+      var h = '<div class="p3-box" style="font-weight:600;line-height:1.9">المقالي للمراجعة ومش مطلوب لإكمال الدرس. اكتب إجابتك في الخانة الأول (١٠ كلمات حقيقية على الأقل)، وبعدها دوس «اعرض الإجابة النموذجية». الإجابة النموذجية من كتاب الوزارة بصفحته.</div>';
       l.essay.forEach(function (q, i) {
         var s1 = st.essay[i] || {}, shown = !!s1.s;
         h += '<div class="p3-q"><div class="p3-qh"><span class="p3-qn">' + n2a(i + 1 + off('essay')) + '</span><div class="p3-qt">' + esc(q.q) + '</div></div>';

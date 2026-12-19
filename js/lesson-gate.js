@@ -9,7 +9,11 @@
   if (window.__lgLoaded) return; window.__lgLoaded = true;
 
   var MIN_WORDS = 10;
-  function words(v) { v = String(v || '').trim(); return v ? v.split(/\s+/).length : 0; }
+  /* نفس قاعدة السيرفر: كلمات حقيقية مختلفة بس (مش رموز ولا أرقام ولا كلمة مكررة) */
+  function words(v) {
+    try { if (typeof window.ictRealWords === 'function') return window.ictRealWords(v).count; } catch (e) {}
+    v = String(v || '').trim(); return v ? v.split(/\s+/).length : 0;
+  }
   var CARD = 'lg-card';
 
   function allLessons() {

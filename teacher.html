@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '184';
+  var BUILD = '185';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -114,7 +114,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=104', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=105', 'data/prep3-data.js?v=17'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1183,22 +1183,23 @@
        • رقم ?v= في آخر كل لينك هو رقم إصدار الملف عشان المتصفح ما يفضلش
          يشغّل نسخة قديمة من الكاش. أي ملف بتعدّله: زوّد الرقم بتاعه واحد.
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
+  <script src="js/essay-words.js?v=1"></script>
   <script src="js/essay-grader.js?v=3"></script>
   <script src="data/t1-questions.js?v=3"></script>
-  <script src="data/t1-exams.v3.js?v=12"></script>
-  <script src="js/app.v7.js?v=72"></script>
+  <script src="data/t1-exams.v3.js?v=13"></script>
+  <script src="js/app.v7.js?v=73"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
   <script src="js/exam-persist.js?v=11"></script>
-  <script src="js/answer-lock.js?v=10"></script>
+  <script src="js/answer-lock.js?v=11"></script>
   <script src="js/score-guard.js?v=24"></script>
   <script src="js/ai-essay.js?v=3"></script>
   <script src="js/progress-board.js?v=13"></script>
   <script src="js/answers-view.js?v=24"></script>
-  <script src="js/student-marks.js?v=2"></script>
+  <script src="js/student-marks.js?v=3"></script>
   <script src="js/exam-guard.js?v=3"></script>
-  <script src="js/lesson-gate.js?v=4"></script>
+  <script src="js/lesson-gate.js?v=5"></script>
   <script src="js/answer-split.js?v=1"></script>
   <script src="js/video-slot.js?v=10"></script>
   <script src="js/view-only.js?v=10"></script>

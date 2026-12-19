@@ -129,6 +129,68 @@ function examPick(u, i, picked) {
   if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
 }
 
+/* قاعدة الكلمات: نفس قاعدة js/essay-words.js ونفس قاعدة السيرفر بالظبط.
+   الإجابة المقالية تتحسب بس لو فيها ١٠ كلمات حقيقية مختلفة على الأقل. */
+function t1Real(text) {
+  try { if (typeof window.ictRealWords === 'function') return window.ictRealWords(text); } catch (e) {}
+  var v = String(text == null ? '' : text).trim();
+  var n = v ? v.split(/\s+/).length : 0;
+  return { ok: n >= 10, count: n, min: 10 };
+}
+function t1RealOk(text) { return t1Real(text).ok; }
+
+/* بنشيل علامات النقص من محاولة قديمة قبل أي فحص جديد */
+function t1ClearMissing() {
+  var cards = document.querySelectorAll('.t1-miss-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].style.outline = '';
+    cards[i].classList.remove('t1-miss-card');
+    var tg = cards[i].querySelector('.t1-miss-tag');
+    if (tg) tg.parentNode.removeChild(tg);
+  }
+}
+
+/* تعليم الأسئلة الناقصة وروح لأول واحد فيها */
+function t1MarkMissing(u, list) {
+  var ex = window.__t1ex && window.__t1ex[u];
+  if (!ex || !ex.list) return;
+  list.forEach(function (num) {
+    var it = ex.list[num - 1]; if (!it) return;
+    var box = document.getElementById(it.id + '-ta') || document.getElementById(it.id + '-mc');
+    var card = box && box.closest ? box.closest('.rounded-2xl') : null;
+    if (!card) return;
+    card.classList.add('t1-miss-card');
+    card.style.outline = '3px solid #dc2626';
+    card.style.outlineOffset = '2px';
+    if (!card.querySelector('.t1-miss-tag')) {
+      var tag = document.createElement('div');
+      tag.className = 't1-miss-tag';
+      tag.style.cssText = 'margin-top:8px;font-weight:800;font-size:12px;color:#b91c1c';
+      tag.textContent = it.type === 'essay' ? ('ناقص — س' + num + ': اكتب ١٠ كلمات حقيقية على الأقل') : ('ناقص — س' + num + ': اختر إجابة');
+      card.appendChild(tag);
+    }
+  });
+  var first = ex.list[list[0] - 1];
+  if (!first) return;
+  /* لو أول سؤال ناقص مقالي، نوديه لصفحته في المقالي الأول */
+  if (first.type === 'essay' && typeof t1EssayPaint === 'function') {
+    try {
+      var cards = t1EssayCards();
+      var idx = -1;
+      for (var k = 0; k < cards.length; k++) { if (cards[k].querySelector('#' + first.id + '-ta')) { idx = k; break; } }
+      if (idx >= 0 && typeof T1_ESSAY_PG !== 'undefined' && typeof T1_ESSAY_PER !== 'undefined') {
+        T1_ESSAY_PG = Math.floor(idx / T1_ESSAY_PER);
+        t1EssayPaint();
+      }
+    } catch (eP) {}
+  }
+  var el = document.getElementById(first.id + '-ta') || document.getElementById(first.id + '-mc');
+  if (el && el.scrollIntoView) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { el.focus({ preventScroll: true }); } catch (eF) {}
+  }
+}
+
 /* نص المقالي بيتسجل بس */
 function examCheckEssay(u, i) {
   var ex = window.__t1ex[u]; if (!ex || ex.finished) return;
@@ -137,11 +199,14 @@ function examCheckEssay(u, i) {
   var ta = document.getElementById(it.id + '-ta');
   var v = ta ? String(ta.value || '') : String((ex.ans && ex.ans[i]) || '');
   ex.ans[i] = v;
+  var rw = t1Real(v);
   var fb = document.getElementById(it.id + '-fb');
   if (fb) {
     fb.classList.remove('hidden');
     fb.className = 'p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300';
-    fb.textContent = v.trim() ? 'تم حفظ إجابتك — هتتصحح مع التسليم.' : 'اكتب إجابتك الأول.';
+    fb.textContent = !String(v || '').trim() ? 'اكتب إجابتك الأول.'
+      : (rw.ok ? ('تم حفظ إجابتك (' + rw.count + ' كلمة) — هتتصحح مع التسليم.')
+               : ('كتبت ' + rw.count + ' كلمة حقيقية من ' + rw.min + ' — كمّل إجابتك عشان تتحسب وتقدر تسلّم.'));
   }
 }
 
@@ -197,15 +262,21 @@ async function examFinish(u, force) {
   var ex = window.__t1ex[u];
   if (!ex || !ex.list.length) return;
   if (ex.finished && ex.marks) return;
-  var gi, gmiss = 0;
+  var gi, gmissList = [];
+  try { t1ClearMissing(); } catch (eC) {}
   for (gi = 0; gi < ex.list.length; gi++) {
     var git = ex.list[gi];
-    if (git.type === 'mcq') { if (!(ex.picks && ex.picks[gi] !== undefined)) gmiss++; }
-    else { var gta = document.getElementById(git.id + '-ta'); var gv = gta ? String(gta.value || '') : String((ex.ans && ex.ans[gi]) || ''); if (!gv.trim()) gmiss++; }
+    if (git.type === 'mcq') { if (!(ex.picks && ex.picks[gi] !== undefined)) gmissList.push(gi + 1); }
+    else {
+      var gta = document.getElementById(git.id + '-ta');
+      var gv = gta ? String(gta.value || '') : String((ex.ans && ex.ans[gi]) || '');
+      if (!t1RealOk(gv)) gmissList.push(gi + 1);
+    }
   }
-  if (gmiss > 0) {
+  if (gmissList.length > 0) {
     var gm = document.getElementById('ex-finish-msg-' + u);
-    if (gm) gm.textContent = 'فاضل ' + gmiss + ' سؤال من غير إجابة — جاوبهم كلهم وبعدها سلّم.';
+    if (gm) gm.textContent = 'مش هينفع تسلّم: فاضل ' + gmissList.length + ' سؤال — أرقامهم: ' + gmissList.join('، ') + '. كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).';
+    try { t1MarkMissing(u, gmissList); } catch (eM) {}
     return;
   }
   if (!confirm('تسليم الاختبار للتصحيح؟\nبعد التسليم الإجابات بتتقفل ويظهر التصحيح والدرجة، ومش هتقدر تغيّرها.')) return;
@@ -238,10 +309,17 @@ async function examFinish(u, force) {
     return;
   }
   if (!d.graded) {
+    var _miss = (d.missing && d.missing.length) ? d.missing.map(function (k) { return k + 1; }) : null;
+    var _mList = _miss || [];
+    if (!_miss) { for (var _mi = 0; _mi < ex.list.length; _mi++) { var _it = ex.list[_mi]; if (_it.type === 'mcq' ? !(ex.picks && ex.picks[_mi] !== undefined) : !t1RealOk(String((document.getElementById(_it.id + '-ta') || {}).value || (ex.ans && ex.ans[_mi]) || ''))) _mList.push(_mi + 1); } }
     if (box) {
       box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
-      box.innerHTML = '<div class="text-base font-extrabold">فاضل ' + (d.need - d.got) + ' سؤال من غير إجابة — جاوبهم كلهم وبعدها سلّم.</div>';
+      box.innerHTML = '<div class="text-base font-extrabold">مش هينفع تسلّم: فاضل ' + _mList.length + ' سؤال — أرقامهم: ' + _mList.join('، ') + '.</div>'
+        + '<div class="text-sm font-bold">كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).</div>';
     }
+    try { t1MarkMissing(u, _mList); } catch (eM2) {}
+    var gm2 = document.getElementById('ex-finish-msg-' + u);
+    if (gm2) gm2.textContent = 'فاضل ' + _mList.length + ' سؤال — أرقامهم: ' + _mList.join('، ') + '.';
     return;
   }
   /* الدرجة مالهاش أي كتابة من المتصفح: السيرفر هو اللي بيحفظها، وهنا بنعرض رده بس.

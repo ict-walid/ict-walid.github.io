@@ -10,7 +10,11 @@
   if (window.__smLoaded) return; window.__smLoaded = true;
 
   var MIN_WORDS = 10;
-  function wc(v) { v = String(v || '').trim(); return v ? v.split(/\s+/).length : 0; }
+  /* نفس قاعدة السيرفر: كلمات حقيقية مختلفة بس (مش رموز ولا أرقام ولا كلمة مكررة) */
+  function wc(v) {
+    try { if (typeof window.ictRealWords === 'function') return window.ictRealWords(v).count; } catch (e) {}
+    v = String(v || '').trim(); return v ? v.split(/\s+/).length : 0;
+  }
   function picks() { try { return (appState && appState.solvedAssess) || {}; } catch (e) { return {}; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 

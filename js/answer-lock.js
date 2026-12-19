@@ -82,19 +82,21 @@ document.addEventListener('click', function (ev) {
 (function () {
   function missing(u) {
     var ex = window.__t1ex && window.__t1ex[u];
-    if (!ex || !ex.list || !ex.list.length) return -1;
-    if (ex.finished) return 0;
-    var miss = 0, i;
+    if (!ex || !ex.list || !ex.list.length) return null;
+    if (ex.finished) return [];
+    var out = [], i;
     for (i = 0; i < ex.list.length; i++) {
       var it = ex.list[i];
-      if (it.type === 'mcq') { if (!(ex.picks && ex.picks[i] !== undefined)) miss++; }
+      if (it.type === 'mcq') { if (!(ex.picks && ex.picks[i] !== undefined)) out.push(i + 1); }
       else {
         var ta = document.getElementById(it.id + '-ta');
         var v = ta ? String(ta.value || '') : String((ex.ans && ex.ans[i]) || '');
-        if (!v.trim()) miss++;
+        /* نفس قاعدة السيرفر: ١٠ كلمات حقيقية مختلفة على الأقل (مش رموز ولا أرقام ولا كلمة مكررة) */
+        var ok = (typeof window.ictRealWords === 'function') ? window.ictRealWords(v).ok : (String(v || '').trim().split(/\s+/).length >= 10);
+        if (!ok) out.push(i + 1);
       }
     }
-    return miss;
+    return out;
   }
   function sync() {
     var btns = document.querySelectorAll('button[onclick^="examFinish("]');
@@ -102,15 +104,15 @@ document.addEventListener('click', function (ev) {
       var el = btns[k];
       var m = /examFinish\('([^']+)'\)/.exec(el.getAttribute('onclick') || '');
       if (!m) continue;
-      var miss = missing(m[1]);
-      if (miss < 0) continue;
-      el.disabled = miss > 0;
-      el.title = miss > 0 ? ('فاضل ' + miss + ' سؤال من غير إجابة') : '';
+      var missList = missing(m[1]);
+      if (!missList) continue;
+      el.disabled = missList.length > 0;
+      el.title = missList.length > 0 ? ('فاضل ' + missList.length + ' سؤال — أرقامهم: ' + missList.join('، ')) : '';
       var gm = document.getElementById('ex-finish-msg-' + m[1]);
       if (gm) {
         if (gm.dataset.ictBase === undefined) gm.dataset.ictBase = gm.textContent;
-        gm.textContent = miss > 0
-          ? ('فاضل ' + miss + ' سؤال من غير إجابة — جاوبهم كلهم وبعدها سلّم.')
+        gm.textContent = missList.length > 0
+          ? ('فاضل ' + missList.length + ' سؤال — أرقامهم: ' + missList.join('، ') + '. كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل.')
           : gm.dataset.ictBase;
       }
     }
