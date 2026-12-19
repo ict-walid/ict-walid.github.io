@@ -484,7 +484,12 @@
     var scoreChip;
     if (o.g && o.g.manual) scoreChip = chip('✏️ درجة المعلم: ' + (Math.round(o.g.score * (o.edit ? o.edit.max : 100) * 100) / 100) + (o.edit ? ' / ' + o.edit.max + ' ' + o.edit.unit : '') + (o.g.local ? ' — على هذا الجهاز فقط' : ''), 'bg-indigo-100 text-indigo-900');
     else if (!o.text) scoreChip = chip('لم يجب', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200');
-    else if (o.g) scoreChip = chip((o.g.ok ? '✅ ' : '⚠ ') + 'غطّى ' + o.g.matched + ' من ' + (o.g.total || o.g.needed) + ' (' + pct(o.g.score) + ')' + (o.markText ? ' — ' + o.markText : ''), o.g.ok ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900');
+    else if (o.g) {
+      /* الحالات المشكوك فيها بس: درجة في النص بين ٢٠٪ و٨٠٪ → تحتاج مراجعة المعلم */
+      var _uncertain = (!o.g.ok && o.g.score > 0.2 && o.g.score < 0.8);
+      var _lbl = (o.g.ok ? '✅ ' : (_uncertain ? '🔎 يحتاج مراجعة — ' : '⚠ ')) + 'غطّى ' + o.g.matched + ' من ' + (o.g.total || o.g.needed) + ' (' + pct(o.g.score) + ')' + (o.markText ? ' — ' + o.markText : '') + (o.g.ai ? ' · بالمعنى' : '');
+      scoreChip = chip(_lbl, o.g.ok ? 'bg-emerald-100 text-emerald-900' : (_uncertain ? 'bg-orange-100 text-orange-900' : 'bg-amber-100 text-amber-900'));
+    }
     else scoreChip = chip('إجابة مكتوبة', 'bg-blue-100 text-blue-900');
     var ck = o.cardKey || ('C:' + o.key);
     return '<details data-av-key="' + esc(ck) + '"' + (S.open[ck] ? ' open' : '') + ' class="' + ROW + '">' +
