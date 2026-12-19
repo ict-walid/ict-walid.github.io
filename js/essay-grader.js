@@ -203,6 +203,8 @@ function essayGrade(lid, x, student) {
   var text = String(student || '');
   var toks = essayTokens(text);
   var ord = essayOrdinal(lid, x);
+  /* لو التصحيح بالمعنى (موديل جوجل) رد، درجته هي المعتمدة */
+  try { var _ai = window.__AI_ESSAY && window.__AI_ESSAY[lid + '|' + ord]; if (_ai && typeof _ai.score === 'number') return { score: _ai.score, matched: 0, needed: 0, total: 0, ok: _ai.score >= 0.6, ai: true, conf: _ai.conf || 'high', note: _ai.note || '' }; } catch (eA) {}
   var key = (typeof ESSAY_KEYS !== 'undefined' && ESSAY_KEYS[lid]) ? ESSAY_KEYS[lid][ord] : null;
   if (!key) {
     var c = essayCoverage(text, x && x.a ? x.a : '');

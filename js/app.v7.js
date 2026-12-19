@@ -3297,7 +3297,7 @@
           Object.keys(payload || {}).forEach(k => { body[k] = payload[k]; });
           srvBusyStart();
           const attempt = function (n) {
-            return aSrvOnce(url, body, 12000).catch(function () {
+            return aSrvOnce(url, body, 30000).catch(function () {
               if (n >= 2) throw new Error('srv-failed');
               return new Promise(function (res) { setTimeout(res, 1200 * (n + 1)); }).then(function () { return attempt(n + 1); });
             });
