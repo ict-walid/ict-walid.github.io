@@ -161,7 +161,12 @@
     closeOv();
     var o = document.createElement('div');
     o.id = 'vo-ov';
-    o.innerHTML = '<div class="vo-bar"><span></span><button type="button">✕ إغلاق</button></div><div class="vo-body"><div class="vo-msg">... جاري التحميل</div></div>';
+    /* صفحة ورقية وهمية بلمعان بدل النص الثابت، وبتتشال أول ما الصفحات تترسم (css/site.css) */
+    var sk = '<div class="vo-skel" aria-hidden="true"><div class="vo-skel-page">';
+    for (var i = 0; i < 9; i++) sk += '<div class="vo-skel-line"></div>';
+    sk += '</div></div>';
+    o.innerHTML = '<div class="vo-bar"><span></span><button type="button">✕ إغلاق</button></div><div class="vo-body" aria-busy="true">' +
+      sk + '<div class="vo-msg" style="padding:4px 0 18px;font-size:13px">... جاري التحميل</div></div>';
     o.querySelector('span').textContent = title || '';
     o.querySelector('button').addEventListener('click', closeOv);
     document.body.appendChild(o);

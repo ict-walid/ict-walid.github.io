@@ -126,13 +126,16 @@
     btn.dataset.busy = '1';
     var box = card.querySelector('#vs-box');
     /* بنعرض التحميل فورًا مع تقدم القطع، وبعدين نحط المشغل */
-    var spin = '<span style="width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;display:inline-block;animation:vsSpin .8s linear infinite"></span>';
-    box.innerHTML = '<style>@keyframes vsSpin{to{transform:rotate(360deg)}}</style>' +
-      '<div id="vs-loading" style="display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(15,23,42,.88);color:#fff;font-weight:800;font-size:13px;border-radius:16px;padding:26px 14px;text-align:center">' +
-      spin + '<span id="vs-loading-text">بيحمّل الفيديو…</span></div>';
+    /* حالة تحميل متحركة: بلاطة 16:9 بلمعان + شريط تقدم بدل النص الثابت (css/site.css) */
+    box.innerHTML = '<div id="vs-loading" class="vs-skel" role="status" aria-live="polite">' +
+      '<span class="vs-skel-spin" aria-hidden="true"></span>' +
+      '<span id="vs-loading-text">بيحمّل الفيديو…</span>' +
+      '<span class="vs-skel-bar" aria-hidden="true"><i id="vs-loading-bar"></i></span></div>';
     lfGet(fileOf(lid), function (done, total) {
       var t = document.getElementById('vs-loading-text');
       if (t) t.textContent = 'بيحمّل الفيديو… ' + done + ' من ' + total;
+      var b = document.getElementById('vs-loading-bar');
+      if (b && total) b.style.width = Math.max(4, Math.min(100, Math.round(done / total * 100))) + '%';
     }).then(function (blob) {
       var url = URL.createObjectURL(blob);
       box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
