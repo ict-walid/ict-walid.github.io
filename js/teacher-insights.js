@@ -24,7 +24,7 @@
   var ROW = 'rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 p-3';
   var SEEN_KEY = 'ict_tnotify_seen_v1';
   var MIN_WORDS = 10;
-  var TEST_RE = /اختبار|instinct|preview|تجريب/i;
+  var TEST_RE = /اختبار|تجرب|instinct|preview|walid\.test|qa0/i;
 
   var D = {
     at: 0, loading: false, err: '',
@@ -108,7 +108,7 @@
       var s = reg[k]; if (!s) return;
       if (s.username === 'mr_walid_preview') return;
       var nm = String(s.fullName || s.username || '');
-      if (TEST_RE.test(nm)) return;
+      if (TEST_RE.test(nm) || TEST_RE.test(String(s.username || '')) || TEST_RE.test(String(s.email || ''))) return;
       var uid = /^[A-Za-z0-9]{20,}$/.test(String(s.uid || '')) ? String(s.uid) : (/^[A-Za-z0-9]{20,}$/.test(String(k)) ? String(k) : '');
       if (!uid) return;
       out.push({ uid: uid, name: nm, code: String(s.regCode || s.username || ''), st: s });
