@@ -135,7 +135,7 @@
 
 /* مزامنة إجابات الدروس وحالة الاختبارات وتقدم المعاينة مع حساب الطالب في السحابة (Firestore) */
 (function () {
-  var AP = 'ict_assess_v1_', EP = 'ict_exam_v1_', GP = 'ict_gq_v1_', PKEY = 'ict_prevprog_v1';
+  var AP = 'ict_assess_v1_', EP = 'ict_exam_v1_', GP = 'ict_gq_v1_', MP = 'ict_mst_v1_', PKEY = 'ict_prevprog_v1';
   var TEACHER = 'teacher@ict-walid.app', PREV_ID = 'teacher_preview';
   var rawSet = Storage.prototype.setItem, timer = null, applying = false, failed = 0;
   function cs() { var c = window.cloudStore; return (c && c.ready && c.db && c.auth && c.auth.currentUser) ? c : null; }
@@ -148,6 +148,21 @@
   }
   function J(k) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return (v && typeof v === 'object') ? v : null; } catch (e) { return null; } }
   function put(k, v) { applying = true; try { rawSet.call(localStorage, k, JSON.stringify(v)); } catch (e) {} applying = false; }
+  function mstKey(e) { return (e.g || '') + '|' + (e.l || '') + '|' + String(e.q || ''); }
+  /* «أخطائي» بتتخزن في الحساب: بنضم أخطاء السحابة مع أخطاء الجهاز
+     (الأحدث وقتًا بيفوز) عشان مفيش جهاز يمسح شغل التاني */
+  function mstMerge(a, b) {
+    var out = [], at = {};
+    [].concat(a || [], b || []).forEach(function (e) {
+      if (!e || !e.q) return;
+      var k = mstKey(e), i = at[k];
+      if (i === undefined) { at[k] = out.length; out.push(e); }
+      else if ((e.t || 0) > (out[i].t || 0)) out[i] = e;
+    });
+    out.sort(function (x, y) { return (x.t || 0) - (y.t || 0); });
+    if (out.length > 500) out = out.slice(out.length - 500);
+    return out;
+  }
   function collect(k) {
     /* Firestore لا يقبل مصفوفة داخل مصفوفة: نحول عناصر list إلى نص */
     var ex = J(EP + k.e) || {}, exs = {}; var base = (appState && appState.currentUser && appState.currentUser.cx && appState.currentUser.cx.exams) || {};
@@ -156,11 +171,15 @@
       if (e && Array.isArray(e.list)) { e = Object.assign({}, e); e.list = e.list.map(function (r) { return Array.isArray(r) ? r.join(':') : r; }); }
       var b = base[u]; if (e && b && e.list && b.list && JSON.stringify(b.list) === JSON.stringify(e.list)) { e.finished = !!(e.finished || b.finished); e.res = Object.assign({}, b.res || {}, e.res || {}); e.ans = Object.assign({}, b.ans || {}, e.ans || {}); e.tm = Object.assign({}, b.tm || {}, e.tm || {}); } exs[u] = e;
     });
-    return { assess: J(AP + k.a) || {}, exams: exs, gq: J(GP + k.a) || {}, prog: k.prev ? (J(PKEY) || null) : null, t: Date.now() };
+    var mst = J(MP + k.a);
+    mst = Array.isArray(mst) ? mst : [];
+    var cloudMst = (appState && appState.currentUser && appState.currentUser.cx && appState.currentUser.cx.mst) || [];
+    return { assess: J(AP + k.a) || {}, exams: exs, gq: J(GP + k.a) || {}, mst: mstMerge(cloudMst, mst), prog: k.prev ? (J(PKEY) || null) : null, t: Date.now() };
   }
   function seed(k, cx) {
     if (!cx || typeof cx !== 'object') return;
     if (cx.gq) put(GP + k.a, Object.assign({}, cx.gq, J(GP + k.a) || {}));
+    if (cx.mst && Array.isArray(cx.mst)) { var lm = J(MP + k.a); put(MP + k.a, mstMerge(Array.isArray(lm) ? lm : [], cx.mst)); }
     if (cx.assess) put(AP + k.a, Object.assign({}, cx.assess, J(AP + k.a) || {}));
     if (cx.exams) {
       var le = J(EP + k.e) || {}, m = Object.assign({}, le);
@@ -191,7 +210,7 @@
   Storage.prototype.setItem = function (key) {
     var r = rawSet.apply(this, arguments);
     if (!applying && this === window.localStorage && typeof key === 'string' &&
-        (key.indexOf(AP) === 0 || key.indexOf(EP) === 0 || key.indexOf(GP) === 0 || key === PKEY)) schedule();
+        (key.indexOf(AP) === 0 || key.indexOf(EP) === 0 || key.indexOf(GP) === 0 || key.indexOf(MP) === 0 || key === PKEY)) schedule();
     return r;
   };
   window.addEventListener('pagehide', function () { if (timer) { clearTimeout(timer); push(); } });

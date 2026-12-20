@@ -4,9 +4,11 @@
    كل سؤال بيطلع غلط في أي درس أو امتحان (تانية بكالوريا وتالتة إعدادي)
    بيتجمع هنا في مكان واحد: نص السؤال، الإجابة الصح، والشرح لو موجود،
    مقسّم بالمادة (الصف) وبعدها بالوحدة/الفصل.
-   السؤال بيتسجل وقت التصحيح بس (لما المنصة تعرف الإجابة الصح)، ومفيش
-   أي كتابة على حساب الطالب ولا على السيرفر — التخزين على جهاز الطالب،
-   والبيانات بتتسمّى باسم الحساب لو الطالب مسجل دخول.
+   السؤال بيتسجل وقت التصحيح بس (لما المنصة تعرف الإجابة الصح).
+   التخزين بقى على حساب الطالب (جوه cx في Firestore مع باقي التقدم)،
+   فأخطاؤه بتظهرله على أي جهاز يدخل منه، وطالب تاني على نفس الجهاز
+   ميشوفش أخطاء غيره. الزائر (تالتة إعدادي من غير حساب) ومعاينة المعلم
+   أخطاؤهم بتفضل على الجهاز زي الأول.
    بيتفتح من زرار «📕 أخطائي» في الهيدر، أو من صفحة تالتة إعدادي،
    أو بالرابط #mistakes.
    ===================================================================== */
@@ -14,7 +16,7 @@
   'use strict';
   if (window.__mstLoaded) return; window.__mstLoaded = true;
 
-  var KEY = 'ict_mistakes_v2', CAP = 500;
+  var KEY = 'ict_mistakes_v2', AKEY = 'ict_mst_v1_', CAP = 500;
   var OVER = null;
 
   function esc(t) {
@@ -30,11 +32,53 @@
       return String(u.uid || u.username || '');
     } catch (e) { return ''; }
   }
-  function read() {
-    try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  /* معرّف الحساب: الأخطاء بتتخزن جوه حساب الطالب. لو مفيش حساب (زائر
+     تالتة إعدادي أو معاينة معلم) بترجع '' والتخزين بيرجع لجهاز الطالب. */
+  function acct() {
+    try {
+      var u = window.appState && appState.currentUser;
+      if (!u || !u.uid) return '';
+      if (appState.isTeacherMode || u.username === 'mr_walid_preview') return '';
+      return String(u.uid);
+    } catch (e) { return ''; }
   }
-  function write(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } }
-  function mine(e) { var u = uid(); return !e.uid || (u && e.uid === u); }
+  function sKey(a) { return a ? AKEY + a : KEY; }
+  function readRaw(k) {
+    try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function writeRaw(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
+  function mKey(e) { return (e.g || '') + '|' + (e.l || '') + '|' + String(e.q || ''); }
+  /* دمج قائمتين بنفس مفتاح السؤال، والأحدث وقتًا بيفوز */
+  function merge(a, b) {
+    var out = [], at = {};
+    [].concat(a || [], b || []).forEach(function (e) {
+      if (!e || !e.q) return;
+      var k = mKey(e), i = at[k];
+      if (i === undefined) { at[k] = out.length; out.push(e); }
+      else if ((e.t || 0) > (out[i].t || 0)) out[i] = e;
+    });
+    out.sort(function (x, y) { return (x.t || 0) - (y.t || 0); });
+    if (out.length > CAP) out = out.slice(out.length - CAP);
+    return out;
+  }
+  function read() { return readRaw(sKey(acct())); }
+  function write(a) { writeRaw(sKey(acct()), a); }
+  function mine(e) { if (acct()) return true; return !e.uid; }
+
+  /* نقل أخطاء الجهاز لحساب الطالب مرة واحدة: بس اللي مسجلة بنفس
+     الحساب، وبعدها بتتشال من الجهاز. أخطاء الزائر وأخطاء حساب تاني
+     بتفضل على الجهاز زي ما هي. */
+  function migrate() {
+    var a = acct(); if (!a) return 0;
+    var dev = readRaw(KEY); if (!dev.length) return 0;
+    var own = [], rest = [];
+    dev.forEach(function (e) { if (e && String(e.uid || '') === a) own.push(e); else rest.push(e); });
+    if (!own.length) return 0;
+    writeRaw(AKEY + a, merge(readRaw(AKEY + a), own));
+    writeRaw(KEY, rest);
+    return own.length;
+  }
+  window.ictMistakeMigrate = migrate;
 
   /* إضافة سؤال غلط: مفتاح التكرار = الصف + الدرس + نص السؤال */
   function add(list) {
@@ -178,7 +222,7 @@
     all.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     var byG = { t2: [], p3: [] };
     all.forEach(function (e) { (byG[e.g] === undefined ? (byG[e.g] = []) : byG[e.g]).push(e); });
-    var h = '<div class="mst-intro">كل سؤال غلط في أي درس أو امتحان بيتجمع هنا لوحده، بالإجابة الصح والشرح، ومقسّم بالمادة والوحدة. عدد الأخطاء المحفوظة: <b>' + all.length + '</b>.</div>';
+    var h = '<div class="mst-intro">كل سؤال غلط في أي درس أو امتحان بيتجمع هنا لوحده، بالإجابة الصح والشرح، ومقسّم بالمادة والوحدة. عدد الأخطاء المحفوظة: <b>' + all.length + '</b>. ' + (acct() ? 'محفوظة في حسابك، فهتظهرلك على أي جهاز تدخل منه.' : 'محفوظة على الجهاز ده.') + '</div>';
     [['t2', 'تانية بكالوريا'], ['p3', 'تالتة إعدادي']].forEach(function (g) {
       var list = byG[g[0]] || [];
       if (!list.length) return;
@@ -198,7 +242,7 @@
         });
       });
     });
-    h += '<div class="mst-clr"><button type="button" id="mst-clear">🗑 مسح كل الأخطاء من الجهاز</button></div>';
+    h += '<div class="mst-clr"><button type="button" id="mst-clear">🗑 مسح كل الأخطاء ' + (acct() ? 'من حسابي' : 'من الجهاز') + '</button></div>';
     return h;
   }
 
@@ -208,10 +252,10 @@
     if (b) b.innerHTML = body();
     var c = OVER.querySelector('#mst-clear');
     if (c) c.onclick = function () {
-      if (!window.confirm('تمسح كل الأخطاء المحفوظة على الجهاز؟')) return;
-      var u = uid();
-      var keep = read().filter(function (e) { return !mine(e); });
-      write(keep);
+      var a = acct();
+      if (!window.confirm(a ? 'تمسح كل الأخطاء من حسابك؟ (هتتشال من أي جهاز تدخل منه)' : 'تمسح كل الأخطاء المحفوظة على الجهاز؟')) return;
+      if (a) write([]);
+      else writeRaw(KEY, readRaw(KEY).filter(function (e) { return !mine(e); }));
       updateBadge();
       paint();
     };
@@ -248,6 +292,7 @@
 
   /* ---------- زرار في الهيدر ---------- */
   function updateBadge() {
+    try { if (migrate() && OVER) paint(); } catch (e) { }
     var b = document.getElementById('mst-btn');
     if (!b) return;
     var n = read().filter(mine).length;
@@ -294,13 +339,28 @@
     };
     window.examFinish.__mst = true;
   }
+  /* لما طالب يسجل دخول (أو الجلسة ترجع بعد تحديث): ننقل أخطاء الجهاز
+     لحسابه ونحدّث العداد والصفحة لو مفتوحة */
+  function hookSession() {
+    if (typeof window.applyStudentSession !== 'function') { if (hooked++ < 80) setTimeout(hookSession, 250); return; }
+    if (window.applyStudentSession.__mst) return;
+    var f = window.applyStudentSession;
+    window.applyStudentSession = function () {
+      var r = f.apply(this, arguments);
+      try { migrate(); updateBadge(); if (OVER) paint(); } catch (e) { }
+      return r;
+    };
+    window.applyStudentSession.__mst = true;
+  }
   function boot() {
     style();
     headerBtn();
     watchAuthVisibility();
     hookExam();
+    hookSession();
     updateBadge();
     try { if (location.hash === '#mistakes') open(); } catch (e) { }
+    setTimeout(function () { try { migrate(); updateBadge(); } catch (e) { } }, 1500);
     setTimeout(headerBtn, 1500);
     setTimeout(updateBadge, 3000);
   }
