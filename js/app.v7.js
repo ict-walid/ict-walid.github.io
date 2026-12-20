@@ -3823,6 +3823,117 @@
       lfCache[file] = new Blob([u8], { type: m.mime });
       return lfCache[file];
     }
+    /* ---------- تشغيل الفيديو تدريجيًا (بدون تحميل الملف كله) ----------
+       الفيديوهات بقت متخزنة كـ fragmented mp4 (فيها moof)، فالمتصفح يقدر
+       يبدأ التشغيل بعد أول جزء بدل ما يستنى الـ٩ ميجا كلهم.
+       لو الملف مش بالصيغة دي أو المتصفح مش داعم MSE، الدالة بترجع false
+       والمنادي بيرجع للطريقة القديمة (تحميل كامل ثم blob). */
+    function lfBoxes(u8) {
+      const out = [];
+      let off = 0;
+      while (off + 8 <= u8.length) {
+        let size = ((u8[off] << 24) | (u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]) >>> 0;
+        const type = String.fromCharCode(u8[off + 4], u8[off + 5], u8[off + 6], u8[off + 7]);
+        if (size === 0) { out.push({ type, start: off, size: u8.length - off }); off = u8.length; break; }
+        if (size < 8) break;
+        out.push({ type, start: off, size });
+        off += size;
+      }
+      return out;
+    }
+    /* بنجمع القطع في «مقاطع» كاملة: (ftyp+moov) مرة، وبعدها كل (moof+mdat) */
+    function lfSegments(u8) {
+      const boxes = lfBoxes(u8);
+      const segs = [];
+      let cur = null;
+      boxes.forEach((b) => {
+        if (b.type === 'moof') {
+          if (cur && cur.boxes.length) segs.push(cur);
+          cur = { start: b.start, end: b.start + b.size, boxes: [b.type] };
+        } else if (cur) {
+          cur.end = b.start + b.size;
+          cur.boxes.push(b.type);
+          if (b.type === 'mdat') { segs.push(cur); cur = null; }
+        } else {
+          cur = { start: b.start, end: b.start + b.size, boxes: [b.type] };
+          if (b.type === 'moov') { segs.push(cur); cur = null; }
+        }
+      });
+      if (cur && cur.boxes.length && cur.boxes.indexOf('moov') >= 0) segs.push(cur);
+      return segs;
+    }
+    async function lfProgressive(file, video, onProgress) {
+      const cs = window.cloudStore;
+      if (!cs || !window.MediaSource) return false;
+      const ref = (i) => cs.doc(cs.db, 'artifacts', cs.appId, LF_COL[0], LF_COL[1], LF_COL[2], lfDocId(file, i));
+      const head = await lfChunk(ref(0));
+      if (!head.exists()) throw new Error('missing');
+      const m = head.data();
+      if (m.f !== 'fmp4' || !m.c || !m.n) return false;
+      const mime = 'video/mp4; codecs="' + m.c + '"';
+      try { if (!MediaSource.isTypeSupported(mime)) return false; } catch (e) { return false; }
+      const total = Number(m.n);
+      const ms = new MediaSource();
+      const url = URL.createObjectURL(ms);
+      let sb = null, closed = false, failed = false;
+      const chunks = [m.d];
+      const prefetch = {};
+      for (let i = 1; i < total && i < 4; i++) prefetch[i] = lfChunk(ref(i));
+      const getChunk = (i) => {
+        const pr = prefetch[i] || lfChunk(ref(i));
+        delete prefetch[i];
+        if (i + 3 < total && !prefetch[i + 3]) prefetch[i + 3] = lfChunk(ref(i + 3));
+        return pr;
+      };
+      const appendAll = async () => {
+        const dec = new TextDecoder();
+        let pending = new Uint8Array(0);
+        let done = 0, started = false;
+        const append = (bytes) => new Promise((res, rej) => {
+          const onEnd = () => { sb.removeEventListener('updateend', onEnd); res(); };
+          const onErr = () => { sb.removeEventListener('error', onErr); rej(new Error('sb-error')); };
+          sb.addEventListener('updateend', onEnd);
+          sb.addEventListener('error', onErr);
+          try { sb.appendBuffer(bytes); } catch (e) { sb.removeEventListener('updateend', onEnd); sb.removeEventListener('error', onErr); rej(e); }
+        });
+        for (let i = 0; i < total; i++) {
+          if (closed || failed) return;
+          let b64 = (i === 0) ? chunks[0] : (await getChunk(i)).data().d;
+          done++;
+          if (onProgress) { try { onProgress(done, total); } catch (e) {} }
+          const bin = atob(b64);
+          const u8 = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+          const merged = new Uint8Array(pending.length + u8.length);
+          merged.set(pending, 0); merged.set(u8, pending.length);
+          pending = merged;
+          const segs = lfSegments(pending);
+          if (!segs.length) continue;
+          let lastEnd = 0;
+          for (const sg of segs) {
+            if (closed || failed) return;
+            await append(pending.slice(sg.start, sg.end));
+            lastEnd = sg.end;
+            if (!started) { started = true; try { video.play().catch(function () {}); } catch (e) {} }
+          }
+          pending = pending.slice(lastEnd);
+        }
+        try { if (sb && !closed && ms.readyState === 'open') ms.endOfStream(); } catch (e) {}
+      };
+      video.src = url;
+      return await new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => { if (settled) return; settled = true; resolve(ok); };
+        ms.addEventListener('sourceopen', () => {
+          try { sb = ms.addSourceBuffer(mime); } catch (e) { finish(false); return; }
+          appendAll().then(() => finish(true), () => { failed = true; finish(false); });
+        });
+        video.addEventListener('error', () => { failed = true; finish(false); }, { once: true });
+        setTimeout(() => { if (!settled) { failed = true; finish(false); } }, 20000);
+      });
+    }
+    window.lfProgressive = lfProgressive;
+
     async function lfAction(el) {
       const file = el.getAttribute('data-lf');
       const mode = el.getAttribute('data-mode');

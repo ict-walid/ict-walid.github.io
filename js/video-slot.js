@@ -163,35 +163,37 @@
     if (!btn || btn.dataset.busy) return;
     btn.dataset.busy = '1';
     var box = card.querySelector('#vs-box');
-    /* بنعرض التحميل فورًا مع تقدم القطع، وبعدين نحط المشغل */
-    /* حالة تحميل متحركة: بلاطة 16:9 بلمعان + شريط تقدم بدل النص الثابت (css/site.css) */
-    box.innerHTML = '<div id="vs-loading" class="vs-skel" role="status" aria-live="polite">' +
-      '<span class="vs-skel-spin" aria-hidden="true"></span>' +
-      '<span id="vs-loading-text">بيحمّل الفيديو…</span>' +
-      '<span class="vs-skel-bar" aria-hidden="true"><i id="vs-loading-bar"></i></span></div>';
-    lfGet(fileOf(lid), function (done, total) {
-      var t = document.getElementById('vs-loading-text');
-      if (t) t.textContent = 'بيحمّل الفيديو… ' + done + ' من ' + total;
-      var b = document.getElementById('vs-loading-bar');
-      if (b && total) b.style.width = Math.max(4, Math.min(100, Math.round(done / total * 100))) + '%';
-    }).then(function (blob) {
-      var url = URL.createObjectURL(blob);
-      box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
-        '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
-        'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
-      box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
-      liveCard = card; liveKey = lid; liveMiss = 0;
-      var v = box.querySelector('video');
-      /* نتذكر إن الفيديو كان شغال عشان نكمّله لو الدرس أعاد رسم نفسه */
-      v.addEventListener('play', function () { livePlaying = true; });
-      v.addEventListener('pause', function () { if (document.body.contains(v)) livePlaying = false; });
-      v.addEventListener('ended', function () { livePlaying = false; });
-      v.src = url;
-    }).catch(function () {
+    /* المشغل بيظهر فورًا، والفيديو بيبدأ يشتغل من أول جزء بيوصل (تشغيل تدريجي)،
+       ولو المتصفح مش داعم أو الملف مش بالصيغة التدريجية بنرجع للتحميل الكامل. */
+    box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
+      '<div id="vs-prog" class="text-xs font-bold text-slate-600 dark:text-slate-300">بيجهّز الفيديو…</div>' +
+      '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
+      'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
+    box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
+    liveCard = card; liveKey = lid; liveMiss = 0;
+    var v = box.querySelector('video');
+    v.addEventListener('play', function () { livePlaying = true; var p = box.querySelector('#vs-prog'); if (p) p.style.display = 'none'; });
+    v.addEventListener('pause', function () { if (document.body.contains(v)) livePlaying = false; });
+    v.addEventListener('ended', function () { livePlaying = false; });
+    var prog = function (done, total) {
+      var p = box.querySelector('#vs-prog');
+      if (p && !livePlaying) p.textContent = 'بيحمّل الفيديو… ' + done + ' من ' + total;
+    };
+    var fail = function () {
       box.innerHTML = '<div id="vs-loading" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(127,29,29,.92);color:#fff;font-weight:800;font-size:13px;border-radius:16px;padding:26px 14px;text-align:center"><span>⚠️ التحميل وقف. اتأكد من الاتصال بالنت وجرب تاني.</span></div>' + playHtml((manifest && manifest[lid]) || {});
       var nb = card.querySelector('#vs-play');
       if (nb) { delete nb.dataset.busy; bindPlay(card, lid); }
-    });
+    };
+    var blobPlay = function () {
+      lfGet(fileOf(lid), prog).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        v.src = url;
+        var p = box.querySelector('#vs-prog'); if (p) p.style.display = 'none';
+      }).catch(fail);
+    };
+    if (typeof window.lfProgressive === 'function') {
+      window.lfProgressive(fileOf(lid), v, prog).then(function (ok) { if (!ok) blobPlay(); }, function () { try { v.removeAttribute('src'); } catch (e) {} blobPlay(); });
+    } else blobPlay();
   }
 
   /* ---------- جهة المعلم: كارت رفع الفيديو في لوحة المعلم ---------- */
