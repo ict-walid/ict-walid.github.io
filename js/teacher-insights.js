@@ -220,7 +220,7 @@
     exams.sort(function (a, b) { return b.at - a.at; });
 
     /* ٢) محاولات امتحان تالتة إعدادي */
-    var p3 = (D.p3 || []).filter(function (r) { return num(r.at) >= ws; }).sort(function (a, b) { return num(b.at) - num(a.at); });
+    var p3 = (D.p3 || []).filter(function (r) { return num(r.at) >= ws && !TEST_RE.test(String(r.n || '')); }).sort(function (a, b) { return num(b.at) - num(a.at); });
 
     /* ٣) نشاط الدروس: آخر تحديث لإجابات الطالب */
     var lessons = [];
