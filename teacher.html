@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '258';
+  var BUILD = '259';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -73,6 +73,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="googlebot" content="noindex, nofollow">
   <meta name="theme-color" content="#1E3A8A">
+  <meta name="apple-mobile-web-app-title" content="لوحة المعلم — مستر وليد">
+  <meta name="application-name" content="لوحة المعلم — مستر وليد">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
@@ -80,7 +82,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/android-chrome-192x192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
+  <link rel="manifest" href="/teacher.webmanifest">
 
   <!-- Social / link preview (kept high in <head> so scrapers hit it first) -->
   <meta property="og:site_name" content="ICT is good with Mr/Walid">
@@ -1212,6 +1214,7 @@
   <script src="js/server-config.js?v=11"></script>
   <script src="js/teacher-insights.js?v=5"></script>
   <script src="js/exam-export.js?v=4"></script>
+  <script src="js/teacher-install.js?v=1" defer></script>
   <script src="js/custom-exam.js?v=5" defer></script>
   <script src="js/lesson-qr.js?v=1" defer></script>
   <script src="js/student-paper.js?v=1" defer></script>

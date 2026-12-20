@@ -2038,7 +2038,15 @@
       const certLiveInput = document.getElementById('cert-live-name-input');
 
       if (appState.isTeacherMode) {
+        /* وضع المعلم: الكارت بيعرض اسمه ودوره — مش دعوة لإضافة اسم طالب */
         if (headerName) headerName.textContent = 'Mr/Walid 👨‍🏫';
+        if (heroBadge) {
+          heroBadge.innerHTML = '<span>👨\u200d🏫 المعلم: Mr/Walid Mahmoud</span><span class="text-xs opacity-80">(لوحة المعلم)</span>';
+          heroBadge.removeAttribute('onclick');
+          heroBadge.style.cursor = 'default';
+        }
+        if (heroHeading) heroHeading.textContent = 'أهلًا يا مستر وليد — لوحة إدارة ومتابعة الطلاب';
+        if (examIntroBtn) examIntroBtn.textContent = 'لوحة المعلم';
         return;
       }
 
