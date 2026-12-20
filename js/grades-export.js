@@ -108,7 +108,25 @@
   }
   window.ictBuildGradesCsv = buildCsv;
 
-  function download() {
+  /* هل بيانات الدروس/الدرجات اتحمّلت خلاص؟ (اللوحة بتحمّلها بالتدريج) */
+  function ready() {
+    try {
+      var les = (typeof window.ictLessonRows === 'function') ? (window.ictLessonRows() || []) : [];
+      for (var i = 0; i < les.length; i++) {
+        var L = les[i].lessons || [];
+        for (var j = 0; j < L.length; j++) { if (L[j].scT || L[j].done || L[j].mS || L[j].eS) return true; }
+      }
+    } catch (e) { }
+    return false;
+  }
+  function download(tries) {
+    tries = tries || 0;
+    if (!ready() && tries < 5) {
+      note('بنجهّز الملف… (بنجيب درجات الدروس من قاعدة البيانات)');
+      try { if (typeof window.renderTeacherDashboard === 'function') window.renderTeacherDashboard(); } catch (e) { }
+      setTimeout(function () { download(tries + 1); }, 3200);
+      return;
+    }
     var b = buildCsv();
     var d = new Date();
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
