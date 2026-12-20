@@ -40,7 +40,7 @@
     'js/answers-view.js?v=27',
     'js/grades-export.js?v=5',
     'js/prep3/p3-gate-admin.js?v=22',
-    'js/teacher-insights.js?v=1'
+    'js/teacher-insights.js?v=2'
   ];
   var teacherDone = false;
   function needTeacher() {
