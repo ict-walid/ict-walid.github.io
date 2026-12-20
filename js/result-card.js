@@ -19,6 +19,9 @@
   var W = 1080, H = 1350;
   var EXAM_NAME = { 1: 'شامل 1 — الوحدة الأولى', 2: 'شامل 2 — الوحدة الثانية', 3: 'شامل 3 — الوحدة الثالثة', 4: 'شامل 4 — الوحدة الرابعة', term: 'اختبار الترم الأول الشامل' };
 
+  /* الأرقام في سطر عربي RTL بتتقلب (50 / 43 بدل 43 / 50)، فبنحط علامة
+     اتجاه قبلها عشان تترسم من الشمال لليمين زي ما هي */
+  function ltr(s) { return '\u200E' + String(s); }
   function latn(s) {
     return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
   }
@@ -100,22 +103,22 @@
 
     c.fillStyle = pct >= 50 ? '#34d399' : '#f87171';
     c.font = '800 128px Cairo, "Segoe UI", Arial, sans-serif';
-    c.fillText(latn(m.total) + ' / ' + latn(m.max), cx, 902);
+    c.fillText(ltr(latn(m.total) + ' / ' + latn(m.max)), cx, 902);
     c.fillStyle = '#e2e8f0';
     c.font = '700 40px Cairo, "Segoe UI", Arial, sans-serif';
-    c.fillText(latn(pct) + '%', cx, 976);
+    c.fillText(ltr(latn(pct) + '%'), cx, 976);
 
     /* التفصيل */
     c.fillStyle = '#cbd5e1';
     c.font = '700 32px Cairo, "Segoe UI", Arial, sans-serif';
-    c.fillText('الموضوعي: ' + latn(m.mcq) + ' / ' + latn(m.mcqMax) + '     •     المقالي: ' + latn(m.essay) + ' / ' + latn(m.essayMax), cx, 1110);
+    c.fillText('الموضوعي: ' + ltr(latn(m.mcq) + ' / ' + latn(m.mcqMax)) + '     •     المقالي: ' + ltr(latn(m.essay) + ' / ' + latn(m.essayMax)), cx, 1110);
 
     /* التاريخ */
     var d = new Date();
     var dateStr = latn(d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear());
     c.fillStyle = '#94a3b8';
     c.font = '600 28px Cairo, "Segoe UI", Arial, sans-serif';
-    c.fillText(dateStr, cx, 1180);
+    c.fillText(ltr(dateStr), cx, 1180);
 
     /* التذييل */
     c.fillStyle = '#60a5fa';
