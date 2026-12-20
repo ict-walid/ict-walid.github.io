@@ -253,7 +253,13 @@
     var n = read().filter(mine).length;
     var s = b.querySelector('span.mst-n');
     if (s) s.textContent = n ? String(n) : '';
-    b.style.display = '';
+    var authPortal = document.getElementById('auth-portal-section');
+    b.style.display = authPortal && !authPortal.classList.contains('hidden') ? 'none' : '';
+  }
+  function watchAuthVisibility() {
+    var authPortal = document.getElementById('auth-portal-section');
+    if (!authPortal || !window.MutationObserver) return;
+    new MutationObserver(updateBadge).observe(authPortal, { attributes: true, attributeFilter: ['class'] });
   }
   function headerBtn() {
     if (document.getElementById('mst-btn')) return;
@@ -291,6 +297,7 @@
   function boot() {
     style();
     headerBtn();
+    watchAuthVisibility();
     hookExam();
     updateBadge();
     try { if (location.hash === '#mistakes') open(); } catch (e) { }
