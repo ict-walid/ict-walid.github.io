@@ -7,6 +7,14 @@
   if (window.__egLoaded) return;
   window.__egLoaded = true;
 
+  /* זמני: משנים רק את הדגל הזה כדי לסגור שוב העתקה/הדבקה בשאלונים המקיפים. */
+  window.__ICT_COMPREHENSIVE_COPY_ALLOWED = true;
+  function isComprehensiveExam() {
+    if (!window.__ICT_COMPREHENSIVE_COPY_ALLOWED) return false;
+    try { return /^t1-exam-(?:[1-4]|term)$/.test(String(appState && appState.selectedLessonId || '')); } catch (e) { return false; }
+  }
+  window.__ICT_IS_COMPREHENSIVE_EXAM = isComprehensiveExam;
+
   function user() {
     try {
       var u = appState && appState.currentUser;
@@ -45,6 +53,7 @@
     st.id = 'eg-style';
     st.textContent =
       'html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+      'html.eg-copy-open,html.eg-copy-open body{-webkit-user-select:text!important;-moz-user-select:text!important;-ms-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}' +
       'input,textarea,select,[contenteditable="true"],.eg-selectable{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}' +
       '#eg-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:.085;background-repeat:repeat;background-position:0 0;' +
       'transform:translateZ(0)}' +
@@ -68,6 +77,7 @@
     ['copy', 'cut', 'contextmenu'].forEach(function (ev) {
       document.addEventListener(ev, function (e) {
         if (inPrep3()) return;
+        if (isComprehensiveExam()) return;
         if (teacherAuth()) return;
         if (inAnswerBox(e.target)) return;
         var sel = '';
@@ -78,6 +88,7 @@
     });
     document.addEventListener('selectstart', function (e) {
       if (inPrep3()) return;
+      if (isComprehensiveExam()) return;
       if (teacherAuth()) return;
       if (inAnswerBox(e.target)) return;
       e.preventDefault();
@@ -116,11 +127,13 @@
     if (inPrep3()) {
       var st = document.getElementById('eg-style');
       if (st) st.remove();
+      try { document.documentElement.classList.remove('eg-copy-open'); } catch (e) {}
       if (wmEl) { wmEl.remove(); wmEl = null; }
       try { document.documentElement.classList.remove('eg-teacher'); } catch (e) {}
       return;
     }
     injectCss();
+    try { document.documentElement.classList.toggle('eg-copy-open', isComprehensiveExam()); } catch (e) {}
     var t = teacherAuth();
     try { document.documentElement.classList.toggle('eg-teacher', t); } catch (e) {}
     paintWm();
