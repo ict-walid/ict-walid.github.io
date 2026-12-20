@@ -3373,8 +3373,7 @@
               Object.keys(v).forEach(function (kk) { if (kk.indexOf(p + '-') === 0) delete v[kk]; });
               localStorage.setItem(k, JSON.stringify(v));
             } catch (e) {}
-              Object.keys(v).forEach(function (kk) { if (kk.indexOf('essay:' + p + '-') === 0) delete v[kk]; });
-              localStorage.setItem(k, JSON.stringify(v));
+    
           }
         });
       } catch (e) {}
