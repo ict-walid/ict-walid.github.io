@@ -372,9 +372,17 @@
   window.ictLessonRows = function () {
     try {
       var out = [];
-      students().forEach(function (st) {
-        var picksOk = S.state === 'ok' && S.picks[st.uid] !== undefined;
-        var picks = S.picks[st.uid] || {};
+      var reg0 = reg(), list0 = [];
+      Object.keys(reg0).forEach(function (k) {
+        var st0 = reg0[k];
+        if (!st0 || st0.username === 'mr_walid_preview') return;
+        list0.push({ key: String(st0.uid || k), st: st0 });
+      });
+      list0.sort(function (a, b) { return String(a.st.fullName || a.st.username).localeCompare(String(b.st.fullName || b.st.username), 'ar'); });
+      list0.forEach(function (pair) {
+        var st = pair.st, uid0 = pair.key;
+        var picksOk = S.state === 'ok' && S.picks[uid0] !== undefined;
+        var picks = S.picks[uid0] || {};
         var rows = [];
         t1Struct().forEach(function (ch) {
           ch.lessons.forEach(function (L) {
@@ -382,7 +390,7 @@
             rows.push({ lid: L.id, title: L.title, unit: ch.title, done: !!r.done, mS: r.mS, mT: r.mT, eS: r.eS, eT: r.eT, scG: r.scG, scT: r.scT, picksOk: picksOk });
           });
         });
-        out.push({ uid: st.uid, name: st.fullName || st.username || '', code: st.regCode || st.username || '', lessons: rows });
+        out.push({ uid: uid0, name: st.fullName || st.username || '', code: st.regCode || st.username || '', lessons: rows });
       });
       return out;
     } catch (e) { return []; }
