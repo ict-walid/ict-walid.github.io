@@ -736,6 +736,7 @@
 
     // استعادة الجلسة بعد إعادة تحميل الصفحة إن كان الحساب ما زال مسجلًا في Firebase Auth
     window.onCloudReady = function () {
+      window.__cloudReadyDone = true;
       const cs = window.cloudStore;
       if (appState.isTeacherMode) {
         updateCloudStatusBanner();
@@ -770,6 +771,12 @@
         });
       } catch (e) {}
     };
+
+    /* لو Firebase جهز قبل ما الدالة دي تتعرّف، بنشغّل استعادة الجلسة هنا
+       (من غير كده تاب المعلم كان بيرجع لشاشة الدخول بعد التحديث) */
+    if (window.cloudStore && window.cloudStore.ready && !window.__cloudReadyDone) {
+      try { window.onCloudReady(); } catch (e) { }
+    }
 
     /* ===== حالة الحفظ على السيرفر =====
        لو الحفظ فشل (النت قطع أو الحصة خلصت) بنقول للطالب فورًا، وبنسيب نسخته
