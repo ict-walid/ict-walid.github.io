@@ -325,6 +325,16 @@
       Promise.all(jobs).then(function () {
         ST.rows = t2Stats();
         if (!Object.keys(PICKS || {}).length) ST.note = 'مفيش طلاب مسجلين بيتقروا دلوقتي.';
+        /* لو رجع صفر صفوف، غالبًا بنك الأسئلة أو المنهج لسه بيتحمّل في الصفحة —
+           بنعيد المحاولة بدل ما نعرض «لسه مفيش إجابات» بالغلط (حصل فعليًا على اللايف). */
+        if (!ST.rows.length && (ST.retry || 0) < 8) {
+          ST.retry = (ST.retry || 0) + 1;
+          ST.busy = false; ST.rows = null; ST.note = '';
+          paint();
+          setTimeout(function () { refresh(true); }, 1200);
+          return;
+        }
+        ST.retry = 0;
         ST.at = Date.now(); ST.busy = false; paint();
       }).catch(function (e) {
         ST.busy = false;
@@ -336,6 +346,15 @@
       var attp = post('teacher.p3attempts', {}).then(function (j) { if (j && j.ok) ATT = j.rows || []; else throw new Error('att'); });
       Promise.all([p3p, attp]).then(function () {
         ST.rows = p3Stats();
+        /* نفس حكاية تانية بكالوريا: الملفات بتحمّل بعد رسم الكارت، فبنعيد المحاولة */
+        if (!ST.rows.length && (ATT || []).length && (ST.retry || 0) < 8) {
+          ST.retry = (ST.retry || 0) + 1;
+          ST.busy = false; ST.rows = null; ST.note = '';
+          paint();
+          setTimeout(function () { refresh(true); }, 1200);
+          return;
+        }
+        ST.retry = 0;
         var noQ = (ATT || []).filter(function (r) { return !r.q; }).length;
         if (!ATT || !ATT.length) ST.note = 'لسه مفيش محاولات امتحان مسجلة.';
         else if (noQ) ST.note = 'في ' + noQ + ' محاولة قديمة قبل تحديث السجل، مش داخلة في الحساب.';
