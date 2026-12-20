@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '234';
+  var BUILD = '235';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -124,7 +124,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=111', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=112', 'data/prep3-data.js?v=17'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1215,7 +1215,7 @@
   <script src="js/sidebar-collapse.js?v=4" defer></script>
   <script src="js/reveal-scroll.js?v=1" defer></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
-  <script src="js/prep3-lazy.js?v=68" defer></script>
+  <script src="js/prep3-lazy.js?v=69" defer></script>
     <script src="js/p3-tools-label.js?v=2" defer></script>
 
 <script src="js/prep3-link-visibility.js?v=3" defer></script>

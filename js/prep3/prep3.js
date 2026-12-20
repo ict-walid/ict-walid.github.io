@@ -1636,16 +1636,62 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       for (var k = n - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = ord[k]; ord[k] = ord[j]; ord[j] = t; }
       return ord;
     }
-    /* جولة جديدة: أسئلة عشوائية من بنك الدرس نفسه، من غير تكرار داخل الجولة */
-    function newRound() {
+    /* ---------- 🔁 أسئلة غلط فيها قبل كده ----------
+       كل سؤال بيطلع غلط في جولة «امتحنّي» بيتسجل على جهاز الطالب باسم حسابه،
+       وبيفضل مستني لحد ما يحله صح في جولة تانية. الجولة الجديدة بتبدأ بأسئلة
+       الغلط الأول (لحد ١٠)، وبعدين تكمّل بأسئلة عشوائية من نفس الدرس.
+       التخزين على الجهاز بس — مفيش أي كتابة على حساب الطالب ولا على السيرفر. */
+    var RKEY = 'ict_p3_retry_v1';
+    function rUser() {
+      try {
+        var u = window.appState && appState.currentUser;
+        if (!u) return 'guest';
+        if (appState.isTeacherMode || u.username === 'mr_walid_preview') return '';
+        return String(u.uid || u.username || 'guest');
+      } catch (e) { return 'guest'; }
+    }
+    function rAll() { try { return JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) { return {}; } }
+    function rList() {
+      var u = rUser(); if (!u) return [];
+      var a = rAll(), m = a[u] || {};
+      return (m[id] || []).slice();
+    }
+    function rSave(list) {
+      var u = rUser(); if (!u) return;
+      try {
+        var a = rAll(); a[u] = a[u] || {};
+        if (list.length) a[u][id] = list; else delete a[u][id];
+        localStorage.setItem(RKEY, JSON.stringify(a));
+      } catch (e) { }
+    }
+    function shuffleArr(a) {
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    /* جولة جديدة: أسئلة الغلط الأول، وبعدين أسئلة عشوائية من بنك الدرس، من غير تكرار داخل الجولة.
+       noQueue = true يعني جولة عشوائية بالكامل (زرار «جولة عشوائية»). */
+    function newRound(noQueue) {
       var all = [], picked = [];
       (l.tf || []).forEach(function (q, qi) { all.push({ t: 'tf', q: q, qi: qi }); });
       (l.mcq || []).forEach(function (q, qi) { all.push({ t: 'mcq', q: q, qi: qi }); });
       var N = Math.min(PRAC_N, all.length);
+      var queue = noQueue ? [] : shuffleArr(rList());
+      queue.forEach(function (rf) {
+        if (picked.length >= N) return;
+        for (var k = 0; k < all.length; k++) {
+          if (all[k].t === rf.t && all[k].qi === rf.i) {
+            var it = all.splice(k, 1)[0];
+            if (it.t === 'mcq') it.ord = shuffleIdx((it.q.o || []).length);
+            it.retry = true;
+            picked.push(it);
+            break;
+          }
+        }
+      });
       while (picked.length < N && all.length) {
-        var k = Math.floor(Math.random() * all.length), it = all.splice(k, 1)[0];
-        if (it.t === 'mcq') it.ord = shuffleIdx((it.q.o || []).length);
-        picked.push(it);
+        var k2 = Math.floor(Math.random() * all.length), it2 = all.splice(k2, 1)[0];
+        if (it2.t === 'mcq') it2.ord = shuffleIdx((it2.q.o || []).length);
+        picked.push(it2);
       }
       pq = picked; pans = {}; pdone = false; pbusy = false; pnote = '';
     }
@@ -1693,7 +1739,25 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       keysLoad().then(function (k) {
         pbusy = false;
         if (!k) { pnote = 'التصحيح مش متاح دلوقتي — جرّب تاني بعد شوية، إجاباتك لسه في مكانها.'; render(); return; }
-        pdone = true; r.scrollTop = 0; render();
+        pdone = true;
+        /* تحديث قائمة الغلط: اللي غلط بيتضاف، واللي عدّاه صح بيتشال من القائمة */
+        var cur = rList(), map = {};
+        cur.forEach(function (x) { map[x.t + ':' + x.i] = x; });
+        pq.forEach(function (it, n) {
+          var a2 = pans[n], kk = keyOf(it);
+          if (a2 === undefined || kk === undefined) return;
+          var k2 = it.t + ':' + it.qi;
+          if (Number(a2) === Number(kk)) { delete map[k2]; }
+          else {
+            var old2 = map[k2] || { t: it.t, i: it.qi, miss: 0 };
+            old2.miss = (old2.miss || 0) + 1; old2.at = Date.now();
+            map[k2] = old2;
+          }
+        });
+        var out = [];
+        Object.keys(map).forEach(function (k3) { out.push(map[k3]); });
+        rSave(out);
+        r.scrollTop = 0; render();
       });
     }
     function qblock(it, n) {
@@ -1701,6 +1765,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var ok = show && a !== undefined && k !== undefined && a === k;
       var h = '<div class="p3-q' + (show ? (ok ? ' ok' : ' bad') : '') + '" id="p3prq-' + n + '">';
       h += '<div class="p3-qh"><span class="p3-qn">' + n2a(n + 1) + '</span><div class="p3-qt">' + esc(it.q.q) + '</div></div>';
+      if (it.retry) h += '<div class="p3-prac-note" style="margin:0 0 6px">🔁 سؤال غلطت فيه قبل كده — لازم تعدّيه</div>';
       if (it.t === 'tf') {
         h += '<div class="p3-tfrow">' + [1, 0].map(function (v) {
           var cls = '';
@@ -1728,7 +1793,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     function render() {
       var got = Object.keys(pans).length;
       var h = top('lessons') + '<main class="p3-wrap">';
-      h += '<section class="p3-lh"><div><span class="p3-pill">امتحنّي • تدريب سريع</span><h2>' + esc(l.title) + '</h2><small>' + n2a(pq.length) + ' أسئلة عشوائية من الدرس ' + n2a(l.no) + ' — التدريب مش بيغيّر درجة الدرس ولا تسليمه</small></div>';
+      var retryN = 0;
+      pq.forEach(function (x) { if (x.retry) retryN++; });
+      var headLine = retryN
+        ? (n2a(pq.length) + ' أسئلة — منهم ' + n2a(retryN) + ' غلطت فيهم قبل كده، والباقي عشوائي من الدرس ' + n2a(l.no))
+        : (n2a(pq.length) + ' أسئلة عشوائية من الدرس ' + n2a(l.no));
+      h += '<section class="p3-lh"><div><span class="p3-pill">امتحنّي • تدريب سريع</span><h2>' + esc(l.title) + '</h2><small>' + headLine + ' — التدريب مش بيغيّر درجة الدرس ولا تسليمه</small></div>';
       h += '<div class="p3-btns"><a class="p3-btn lite" href="#prep3/' + l.id + '">‹ رجوع للدرس</a><a class="p3-btn lite" href="#prep3">خريطة المنهج</a></div></section>';
       if (pdone) {
         var right = 0;
@@ -1747,7 +1817,14 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!pdone) {
         h += '<div class="p3-box" style="text-align:center"><button class="p3-btn pri" id="p3pr-sub" style="width:100%;padding:14px;font-size:15px;font-weight:900;border-radius:16px"' + (pbusy ? ' disabled' : '') + '>' + (pbusy ? 'بيتصحح…' : 'صحّح لي') + '</button></div>';
       } else {
-        h += '<div class="p3-box" style="text-align:center"><div class="p3-h" style="font-size:16px">جولة جديدة؟</div><p style="margin:0 0 12px;font-weight:600;color:#475569">أسئلة تانية عشوائية من نفس الدرس.</p><div class="p3-btns" style="justify-content:center"><button class="p3-btn pri" data-newr="">امتحنّي تاني</button><a class="p3-btn lite" href="#prep3/' + l.id + '">روح للدرس</a></div></div>';
+        var leftN = rList().length;
+        var nextMsg = leftN
+          ? ('فاضل ' + n2a(leftN) + ' سؤال غلطت فيهم في الدرس ده — الجولة الجاية بتبدأ بيهم لحد ما تعدّيهم.')
+          : 'مفيش أسئلة غلط متبقية في الدرس ده — جولة عشوائية جديدة؟';
+        h += '<div class="p3-box" style="text-align:center"><div class="p3-h" style="font-size:16px">' + (leftN ? '🔁 نكرّر اللي غلطت فيه' : 'جولة جديدة؟') + '</div><p style="margin:0 0 12px;font-weight:600;color:#475569">' + nextMsg + '</p><div class="p3-btns" style="justify-content:center">' +
+          (leftN ? '<button class="p3-btn pri" data-newr="">🔁 امتحنّي على اللي غلطت فيه (' + n2a(leftN) + ')</button><button class="p3-btn lite" data-newr="rand">🎲 جولة عشوائية</button>'
+                 : '<button class="p3-btn pri" data-newr="">امتحنّي تاني</button>') +
+          '<a class="p3-btn lite" href="#prep3/' + l.id + '">روح للدرس</a></div></div>';
       }
       h += foot() + '</main>' + waFab();
       var y = r.scrollTop; r.innerHTML = h; r.scrollTop = y; wire();
@@ -1770,7 +1847,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           if (bar) bar.style.width = (pq.length ? Math.round(g / pq.length * 100) : 0) + '%';
         };
       });
-      r.querySelectorAll('[data-newr]').forEach(function (b) { b.onclick = function () { newRound(); r.scrollTop = 0; render(); }; });
+      r.querySelectorAll('[data-newr]').forEach(function (b) { b.onclick = function () { newRound(b.getAttribute('data-newr') === 'rand'); r.scrollTop = 0; render(); }; });
       var sub = r.querySelector('#p3pr-sub');
       if (sub) sub.onclick = submit;
     }
