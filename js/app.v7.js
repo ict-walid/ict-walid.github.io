@@ -3351,6 +3351,7 @@
       const p = String(prefix || '');
       const sa = appState.solvedAssess || {};
       Object.keys(sa).forEach(function (k) { if (k.indexOf(p + '-') === 0) delete sa[k]; });
+        Object.keys(sa).forEach(function (k) { if (k.indexOf('essay:' + p + '-') === 0) delete sa[k]; });
       appState.solvedAssess = sa;
       try {
         Object.keys(localStorage).forEach(function (k) {
@@ -3358,6 +3359,7 @@
             try {
               const v = JSON.parse(localStorage.getItem(k) || '{}') || {};
               Object.keys(v).forEach(function (kk) { if (kk.indexOf(p + '-') === 0) delete v[kk]; });
+                Object.keys(v).forEach(function (kk) { if (kk.indexOf('essay:' + p + '-') === 0) delete v[kk]; });
               localStorage.setItem(k, JSON.stringify(v));
             } catch (e) {}
           } else if (k.indexOf('ict_assess_lesson_v1_') === 0) {
@@ -3371,6 +3373,8 @@
               Object.keys(v).forEach(function (kk) { if (kk.indexOf(p + '-') === 0) delete v[kk]; });
               localStorage.setItem(k, JSON.stringify(v));
             } catch (e) {}
+              Object.keys(v).forEach(function (kk) { if (kk.indexOf('essay:' + p + '-') === 0) delete v[kk]; });
+              localStorage.setItem(k, JSON.stringify(v));
           }
         });
       } catch (e) {}
