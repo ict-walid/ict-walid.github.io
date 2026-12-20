@@ -582,7 +582,15 @@
     if (!isTeacher()) { var old = document.getElementById('expx-card'); if (old) old.remove(); return; }
     var host = document.getElementById('expx-card');
     if (host) return;
-    var anchor = document.getElementById('ti-card') || document.getElementById('td-students-list');
+    /* مكان الكارت: أول حاجة تحت هيدر لوحة المعلم مباشرة (مش تحت خالص)،
+       وبعدها بالترتيب لو الهيدر مش موجود */
+    var dash = document.getElementById('section-teacher-dashboard');
+    var anchor = null;
+    if (dash) anchor = dash.querySelector(':scope > div');
+    if (!anchor) anchor = document.getElementById('td-cloud-status-banner');
+    if (!anchor) anchor = document.getElementById('td-term2-card');
+    if (!anchor) anchor = document.getElementById('ti-card');
+    if (!anchor) anchor = document.getElementById('td-students-list');
     if (!anchor || !anchor.parentElement) return;
     host = document.createElement('div');
     host.id = 'expx-card';
