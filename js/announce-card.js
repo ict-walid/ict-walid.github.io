@@ -154,14 +154,18 @@
     if (!c || busy) return;
     var st = document.getElementById('ann-st');
     busy = true; if (st) st.textContent = 'بيتحفظ…';
+    /* النت الضعيف: بنطمّن المعلم إن الحفظ لسه شغال بدل ما يفتكر إنه اتعلّق */
+    var slow = setTimeout(function () { if (busy && st) st.textContent = 'النت بطيء… لسه بيتحفظ'; }, 8000);
     var v = String(val || '').slice(0, 1200);
     c.setDoc(docRef(), { announce: v, announceAt: Date.now() }, { merge: true }).then(function () {
+      clearTimeout(slow);
       text = v; edited = false; busy = false;
       if (st) st.textContent = 'اتحفظ ✅';
       render();
     }).catch(function () {
+      clearTimeout(slow);
       busy = false;
-      if (st) st.textContent = 'مش قادر يحفظ — تأكد إنك داخل بحساب المعلم.';
+      if (st) st.textContent = 'مش قادر يحفظ — تأكد إنك داخل بحساب المعلم والنت شغال.';
     });
   }
 
