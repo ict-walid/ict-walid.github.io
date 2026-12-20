@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '192';
+  var BUILD = '193';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -114,7 +114,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=108', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=109', 'data/prep3-data.js?v=17'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1197,6 +1197,7 @@
   <script src="js/p3-attempts.js?v=1"></script>
   <script src="js/mistakes.js?v=2"></script>
   <script src="js/sw-reg.js?v=1"></script>
+  <script src="js/search.js?v=1"></script>
   <script src="js/ai-essay.js?v=3"></script>
   <script src="js/progress-board.js?v=13"></script>
   <script src="js/answers-view.js?v=24"></script>
@@ -1213,7 +1214,7 @@
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
   <script src="js/server-config.js?v=10"></script>
-  <script src="js/prep3-lazy.js?v=67" defer></script>
+  <script src="js/prep3-lazy.js?v=68" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=21" defer></script>
 

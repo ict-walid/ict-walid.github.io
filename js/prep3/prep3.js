@@ -474,7 +474,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   function themeBtn() {
     return '<button class="p3-theme" data-theme="" title="تبديل الوضع الليلي المريح للعين" aria-label="تبديل وضع الإضاءة"><svg class="p3-moon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg><svg class="p3-sun" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></button>';
   }
-  function bar(back) { return '<div class="p3-bar2">' + (back ? '<button class="p3-back" data-go="">‹ خريطة المنهج</button>' : '<span></span>') + themeBtn() + '</div>'; }
+  function bar(back) { return '<div class="p3-bar2">' + (back ? '<button class="p3-back" data-go="">‹ خريطة المنهج</button>' : '<span></span>') + '<button class="p3-back" data-sch="">🔎 بحث</button>' + themeBtn() + '</div>'; }
   function mount() {
     ensureCss(); applyTheme();
     if (!root) { root = document.createElement('div'); root.id = 'p3'; document.body.appendChild(root); document.documentElement.style.overflow = 'hidden'; }
@@ -560,6 +560,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       { t: 'علامات التزييف', en: 'Detection', d: 'حركة العين والرمش غير طبيعية، إضاءة الوجه غير متناسقة، الصوت لا يتطابق مع الشفاه، تشوهات في الوجه، وخلفية غير واضحة.' }
     ]
   };
+  /* قاموس المصطلحات مكشوف للقراءة بس عشان البحث الشامل يلاقيه */
+  try { window.P3T_DATA = P3T; } catch (ePT) { }
   var P3T_SHAPE = [['البداية والنهاية', 'الشكل البيضاوي'], ['العمليات الحسابية أو الخطوات الثابتة', 'المستطيل'], ['الإدخال والإخراج', 'متوازي الأضلاع'], ['اتخاذ القرار (الشرط)', 'المعين']];
   var P3T_CODE = [
     ['print(len("hello"))', '5', 'طول النص'],
@@ -1984,6 +1986,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     root.querySelectorAll('[data-prac]').forEach(function (b) { b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); location.hash = '#prep3/practice/' + b.getAttribute('data-prac'); }; });
     root.querySelectorAll('[data-reg]').forEach(function (b) { b.onclick = function () { reg(b.getAttribute('data-reg')); }; });
     root.querySelectorAll('[data-mist]').forEach(function (b) { b.onclick = function () { if (typeof window.ictOpenMistakes === 'function') window.ictOpenMistakes(); }; });
+    root.querySelectorAll('[data-sch]').forEach(function (b) { b.onclick = function () { if (typeof window.ictOpenSearch === 'function') window.ictOpenSearch(); }; });
   }
 
   function routeInner() {
