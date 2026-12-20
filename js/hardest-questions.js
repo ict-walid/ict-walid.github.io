@@ -295,7 +295,7 @@
   function refresh(force) {
     if (!isTeacher()) return;
     if (ST.busy) return;
-    if (!force && ST.rows && (Date.now() - ST.at) < 60000) { paint(); return; }
+    if (!force && ST.rows && ST.rows.length && (Date.now() - ST.at) < 60000) { paint(); return; }
     var c = cs();
     if (!c || !c.auth || !c.auth.currentUser) { ST.err = 'لازم تكون داخل بحساب المعلم.'; ST.rows = ST.rows || []; paint(); return; }
     ST.busy = true; ST.err = ''; ST.note = ''; paint();
@@ -303,7 +303,7 @@
     if (ST.mat === 't2') {
       var list = students();
       /* سجل الطلاب بيوصل من السحابة بعد رسم اللوحة بشوية — بنستنى ونعيد المحاولة */
-      if (!list.length && (ST.rty || 0) < 5) {
+      if (!list.length && (ST.rty || 0) < 12) {
         ST.rty = (ST.rty || 0) + 1; ST.busy = false;
         setTimeout(function () { refresh(true); }, 2500);
         if (!ST.rows) { ST.rows = []; ST.note = 'بنجهّز قايمة الطلاب…'; }
