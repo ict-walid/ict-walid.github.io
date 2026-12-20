@@ -271,7 +271,9 @@
           fillP = Promise.all(essKey.map(function (k) {
             var it = seq.filter(function (x) { return x.n === k.n; })[0];
             if (!it) return Promise.resolve();
-            return p3EssayModel(it.lid, it.idx).then(function (m) { if (m) k.answer = m; });
+            return p3EssayModel(it.lid, it.idx).then(function (m) {
+              k.answer = m || 'الإجابة النموذجية بتظهر للطالب بعد ما يكتب إجابته (السيرفر مش بيبعتها لورقة المعلم).';
+            });
           }));
         }
         return fillP.then(function () {
