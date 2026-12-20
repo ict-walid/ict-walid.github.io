@@ -106,6 +106,9 @@
   }
 
   /* ---------- 3) منع النسخ واللصق في صناديق المقالي ---------- */
+  function isComprehensiveExamCopyAllowed() {
+    try { return window.__ICT_COMPREHENSIVE_COPY_ALLOWED === true && typeof window.__ICT_IS_COMPREHENSIVE_EXAM === 'function' && window.__ICT_IS_COMPREHENSIVE_EXAM(); } catch (e) { return false; }
+  }
   function isEssayBox(t) {
     if (!t || t.tagName !== 'TEXTAREA') return false;
     var id = String(t.id || '');
@@ -113,7 +116,7 @@
   }
   ['paste', 'drop', 'copy', 'cut'].forEach(function (evt) {
     document.addEventListener(evt, function (ev) {
-      if (!isEssayBox(ev.target)) return;
+      if (!isEssayBox(ev.target) || isComprehensiveExamCopyAllowed()) return;
       ev.preventDefault();
       ev.stopPropagation();
       if (evt === 'paste' || evt === 'drop') toast('اللصق مقفول هنا — اكتب إجابتك بنفسك.');
@@ -121,7 +124,7 @@
     }, true);
   });
   document.addEventListener('keydown', function (ev) {
-    if (!isEssayBox(ev.target)) return;
+    if (!isEssayBox(ev.target) || isComprehensiveExamCopyAllowed()) return;
     var k = String(ev.key || '').toLowerCase();
     if ((ev.ctrlKey || ev.metaKey) && (k === 'v' || k === 'x' || k === 'c')) {
       ev.preventDefault();
