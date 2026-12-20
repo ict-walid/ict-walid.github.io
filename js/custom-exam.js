@@ -143,6 +143,11 @@
       (l.tf || []).forEach(function (q, i) {
         out.push({ kind: 'tf', lid: lid, idx: i, text: String(q.q || ''), opts: null });
       });
+      /* المقالي: الأسئلة موجودة في بنك تالتة إعدادي من التقييمات الوزارية،
+         والإجابة النموذجية بتيجي من السيرفر (أمر essay) وقت بناء المفتاح */
+      (l.essay || []).forEach(function (q, i) {
+        out.push({ kind: 'essay', lid: lid, idx: i, text: String(q.q || ''), opts: null });
+      });
     });
     return out;
   }
@@ -171,18 +176,27 @@
       (l.tf || []).forEach(function (q, i) { tf[i] = 0; });
       (l.mcq || []).forEach(function (q, i) { mcq[i] = 0; });
       return X().srv('lesson', { lesson: lid, tf: tf, mcq: mcq }).then(function (d) {
-        var o = { mcq: {}, tf: {} };
+        var o = { mcq: {}, tf: {}, essay: {} };
         if (d && d.ok) {
           Object.keys(d.mcq || {}).forEach(function (k) { if (d.mcq[k] && d.mcq[k].correct !== undefined) o.mcq[k] = Number(d.mcq[k].correct); });
           Object.keys(d.tf || {}).forEach(function (k) { if (d.tf[k] && d.tf[k].correct !== undefined) o.tf[k] = Number(d.tf[k].correct); });
         }
         return { id: lid, k: o };
-      }, function () { return { id: lid, k: { mcq: {}, tf: {} } }; });
+      }, function () { return { id: lid, k: { mcq: {}, tf: {}, essay: {} } }; });
     })).then(function (all) {
       var m = {};
       all.forEach(function (x) { m[x.id] = x.k; });
       return m;
     });
+  }
+
+  /* الإجابة النموذجية للمقالي (تالتة إعدادي): أمر essay بيرجّع model
+     لما يبعتله نص إجابة — بنبعت نص قصير من عندنا عشان ناخد المفتاح بس */
+  function p3EssayModel(lid, idx) {
+    var dummy = 'اجابة تجريبية قصيرة لاستخراج الاجابة النموذجية من السيرفر للمراجعة فقط';
+    return X().srv('essay', { lesson: lid, i: idx, text: dummy }).then(function (d) {
+      return (d && d.ok && d.model) ? String(d.model) : '';
+    }, function () { return ''; });
   }
 
   /* ---------- بناء الورقة ---------- */
@@ -250,6 +264,17 @@
             }
           });
         }
+        /* تالتة إعدادي: الإجابات النموذجية للمقالي بتيجي من السيرفر */
+        var fillP = Promise.resolve();
+        if (withKey && S.section === 'p3') {
+          var essKey = key.filter(function (k) { return k.type === 'essay'; });
+          fillP = Promise.all(essKey.map(function (k) {
+            var it = seq.filter(function (x) { return x.n === k.n; })[0];
+            if (!it) return Promise.resolve();
+            return p3EssayModel(it.lid, it.idx).then(function (m) { if (m) k.answer = m; });
+          }));
+        }
+        return fillP.then(function () {
         var label = (S.unit === 'all' ? 'كل الوحدات' : (unitList().filter(function (u) { return u.id === S.unit; })[0] || {}).label || '') +
           ' — ' + ids.length + ' دروس';
         return {
@@ -262,6 +287,7 @@
           ].filter(function (s) { return s.items.length; }),
           key: key
         };
+        });
       });
     });
   }

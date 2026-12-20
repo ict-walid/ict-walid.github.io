@@ -32,7 +32,11 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '270';
+<<<<<<< HEAD
+  var BUILD = '271';
+=======
+  var BUILD = '269';
+>>>>>>> 941b662 (Build 269: custom exam includes تالتة إعدادي essay questions with model answers from the server)
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1198,7 +1202,7 @@
   <script src="js/score-guard.js?v=25"></script>
   <script src="js/exam-export.js?v=4"></script>
   <script src="js/term2-state.js?v=1" defer></script>
-  <script src="js/custom-exam.js?v=7" defer></script>
+  <script src="js/custom-exam.js?v=8" defer></script>
   <script src="js/lesson-qr.js?v=1" defer></script>
   <script src="js/student-paper.js?v=1" defer></script>
   <script src="js/result-card.js?v=3" defer></script>
