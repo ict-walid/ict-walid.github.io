@@ -283,7 +283,12 @@
     var srvTs = srvU ? Number(srvU.ts) || 0 : 0;
     if (resetTs && resetTs > srvTs && resetTs > editedTs) return { k: 'na', a: 'اتصفّر', b: 'في انتظار إعادة الحل' };
     if (editedTs && editedTs >= srvTs) return { k: 'ok', a: d1(docSc.s) + '/' + maxOf(docSc, k), b: 'درجة المعلم' };
-    if (srvU) return { k: 'ok', a: d1(srvU.s) + '/' + maxOf(srvU, k), b: 'من السيرفر' };
+    if (srvU) {
+      /* شامل الترم: الدرجة = متوسط المحاولات، فبنوضّح عدد المحاولات جنبها */
+      var attN = (k === 'term' && Number(srvU.att) > 0) ? Number(srvU.att) : 0;
+      var bTxt = 'من السيرفر' + (attN ? ' · ' + attN + (attN === 1 ? ' محاولة' : ' محاولات') : '');
+      return { k: 'ok', a: d1(srvU.s) + '/' + maxOf(srvU, k), b: bTxt };
+    }
     if (docSc) return { k: 'na', a: d1(docSc.s) + '/' + maxOf(docSc, k), b: 'درجة قديمة على الملف' };
     return null;
   }
