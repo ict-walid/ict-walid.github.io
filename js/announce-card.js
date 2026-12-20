@@ -74,24 +74,24 @@
   function css() {
     if (document.getElementById('ann-style')) return;
     var s = document.createElement('style'); s.id = 'ann-style';
-    s.textContent = '#ann-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}' +
-      '#ann-card h3{margin:0 0 6px;font-size:17px;font-weight:800;color:#0f172a}' +
-      '#ann-card .ann-txt{font-size:13.5px;font-weight:700;color:#1e293b;line-height:1.95;white-space:pre-wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:12px}' +
-      '#ann-card .ann-c{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}' +
-      '#ann-card .ann-cn{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:6px}' +
-      '#ann-card table{width:100%;border-collapse:collapse;font-size:12.5px}' +
-      '#ann-card td{padding:5px 6px;border-top:1px dashed #e2e8f0;font-weight:700;color:#334155;vertical-align:top}' +
-      '#ann-card td.ann-g{white-space:nowrap;color:#0f766e;font-weight:800}' +
-      '#ann-card td.ann-d{color:#0f172a}' +
-      '#ann-card td.ann-t{white-space:nowrap;color:#b45309;font-weight:800;text-align:left}' +
+    s.textContent = '.ann-schedule-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}' +
+      '.ann-schedule-card h3{margin:0 0 6px;font-size:17px;font-weight:800;color:#0f172a}' +
+      '.ann-schedule-card .ann-txt{font-size:13.5px;font-weight:700;color:#1e293b;line-height:1.95;white-space:pre-wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:12px}' +
+      '.ann-schedule-card .ann-c{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}' +
+      '.ann-schedule-card .ann-cn{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:6px}' +
+      '.ann-schedule-card table{width:100%;border-collapse:collapse;font-size:12.5px}' +
+      '.ann-schedule-card td{padding:5px 6px;border-top:1px dashed #e2e8f0;font-weight:700;color:#334155;vertical-align:top}' +
+      '.ann-schedule-card td.ann-g{white-space:nowrap;color:#0f766e;font-weight:800}' +
+      '.ann-schedule-card td.ann-d{color:#0f172a}' +
+      '.ann-schedule-card td.ann-t{white-space:nowrap;color:#b45309;font-weight:800;text-align:left}' +
       '#ann-edit textarea{width:100%;min-height:110px;font-family:inherit;font-size:13px;font-weight:700;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;line-height:1.8}' +
       '#ann-edit .ann-b{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}' +
       '#ann-edit .ann-save{border:0;background:#0f766e;color:#fff;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;cursor:pointer}' +
       '#ann-edit .ann-st{font-size:12px;font-weight:800;color:#64748b}' +
-      'html.dark #ann-card{background:#1e293b;border-color:#334155}html.dark #ann-card h3{color:#f1f5f9}' +
-      'html.dark #ann-card .ann-txt{background:#0f172a;border-color:#1e3a8a;color:#e2e8f0}' +
-      'html.dark #ann-card .ann-c{border-color:#334155}html.dark #ann-card .ann-cn{color:#f1f5f9}' +
-      'html.dark #ann-card td{color:#cbd5e1;border-color:#334155}html.dark #ann-card td.ann-d{color:#e2e8f0}' +
+      'html.dark .ann-schedule-card{background:#1e293b;border-color:#334155}html.dark .ann-schedule-card h3{color:#f1f5f9}' +
+      'html.dark .ann-schedule-card .ann-txt{background:#0f172a;border-color:#1e3a8a;color:#e2e8f0}' +
+      'html.dark .ann-schedule-card .ann-c{border-color:#334155}html.dark .ann-schedule-card .ann-cn{color:#f1f5f9}' +
+      'html.dark .ann-schedule-card td{color:#cbd5e1;border-color:#334155}html.dark .ann-schedule-card td.ann-d{color:#e2e8f0}' +
       'html.dark #ann-edit textarea{background:#0f172a;border-color:#334155;color:#e2e8f0}';
     document.head.appendChild(s);
   }
@@ -108,6 +108,13 @@
     return h;
   }
 
+  function renderPublicSchedule() {
+    var box = document.getElementById('ann-public-card');
+    if (!box) return;
+    css();
+    box.innerHTML = '<h3>📅 مواعيد الحصص</h3>' + tableHtml();
+  }
+
   function render() {
     css();
     /* كارت الطالب */
@@ -115,7 +122,7 @@
     if (home) {
       var card = document.getElementById('ann-card');
       if (!card) {
-        card = document.createElement('div'); card.id = 'ann-card';
+        card = document.createElement('div'); card.id = 'ann-card'; card.className = 'ann-schedule-card';
         var hero = home.firstElementChild;
         if (hero && hero.parentElement === home) home.insertBefore(card, hero.nextSibling); else home.insertBefore(card, home.firstChild);
       }
@@ -181,6 +188,7 @@
 
   var tries = 0;
   function boot() {
+    renderPublicSchedule();
     if (document.getElementById('section-home') || document.getElementById('section-teacher-dashboard')) { load(false); watch(); return; }
     if (tries++ < 40) setTimeout(boot, 400);
   }
