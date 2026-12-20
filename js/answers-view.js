@@ -312,6 +312,43 @@
     if (!lg || lg.reset) { var cl = st && st.cx && st.cx.examLog && st.cx.examLog[k]; if (cl && !cl.reset) return cl; var cx = st && st.cx && st.cx.exams && st.cx.exams[k]; if (!cx || !cx.finished) return null; var lst = Array.isArray(cx.list) ? cx.list : []; return { t: cx.t || 0, list: lst.map(function (it) { return typeof it === 'string' ? it.split(':') : it; }), res: cx.res || {}, ans: cx.ans || {}, tm: cx.tm || {}, cx: true }; }
     return lg;
   }
+  /* ---------- أرشيف إجابات المقالي (شيت examEssays على السيرفر) ---------- */
+  var ARCH = { uid: '', st: 0, rows: null, busy: false };
+  function archRows(uid) {
+    if (!uid) return null;
+    if (String(ARCH.uid) === String(uid) && ARCH.rows && (Date.now() - ARCH.st) < 120000) return ARCH.rows;
+    return null;
+  }
+  function loadArch(uid) {
+    if (!uid || ARCH.busy) return;
+    if (String(ARCH.uid) === String(uid) && ARCH.rows && (Date.now() - ARCH.st) < 120000) return;
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    if (!url) return;
+    ARCH.busy = true; ARCH.uid = String(uid); ARCH.st = Date.now(); ARCH.rows = null;
+    tokP().then(function (tk) {
+      if (!tk) { ARCH.busy = false; return; }
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'teacher.examessays', token: tk, uid: String(uid) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          ARCH.busy = false;
+          if (!j || !j.ok || !j.rows) return;
+          ARCH.rows = j.rows; ARCH.st = Date.now();
+          try { render(); } catch (e) { }
+        });
+    }).catch(function () { ARCH.busy = false; });
+  }
+  function archFor(lid, li, exam) {
+    var rows = archRows(S.uid);
+    if (!rows || !lid) return null;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (String(r.exam) !== String(exam)) continue;
+      if (String(r.q) === String(lid) + '-' + String(li)) return r;
+    }
+    return null;
+  }
+
   function normList(log) {
     return (log.list || []).map(function (r) { return typeof r === 'string' ? r.split(':') : r; });
   }
@@ -330,7 +367,7 @@
       } else {
         if (!x.q) return;
         var txt = (log.ans && log.ans[i]) ? String(log.ans[i]) : '';
-        essay.push({ n: i + 1, i: i, lid: r[1], x: x, text: txt, auto: gradeEssay(r[1], x, txt), ov: examMarkOf(st, k, i), ovLocal: isLocalMark('E:' + k + ':' + i), tm: (log.tm && log.tm[i]) || null });
+        essay.push({ n: i + 1, i: i, lid: r[1], li: r[2], x: x, text: txt, auto: gradeEssay(r[1], x, txt), ov: examMarkOf(st, k, i), ovLocal: isLocalMark('E:' + k + ':' + i), tm: (log.tm && log.tm[i]) || null });
       }
     });
     var mt = mcq.length, et = essay.length;
@@ -495,13 +532,14 @@
     return '<details data-av-key="' + esc(ck) + '"' + (S.open[ck] ? ' open' : '') + ' class="' + ROW + '">' +
       '<summary class="cursor-pointer list-none flex items-start justify-between gap-2">' +
       '<div class="flex items-start gap-1.5 min-w-0"><span class="av-chev">▼</span><div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 leading-relaxed">' + esc(o.head) + '</div></div>' +
-      '<div class="flex flex-wrap items-center gap-1 justify-end">' + (o.tm ? timeChips({ t: o.tm }, 't') : timeChips(o.picks, o.tmKey)) + simChips(o.sim) + scoreChip + '</div></summary>' +
+      '<div class="flex flex-wrap items-center gap-1 justify-end">' + (o.arch ? chip('📄 من الأرشيف', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200') : '') + (o.tm ? timeChips({ t: o.tm }, 't') : timeChips(o.picks, o.tmKey)) + simChips(o.sim) + scoreChip + '</div></summary>' +
       '<div class="space-y-2 pt-2">' +
       '<p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line" dir="auto">' + esc(o.q) + '</p>' +
       '<div class="' + BOX + '"><div class="text-[11px] font-extrabold text-blue-700 dark:text-blue-300 mb-1">✍️ إجابة الطالب</div>' +
       (o.text
         ? '<div class="text-xs sm:text-sm leading-7 text-slate-800 dark:text-slate-100 whitespace-pre-line" dir="auto">' + esc(o.text) + '</div>'
         : '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">لم يكتب إجابة على هذا السؤال.</div>') +
+      (o.note ? '<div class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 pt-1" dir="auto">🤖 ملاحظة التصحيح: ' + esc(o.note) + '</div>' : '') +
       '</div>' +
       '<details data-av-key="' + esc(o.key) + '"' + (S.open[o.key] ? ' open' : '') + ' class="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40">' +
       '<summary class="cursor-pointer list-none px-2.5 py-2 text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200"><span class="av-chev">▼</span> الإجابة النموذجية</summary>' +
@@ -600,6 +638,14 @@
     var e = EXAMS.filter(function (x) { return x.k === S.exam; })[0] || EXAMS[0];
     var rep = examReport(st, e.k);
     if (!rep) return '<div class="rounded-xl p-3 text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600">لا توجد إجابات محفوظة لهذا الطالب في «' + esc(e.name) + '».</div>';
+    /* الأرشيف الدائم: نص الإجابة وملاحظة التصحيح من شيت examEssays (أدق من سجل الطالب) */
+    loadArch(S.uid);
+    rep.essay.forEach(function (q) {
+      var ar = archFor(q.lid, q.li, e.k);
+      if (!ar) return;
+      q.arch = ar;
+      if (ar.text && String(ar.text).trim()) q.text = String(ar.text);
+    });
     var head = '<div class="flex flex-wrap items-center gap-1.5">' +
       chip('آخر حفظ: ' + fmtTime(rep.at), 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200');
     if (rep.kind === 'unit') {
@@ -634,6 +680,7 @@
         sim: { model: modelSim(q.text, q.x.a), cross: crossSim(q.text, examPeers(q.i)) },
         key: 'E' + S.exam + '-' + q.n, cardKey: 'C:E:' + S.exam + ':' + q.i, head: 'س' + q.n + ' — ' + (q.lid || ''), q: q.x.q, a: q.x.a, text: q.text, g: q.g, tm: q.tm,
         markText: q.g ? (Math.round(q.g.score * rep.each * 100) / 100) + ' / ' + rep.each : '',
+        arch: !!q.arch, note: q.arch ? String(q.arch.note || '') : '',
         edit: { key: 'E:' + S.exam + ':' + q.i, max: rep.each, step: 0.5, unit: 'درجة', val: q.ov !== null ? q.ov : Math.round((q.g ? q.g.score * rep.each : 0) * 100) / 100, edited: q.ov !== null }
       });
     }).join('') : '<div class="rounded-xl p-3 text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600">لا توجد إجابات مقالية لعرضها في هذا الامتحان.</div>';
