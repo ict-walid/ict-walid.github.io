@@ -370,8 +370,8 @@
   }
   /* بنكشف صفوف الدروس للقراءة بس (تصدير الدرجات بيستخدمها) */
   window.ictLessonRows = function () {
+    var out = [];
     try {
-      var out = [];
       var reg0 = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : reg();
       if (!reg0 || !Object.keys(reg0).length) reg0 = reg();
       var list0 = [];
@@ -395,7 +395,7 @@
         out.push({ uid: uid0, name: st.fullName || st.username || '', code: st.regCode || st.username || '', lessons: rows });
       });
       return out;
-    } catch (e) { return []; }
+    } catch (e) { try { window.__pbDiag = String((e && e.stack) || e).slice(0, 300); } catch (e2) { } return out; }
   };
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; run(); }, 600); }
