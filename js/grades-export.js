@@ -97,7 +97,7 @@
         var L = null;
         for (var i = 0; i < mine.length; i++) { if (mine[i].lid === id) { L = mine[i]; break; } }
         if (!L) { row.push(''); return; }
-        if (L.scT) row.push(L.scG + ' / ' + L.scT);
+        if (L.scT && (L.mS || L.done)) row.push(L.scG + ' / ' + L.scT);
         else if (L.done) row.push('تم');
         else if (L.mS || L.eS) row.push('جزئي');
         else row.push('');
