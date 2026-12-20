@@ -301,8 +301,17 @@
     ST.busy = true; ST.err = ''; ST.note = ''; paint();
     var jobs = [];
     if (ST.mat === 't2') {
+      var list = students();
+      /* سجل الطلاب بيوصل من السحابة بعد رسم اللوحة بشوية — بنستنى ونعيد المحاولة */
+      if (!list.length && (ST.rty || 0) < 5) {
+        ST.rty = (ST.rty || 0) + 1; ST.busy = false;
+        setTimeout(function () { refresh(true); }, 2500);
+        if (!ST.rows) { ST.rows = []; ST.note = 'بنجهّز قايمة الطلاب…'; }
+        paint(); return;
+      }
+      ST.rty = 0;
       if (!KEYS) jobs.push(post('teacher.answers', {}).then(function (j) { if (j && j.ok && j.keys) KEYS = j.keys; else throw new Error('keys'); }));
-      jobs.push(loadPicks(students()).then(function (p) { PICKS = p; }));
+      jobs.push(loadPicks(list).then(function (p) { PICKS = p; }));
       Promise.all(jobs).then(function () {
         ST.rows = t2Stats();
         if (!Object.keys(PICKS || {}).length) ST.note = 'مفيش طلاب مسجلين بيتقروا دلوقتي.';
