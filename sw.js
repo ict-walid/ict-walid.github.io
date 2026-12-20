@@ -11,7 +11,7 @@
    • رقم الكاش (CACHE) بيتغيّر مع كل نسخة، والقديم بيتشال لوحده عند التنشيط،
      فمفيش ملفات قديمة بتفضل عالقة.
    ===================================================================== */
-var CACHE = 'ict-wal-263';
+var CACHE = 'ict-wal-264';
 var SHELL = ['/', '/index.html', '/img/logo.webp', '/img/logo.png', '/css/fonts.css?v=1', '/css/tailwind.css?v=1', '/data/t1-questions.js?v=3', '/data/prep3-data.js?v=2', '/site.webmanifest'];
 
 self.addEventListener('install', function (e) {

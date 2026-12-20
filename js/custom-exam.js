@@ -22,7 +22,7 @@
   var T1_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية', 3: 'الوحدة الثالثة', 4: 'الوحدة الرابعة' };
   var P3_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية' };
 
-  var S = { section: 't1', unit: '1', lessons: null, count: 20, type: 'all', key: true, busy: false };
+  var S = { section: 't1', unit: '1', lessons: null, counts: { essay: 0, mcq: 0, tf: 0 }, key: true, busy: false };
 
   function X() { return window.ictExamExport || null; }
   /* الأرقام العربية (٠١٢…) بترجع NaN لو اتقرت بـ Number، وده كان بيخلي خانة
@@ -35,12 +35,11 @@
     return isFinite(n) ? n : 0;
   }
   function readCountFromDom() {
-    try {
-      var el = document.getElementById('cxm-count');
+    [['mcq', 'cxm-mcq'], ['tf', 'cxm-tf'], ['essay', 'cxm-essay']].forEach(function (pair) {
+      var el = document.getElementById(pair[1]);
       if (!el) return;
-      var v = num(el.value);
-      if (v >= 1) S.count = Math.max(1, Math.min(200, v));
-    } catch (e) { }
+      S.counts[pair[0]] = Math.max(0, Math.min(200, num(el.value)));
+    });
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -117,14 +116,12 @@
   /* بنك الأسئلة معرّف بـ const في ملف البيانات، فمش على window —
      لازم نقراه بالاسم زي باقي الملفات */
   function t1Bank() { try { return (typeof T1_QUESTIONS !== 'undefined') ? T1_QUESTIONS : {}; } catch (e) { return {}; } }
-  function t1Pool(ids, type) {
+  function t1Pool(ids) {
     var out = [];
     var Q = t1Bank();
     ids.forEach(function (lid) {
       (Q[lid] || []).forEach(function (q, i) {
         var isMcq = q && q.qtype === 'موضوعي' && q.mcq && q.mcq.opts && q.mcq.opts.length;
-        if (type === 'mcq' && !isMcq) return;
-        if (type === 'essay' && isMcq) return;
         out.push({
           kind: isMcq ? 'mcq' : 'essay', lid: lid, idx: i,
           text: isMcq ? String(q.mcq.stem || q.q || '') : String(q.q || ''),
@@ -134,20 +131,18 @@
     });
     return out;
   }
-  function p3Pool(ids, type) {
+  function p3Pool(ids) {
     var out = [], byId = {};
     (window.PREP3 && window.PREP3.lessons || []).forEach(function (l) { byId[l.id] = l; });
     ids.forEach(function (lid) {
       var l = byId[lid];
       if (!l) return;
-      if (type !== 'essay') {
-        (l.mcq || []).forEach(function (q, i) {
-          out.push({ kind: 'mcq', lid: lid, idx: i, text: String(q.q || ''), opts: (q.o || []).slice() });
-        });
-        (l.tf || []).forEach(function (q, i) {
-          out.push({ kind: 'tf', lid: lid, idx: i, text: String(q.q || ''), opts: null });
-        });
-      }
+      (l.mcq || []).forEach(function (q, i) {
+        out.push({ kind: 'mcq', lid: lid, idx: i, text: String(q.q || ''), opts: (q.o || []).slice() });
+      });
+      (l.tf || []).forEach(function (q, i) {
+        out.push({ kind: 'tf', lid: lid, idx: i, text: String(q.q || ''), opts: null });
+      });
     });
     return out;
   }
@@ -191,9 +186,24 @@
   }
 
   /* ---------- بناء الورقة ---------- */
+  /* المعلم بيكتب عدد كل نوع بنفسه: اختيار من متعدد / صح وخطأ / مقالي.
+     الخانة الفاضية = صفر، والأرقام العربية مقبولة (١٥ = 15). */
+  function pools(ids) {
+    var all = (S.section === 'p3') ? p3Pool(ids) : t1Pool(ids);
+    var by = { mcq: [], tf: [], essay: [] };
+    all.forEach(function (it) { if (by[it.kind]) by[it.kind].push(it); });
+    return by;
+  }
+  function availText(av) {
+    return 'المتاح في الدروس دي: ' + av.essay + ' مقالي، ' + av.mcq + ' اختياري، ' + av.tf + ' صح/خطأ.';
+  }
   function build() {
     readCountFromDom();
-    var n = Math.max(1, Math.min(200, num(S.count) || 20));
+    var want = {
+      mcq: Math.max(0, Math.min(200, num(S.counts.mcq))),
+      tf: Math.max(0, Math.min(200, num(S.counts.tf))),
+      essay: Math.max(0, Math.min(200, num(S.counts.essay)))
+    };
     var withKey = !!S.key;
     /* تالتة إعدادي بياناتها بتتحمّل عند الحاجة، فبنحمّلها قبل ما نعرف الدروس */
     var prep = (S.section === 'p3')
@@ -206,14 +216,17 @@
     return prep.then(function () {
       var ids = selectedIds();
       if (!ids.length) throw new Error('no_lessons');
-      var pool = (S.section === 'p3') ? p3Pool(ids, S.type) : t1Pool(ids, S.type);
-      if (!pool.length) throw new Error(S.type === 'essay' && S.section === 'p3' ? 'p3_no_essay' : 'empty_pool');
-      var picked = shuffle(pool.slice()).slice(0, Math.min(n, pool.length));
-      /* الموضوعي الأول وبعده المقالي — نفس ترتيب ورقة الامتحان */
-      var objItems = picked.filter(function (x) { return x.kind !== 'essay'; });
-      var essItems = picked.filter(function (x) { return x.kind === 'essay'; });
-      var seq = objItems.concat(essItems);
-      /* docXml بيقرا النوع من it.type (mcq / tf / essay) */
+      var by = pools(ids);
+      var av = { mcq: by.mcq.length, tf: by.tf.length, essay: by.essay.length };
+      var total = want.mcq + want.tf + want.essay;
+      if (!total) { var e0 = new Error('zero_total'); e0.avail = av; throw e0; }
+      if (want.mcq > av.mcq || want.tf > av.tf || want.essay > av.essay) {
+        var e1 = new Error('over_available'); e1.avail = av; e1.want = want; throw e1;
+      }
+      /* الترتيب: اختيار من متعدد ← صح وخطأ ← مقالي */
+      var seq = shuffle(by.mcq.slice()).slice(0, want.mcq)
+        .concat(shuffle(by.tf.slice()).slice(0, want.tf))
+        .concat(shuffle(by.essay.slice()).slice(0, want.essay));
       seq.forEach(function (it, i) { it.n = i + 1; it.type = it.kind; });
 
       var keyP = withKey
@@ -237,16 +250,15 @@
             }
           });
         }
-        var names = {};
-        allLessons().forEach(function (l) { names[l.id] = l.title; });
         var label = (S.unit === 'all' ? 'كل الوحدات' : (unitList().filter(function (u) { return u.id === S.unit; })[0] || {}).label || '') +
           ' — ' + ids.length + ' دروس';
         return {
           name: 'امتحان مخصص (' + label + ')',
           grade: S.section === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا',
           sections: [
-            { title: 'أسئلة موضوعية (اختيار من متعدد)', items: objItems },
-            { title: 'أسئلة مقالية', items: essItems }
+            { title: 'أولًا: أسئلة الاختيار من متعدد (' + want.mcq + ')', items: seq.filter(function (x) { return x.kind === 'mcq'; }) },
+            { title: 'ثانيًا: أسئلة صح وخطأ (' + want.tf + ')', items: seq.filter(function (x) { return x.kind === 'tf'; }) },
+            { title: 'ثالثًا: أسئلة مقالية (' + want.essay + ')', items: seq.filter(function (x) { return x.kind === 'essay'; }) }
           ].filter(function (s) { return s.items.length; }),
           key: key
         };
@@ -287,11 +299,13 @@
       });
     }).catch(function (e) {
       var m = String(e && e.message || '');
-      status(m === 'keys_failed' ? 'مقدرتش أجيب مفتاح الإجابة من السيرفر. جرّب من غير مفتاح، أو جرّب تاني بعد شوية.'
-        : m === 'no_lessons' ? 'اختار درس واحد على الأقل.'
-          : m === 'p3_no_essay' ? 'تالتة إعدادي مفيهاش أسئلة مقالية — اختار «موضوعي» أو «كل الأنواع».'
-            : m === 'empty_pool' ? 'مفيش أسئلة بالنوع اللي اخترته في الدروس دي.'
-              : 'مقدرتش أجهز الامتحان دلوقتي. اتأكد من النت وجرب تاني.', 'err');
+      var av = (e && e.avail) ? availText(e.avail) : '';
+      status(m === 'zero_total' ? 'اكتب عدد الأسئلة الأول (مقالي / اختياري / صح وخطأ) — كلهم صفر دلوقتي.'
+        : m === 'over_available' ? ('الأعداد اللي طلبتها أكبر من المتاح. ' + av)
+          : m === 'keys_failed' ? 'مقدرتش أجيب مفتاح الإجابة من السيرفر. جرّب من غير مفتاح، أو جرّب تاني بعد شوية.'
+            : m === 'no_lessons' ? 'اختار درس واحد على الأقل.'
+              : m === 'p3_data' ? 'بيانات تالتة إعدادي مش بتحمّل دلوقتي — اتأكد من النت وجرب تاني.'
+                : 'مقدرتش أجهز الامتحان دلوقتي. اتأكد من النت وجرب تاني.', 'err');
       S.busy = false;
     });
   }
@@ -316,17 +330,13 @@
   function paintLessons() {
     var box = document.getElementById('cxm-lessons');
     if (box) box.innerHTML = lessonChips();
-    var cnt = document.getElementById('cxm-count');
-    if (cnt) {
-      var avail = (S.section === 'p3' && S.type === 'essay') ? 0 : null;
-      cnt.setAttribute('max', '200');
-      var hint = document.getElementById('cxm-avail');
-      if (hint) {
-        var ids = selectedIds();
-        var pool = (S.section === 'p3') ? (window.PREP3 ? p3Pool(ids, S.type) : []) : t1Pool(ids, S.type);
-        hint.textContent = 'المتاح من الدروس المختارة: ' + pool.length + ' سؤالًا' + (avail === 0 ? ' (مفيش مقالي في تالتة إعدادي)' : '');
-      }
-    }
+    var hint = document.getElementById('cxm-avail');
+    if (!hint) return;
+    var ids = selectedIds();
+    if (!ids.length) { hint.textContent = 'اختار درس واحد على الأقل.'; return; }
+    if (S.section === 'p3' && !window.PREP3) { hint.textContent = 'بنجهّز بيانات تالتة إعدادي…'; return; }
+    var by = pools(ids);
+    hint.textContent = availText({ mcq: by.mcq.length, tf: by.tf.length, essay: by.essay.length });
   }
   function cardHtml() {
     return '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🧩 امتحان مخصص</h3>' +
@@ -341,13 +351,14 @@
       '<div class="space-y-1.5"><div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الدروس</div>' +
       '<div id="cxm-lessons" class="flex flex-wrap gap-2">' + lessonChips() + '</div></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
-      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد الأسئلة' +
-      '<input id="cxm-count" type="number" inputmode="numeric" min="1" max="200" value="' + num(S.count || 20) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
-      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">نوع الأسئلة' +
-      '<select id="cxm-type" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' +
-      '<option value="all">كل الأنواع</option><option value="mcq">موضوعي فقط</option><option value="essay">مقالي فقط</option></select></label>' +
-      '<label class="flex items-center gap-2 mt-6 text-xs font-extrabold text-slate-700 dark:text-slate-200"><input type="checkbox" id="cxm-key" class="w-4 h-4" checked> ضمّن مفتاح الإجابة</label>' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد الأسئلة المقالية' +
+      '<input id="cxm-essay" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.essay) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة الاختيار من متعدد' +
+      '<input id="cxm-mcq" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.mcq) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة صح وخطأ' +
+      '<input id="cxm-tf" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.tf) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '</div>' +
+      '<label class="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200"><input type="checkbox" id="cxm-key" class="w-4 h-4" checked> ضمّن مفتاح الإجابة</label>' +
       '<div id="cxm-avail" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></div>' +
       '<div class="flex flex-wrap gap-2">' +
       '<button type="button" id="cxm-word" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold transition">⬇️ تحميل Word</button>' +
@@ -380,14 +391,13 @@
       S.lessons[id] = !S.lessons[id];
       paintLessons();
     });
-    var cnt = document.getElementById('cxm-count');
-    if (cnt) {
-      var onCount = function () { var v = num(this.value); if (v >= 1) S.count = Math.max(1, Math.min(200, v)); };
-      cnt.addEventListener('input', onCount);
-      cnt.addEventListener('change', onCount);
-    }
-    var ty = document.getElementById('cxm-type');
-    if (ty) ty.addEventListener('change', function () { S.type = this.value; paintLessons(); });
+    ['cxm-essay', 'cxm-mcq', 'cxm-tf'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var onC = function () { readCountFromDom(); };
+      el.addEventListener('input', onC);
+      el.addEventListener('change', onC);
+    });
     var ky = document.getElementById('cxm-key');
     if (ky) ky.addEventListener('change', function () { S.key = !!this.checked; });
     var w = document.getElementById('cxm-word');
@@ -421,5 +431,5 @@
   }, 1500);
 
   /* للاختبار السريع من برّه (نفس المسار اللي الزرار بيستخدمه) */
-  window.ictCustomExam = { build: build, pool: function () { return S.section === 'p3' ? p3Pool(selectedIds(), S.type) : t1Pool(selectedIds(), S.type); }, state: S };
+  window.ictCustomExam = { build: build, pools: function () { return pools(selectedIds()); }, state: S };
 })();
