@@ -1052,7 +1052,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var r = mount(), L = D().lessons, h = top('home') + '<main class="p3-wrap">';
     h += termBar(1);
     h += '<section class="p3-hero"><div class="p3-hero-body"><div class="p3-hero-top"><span class="p3-pill lt">مجانًا وبدون تسجيل</span><img class="p3-hero-thumb" src="' + IMG_COVER + '" alt="غلاف مذكرة تكنولوجيا المعلومات والاتصالات للصف الثالث الإعدادي"></div><h1>تالتة إعدادي — تكنولوجيا المعلومات والاتصالات</h1><p>مذكرة كاملة من إعداد م/ وليد محمود، وأسئلة صح وغلط واختيار من متعدد من كتاب الوزارة بتتصحح فورًا، وأسئلة مقالية بإجابات نموذجية.</p>';
-    h += '<div class="p3-btns"><a class="p3-btn pri" href="' + NOTE_PDF + '" download>تحميل المذكرة PDF</a><a class="p3-btn grn" href="#prep3/exam">امتحان شامل</a><button class="p3-btn ghost" data-share="">شارك الصفحة</button><a class="p3-btn ghost" href="' + SITE + '#login">الرجوع لصفحة تسجيل الدخول</a></div></div></section>';
+    h += '<div class="p3-btns"><a class="p3-btn pri" href="' + NOTE_PDF + '" download>تحميل المذكرة PDF</a><a class="p3-btn grn" href="#prep3/exam">امتحان شامل</a><button class="p3-btn ghost" data-mist="">📕 أخطائي</button><button class="p3-btn ghost" data-share="">شارك الصفحة</button><a class="p3-btn ghost" href="' + SITE + '#login">الرجوع لصفحة تسجيل الدخول</a></div></div></section>';
     h += '<div id="p3-prog-slot">' + progSection() + '</div>';
     h += lessonMap(L);
     h += '<div class="p3-cta"><div><h3>عايز تعرف الجديد وتتابع الدروس والأسئلة؟</h3><p>سجل اسمك ورقمك وهنبعتلك الجديد.</p></div><button class="p3-btn grn" data-reg="">سجل بياناتك</button></div>';
@@ -1186,6 +1186,22 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (exRes && exRes[i] && exRes[i].correct !== undefined) return exRes[i].correct;
       return it.t === 'tf' ? (it.q.a ? 1 : 0) : it.q.a;
     }
+    /* تسجيل أسئلة الامتحان الشامل الغلط في «أخطائي» */
+    function mstExam() {
+      try {
+        if (typeof window.ictMistakeP3 !== 'function' || !exRes) return;
+        var out = [];
+        qs.forEach(function (it, i) {
+          if (ans[i] === undefined) return;
+          var r = exRes[i];
+          var ok = (r && typeof r.right === 'boolean') ? r.right : (ans[i] === corr(it, i));
+          if (ok) return;
+          var c = corr(it, i);
+          out.push({ lesson: it.l, q: it.q.q, a: (it.t === 'tf' ? (Number(c) === 1 ? 'صح' : 'غلط') : String((it.q.o || [])[Number(c)] || '')), n: it.q.n || '', src: 'exam' });
+        });
+        window.ictMistakeP3(out);
+      } catch (e) { }
+    }
     function grade() {
       if (done || sending) return;
       if (!SERVER) { done = true; stopTick(); saveEx(); draw(); return; }
@@ -1193,7 +1209,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var items = qs.map(function (it, i) { return { lesson: it.l.id, kind: it.t, i: it.qi, v: ans[i] }; });
       srv('exam', { items: items, name: p3name() }).then(function (d) {
         if (d && d.error === 'rate') { sending = false; stopTick(); draw(); rateNote(); return; }
-        if (d && d.ok && d.results) { exRes = d.results; exRight = (typeof d.right === 'number' ? d.right : null); exTotal = (typeof d.total === 'number' ? d.total : null); sending = false; done = true; stopTick(); saveEx(); if (d.graded !== false) pullLast(); draw(); return; }
+        if (d && d.ok && d.results) { exRes = d.results; exRight = (typeof d.right === 'number' ? d.right : null); exTotal = (typeof d.total === 'number' ? d.total : null); sending = false; done = true; stopTick(); saveEx(); if (d.graded !== false) { try { mstExam(); } catch (eM2) { } pullLast(); } draw(); return; }
         /* مفيش نتائج من السيرفر: بنسيب الامتحان مفتوح بدل ما يتقفل من غير تصحيح */
         sending = false; exNet = true; timeUp = false; if (left <= 0) left = 60; draw();
       }, function () {
@@ -1228,7 +1244,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
       if (done) {
         var denom = (done && exTotal) ? exTotal : qs.length; var pct = denom ? Math.round(okN * 100 / denom) : 0;
-        h += '<div class="p3-box" style="text-align:center"><div style="font-weight:800;font-size:15px">نتيجتك</div>' + (exTimedOut ? '<div style="font-weight:800;color:#b91c1c;margin-bottom:6px">انتهى الوقت — تم تسليم إجاباتك تلقائيًا</div>' : '') + '<div style="font-weight:900;font-size:34px;color:' + (pct >= 50 ? '#047857' : '#b91c1c') + '">' + n2a(pct) + '%</div><div style="font-weight:700">' + n2a(okN) + ' صح من ' + n2a(denom) + '</div><div style="font-size:12px;color:#64748b;margin-top:6px">درجتك بتتحفظ على السيرفر، وهتلاقيها هنا تاني لما ترجع للصفحة.</div></div>';
+        h += '<div class="p3-box" style="text-align:center"><div style="font-weight:800;font-size:15px">نتيجتك</div>' + (exTimedOut ? '<div style="font-weight:800;color:#b91c1c;margin-bottom:6px">انتهى الوقت — تم تسليم إجاباتك تلقائيًا</div>' : '') + '<div style="font-weight:900;font-size:34px;color:' + (pct >= 50 ? '#047857' : '#b91c1c') + '">' + n2a(pct) + '%</div><div style="font-weight:700">' + n2a(okN) + ' صح من ' + n2a(denom) + '</div><div style="font-size:12px;color:#64748b;margin-top:6px">درجتك بتتحفظ على السيرفر، وهتلاقيها هنا تاني لما ترجع للصفحة.</div><div class="p3-btns" style="justify-content:center;margin-top:10px"><button class="p3-btn lite" data-mist="">📕 شوف أخطاءك في الامتحان ده</button></div></div>';
       }
       h += '<div class="p3-qs">';
       qs.forEach(function (it, i) {
@@ -1374,6 +1390,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         Object.keys(d.tf || {}).forEach(function (k) { F.tf[k] = d.tf[k].correct; });
         Object.keys(d.mcq || {}).forEach(function (k) { F.mcq[k] = d.mcq[k].correct; });
         F.right = d.right || 0; F.total = d.total || 0;
+        try { mstLesson(); } catch (eM) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw();
       };
@@ -1408,6 +1425,24 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         });
       };
       attempt(2);
+    }
+    /* تسجيل الأسئلة الغلط في صفحة «أخطائي» (بعد التصحيح بس، ولما الإجابة الصح تكون معروفة) */
+    function mstLesson() {
+      try {
+        if (typeof window.ictMistakeP3 !== 'function') return;
+        var out = [];
+        ['tf', 'mcq'].forEach(function (t) {
+          Object.keys(F[t] || {}).forEach(function (k) {
+            var q = (l[t] || [])[Number(k)]; if (!q) return;
+            var mineV = st[t] ? st[t][k] : undefined;
+            if (mineV === undefined) return;
+            if (isRight(q, mineV)) return;
+            var c = Number(F[t][k]);
+            out.push({ lesson: l, q: q.q, a: (t === 'tf' ? (c === 1 ? 'صح' : 'غلط') : String((q.o || [])[c] || '')), n: q.n || '', src: 'lesson' });
+          });
+        });
+        window.ictMistakeP3(out);
+      } catch (e) { }
     }
     function draw() {
       var list = l[tab] || [], ans = st[tab] || {}, ex = (D().explain || {})[id];
@@ -1948,6 +1983,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     root.querySelectorAll('[data-share]').forEach(function (b) { b.onclick = function () { share(b.getAttribute('data-share')); }; });
     root.querySelectorAll('[data-prac]').forEach(function (b) { b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); location.hash = '#prep3/practice/' + b.getAttribute('data-prac'); }; });
     root.querySelectorAll('[data-reg]').forEach(function (b) { b.onclick = function () { reg(b.getAttribute('data-reg')); }; });
+    root.querySelectorAll('[data-mist]').forEach(function (b) { b.onclick = function () { if (typeof window.ictOpenMistakes === 'function') window.ictOpenMistakes(); }; });
   }
 
   function routeInner() {
