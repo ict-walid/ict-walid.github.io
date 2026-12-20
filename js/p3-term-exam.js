@@ -138,14 +138,15 @@
           var cls = 'o';
           var pick = S.picks[it.n];
           if (g) {
-            if (oi === it.correct) cls += ' ok';
+            if (it.correct !== null && oi === it.correct) cls += ' ok';
             else if (pick === oi) cls += ' bad';
           } else if (pick === oi) cls += ' sel';
           h += '<button class="' + cls + '" data-pick="' + it.n + '" data-oi="' + oi + '"' + (g ? ' disabled' : '') + '>' + esc(op) + '</button>';
         });
         if (g) {
-          var ok = S.picks[it.n] === it.correct;
-          h += '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✔ إجابة صحيحة' : '✘ الإجابة الصحيحة: ' + esc((it.q.o || [])[it.correct] || '')) + '</div>';
+          var ok = !!it.right;
+          h += '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' +
+            (ok ? '✔ إجابة صحيحة' : ('✘ إجابة غير صحيحة' + (it.correct !== null ? ' — الإجابة الصحيحة: ' + esc((it.q.o || [])[it.correct] || '') : ''))) + '</div>';
         }
       } else {
         h += '<textarea data-txt="' + it.n + '" placeholder="اكتب إجابتك هنا..."' + (g ? ' readonly' : '') + '>' + esc(S.texts[it.n] || '') + '</textarea>';
@@ -216,7 +217,10 @@
       Object.keys(picks).forEach(function (i) { m[i] = picks[i]; });
       return srv('lesson', { lesson: lid, tf: {}, mcq: m }).then(function (d) {
         var out = {};
-        if (d && d.ok && d.mcq) Object.keys(d.mcq).forEach(function (k) { if (d.mcq[k] && d.mcq[k].correct !== undefined) out[k] = Number(d.mcq[k].correct); });
+        if (d && d.ok && d.mcq) Object.keys(d.mcq).forEach(function (k) {
+          var r = d.mcq[k] || {};
+          out[k] = { right: (r.right === true), correct: (r.correct !== undefined ? Number(r.correct) : null) };
+        });
         return out;
       });
     })).then(function (all) {
@@ -234,9 +238,10 @@
       var keys = res[0], essays = res[1];
       var mcqScore = 0;
       mcq.forEach(function (x) {
-        var lk = keys[x.lid] || {};
-        x.correct = (lk[x.idx] !== undefined) ? lk[x.idx] : -1;
-        if (x.correct === S.picks[x.n]) mcqScore += MCQ_MARK;
+        var lk = (keys[x.lid] || {})[x.idx] || null;
+        x.right = !!(lk && lk.right);
+        x.correct = (lk && lk.correct !== null && lk.correct !== undefined) ? lk.correct : null;
+        if (x.right) mcqScore += MCQ_MARK;
       });
       var essaysMap = {}, essayScore = 0;
       essays.forEach(function (e) {
