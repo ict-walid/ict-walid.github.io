@@ -298,11 +298,11 @@ window.t1TermShowSubmitted = function () {
     return;
   }
   box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
+  var left = (info && info.attempt && info.attempts) ? (info.attempts - info.attempt) : 1;
   box.innerHTML = '<div class="text-base font-extrabold">الاختبار ده متسلَّم — إجاباتك مقفولة والدرجة اتسجلت.</div>'
     + (info && info.attempt ? '<div class="text-sm font-extrabold">محاولة ' + info.attempt + ' من ' + (info.attempts || 3) + ' — متوسطك الحالي: ' + info.avg + ' من ' + (info.max || 80) + '</div>' : '')
-    + '<div class="text-sm font-bold">عايز تحسّن درجتك؟ ابدأ محاولة جديدة بأسئلة مختلفة.</div>';
-  var next = (info && info.attempt ? info.attempt + 1 : 2);
-  t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3);
+    + (left > 0 ? '<div class="text-sm font-bold">عايز تحسّن درجتك؟ ابدأ محاولة جديدة بأسئلة مختلفة.</div>' : '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>');
+  if (left > 0) { var next = (info && info.attempt ? info.attempt + 1 : 2); t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3); }
 };
 
 async function examFinish(u, force) {
@@ -411,7 +411,7 @@ async function examFinish(u, force) {
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
     if (u === 'term' && d.attempt) {
-      t1TermInfo({ attempt: d.attempt, attempts: (d.attempts || 3), avg: d.avg, max: (d.max || 80), total: d.total, done: false, t: Date.now() });
+      t1TermInfo({ attempt: d.attempt, attempts: (d.attempts || 3), avg: d.avg, max: (d.max || 80), total: d.total, done: (d.attempt >= (d.attempts || 3)), t: Date.now() });
       if (d.attempt < (d.attempts || 3)) t1TermNewAttemptBtn(box, d.attempt + 1, d.attempts || 3);
     }
   }
