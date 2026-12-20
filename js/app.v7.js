@@ -3781,18 +3781,37 @@
     function lfDocId(file, i) { return file.replace(/[^A-Za-z0-9-]/g, '_') + '__' + i; }
     const lfCache = {};
     const lfCacheUrl = {};
+    /* تحميل ملف محمي من قاعدة البيانات على قطع.
+       كل قطعة ليها مهلة وإعادة محاولة: من غيرها طلب واحد بيتعلق (شبكة موبايل ضعيفة)
+       كان بيسيب الفيديو واقف على «بيحمّل الفيديو… 1 من 19» للأبد. */
+    async function lfChunk(ref, tries, ms) {
+      const cs = window.cloudStore;
+      let lastErr = null;
+      for (let t = 0; t < (tries || 3); t++) {
+        try {
+          return await Promise.race([
+            cs.getDoc(ref),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('chunk-timeout')), ms || 15000))
+          ]);
+        } catch (e) {
+          lastErr = e;
+          if (t < (tries || 3) - 1) await new Promise((r) => setTimeout(r, 700 * (t + 1)));
+        }
+      }
+      throw lastErr || new Error('chunk-failed');
+    }
     async function lfGet(file, onProgress) {
       if (lfCache[file]) return lfCache[file];
       const cs = window.cloudStore;
       const ref = (i) => cs.doc(cs.db, 'artifacts', cs.appId, LF_COL[0], LF_COL[1], LF_COL[2], lfDocId(file, i));
-      const first = await cs.getDoc(ref(0));
+      const first = await lfChunk(ref(0));
       if (!first.exists()) throw new Error('missing');
       const m = first.data();
       const parts = [m.d];
       const totalParts = m.n;
       let doneParts = 1;
       if (onProgress) { try { onProgress(doneParts, totalParts); } catch (e) {} }
-      const rest = await Promise.all(Array.from({ length: m.n - 1 }, (_, k) => cs.getDoc(ref(k + 1)).then((r) => {
+      const rest = await Promise.all(Array.from({ length: m.n - 1 }, (_, k) => lfChunk(ref(k + 1)).then((r) => {
         doneParts++;
         if (onProgress) { try { onProgress(doneParts, totalParts); } catch (e) {} }
         return r;
