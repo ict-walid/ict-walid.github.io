@@ -1646,9 +1646,11 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var RKEY = 'ict_p3_retry_v1';
     function rUser() {
       try {
-        var u = window.appState && appState.currentUser;
+        /* appState معرّف بـ let جوه app.v7.js — مش موجود على window */
+        var s = (typeof appState !== 'undefined' && appState) ? appState : (window.appState || null);
+        var u = s && s.currentUser;
         if (!u) return 'guest';
-        if (appState.isTeacherMode || u.username === 'mr_walid_preview') return '';
+        if (s.isTeacherMode || u.username === 'mr_walid_preview') return '';
         return String(u.uid || u.username || 'guest');
       } catch (e) { return 'guest'; }
     }

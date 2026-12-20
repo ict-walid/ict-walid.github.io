@@ -24,11 +24,18 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* appState معرّف بـ let جوه app.v7.js، فمش موجود على window — لازم
+     يتقرا بالاسم مباشرة (window.appState بترجع undefined دايمًا، ودي كانت
+     سبب إن كل الأخطاء كانت بتتخزن من غير اسم حساب). */
+  function st() {
+    try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { }
+    try { return window.appState || null; } catch (e) { return null; }
+  }
   function uid() {
     try {
-      var u = window.appState && appState.currentUser;
+      var s = st(), u = s && s.currentUser;
       if (!u) return '';
-      if (appState.isTeacherMode || u.username === 'mr_walid_preview') return '';
+      if (s.isTeacherMode || u.username === 'mr_walid_preview') return '';
       return String(u.uid || u.username || '');
     } catch (e) { return ''; }
   }
@@ -36,9 +43,9 @@
      تالتة إعدادي أو معاينة معلم) بترجع '' والتخزين بيرجع لجهاز الطالب. */
   function acct() {
     try {
-      var u = window.appState && appState.currentUser;
+      var s = st(), u = s && s.currentUser;
       if (!u || !u.uid) return '';
-      if (appState.isTeacherMode || u.username === 'mr_walid_preview') return '';
+      if (s.isTeacherMode || u.username === 'mr_walid_preview') return '';
       return String(u.uid);
     } catch (e) { return ''; }
   }
