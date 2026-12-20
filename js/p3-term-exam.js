@@ -221,7 +221,11 @@
       var total = (lesson && lesson.mcq) ? lesson.mcq.length : 0;
       for (var i = 0; i < total; i++) m[i] = (picks[i] !== undefined) ? picks[i] : 0;
       Object.keys(picks).forEach(function (k) { m[k] = picks[k]; });
-      return srv('lesson', { lesson: lid, tf: {}, mcq: m }).then(function (d) {
+      /* صح/غلط كمان لازم تكون كلها متجاوبة عشان السيرفر يرجّع التصحيح الكامل */
+      var tmap = {};
+      var tn = (lesson && lesson.tf) ? lesson.tf.length : 0;
+      for (var j = 0; j < tn; j++) tmap[j] = 0;
+      return srv('lesson', { lesson: lid, tf: tmap, mcq: m }).then(function (d) {
         var out = {};
         if (d && d.ok && d.mcq) Object.keys(d.mcq).forEach(function (k) {
           var r = d.mcq[k] || {};
