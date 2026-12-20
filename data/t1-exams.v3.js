@@ -301,17 +301,19 @@ async function examFinish(u, force) {
   var d = null;
   try { d = await askExam(); } catch (e1) { d = null; }
   if (!d || !d.ok) { try { d = await askExam(); } catch (e2) { d = null; } }
-  if (d && d.error === 'attempts_done') {
-    /* خلّص الـ٣ محاولات: الدرجة النهائية = متوسط المحاولات */
-    if (box) {
-      box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
-      box.innerHTML = '<div class="text-base font-extrabold">خلّصت الـ' + (d.attempts || 3) + ' محاولات</div>'
-        + '<div class="text-sm font-bold">درجتك النهائية هي متوسط محاولاتك: ' + (d.avg !== undefined && d.avg !== null ? d.avg : '—') + ' من ' + (d.max || 80) + '.</div>'
-        + '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>';
-      box.scrollIntoView({behavior: 'smooth', block: 'center'});
-    }
-    return;
+  if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
+  /* لو السيرفر قال «خلّصت المحاولات» ده رد نهائي مش خطأ شبكة — بنعرضه على طول
+     من غير ما نعيد الطلب، لأن إعادة الطلب كانت بتضيع الرد (الطلب المتكرر بيتلغي)
+     فالطالب كان بيشوف «التصحيح مش متاح دلوقتي» بدل درجته النهائية. */
+  function showAttemptsDone(r) {
+    if (!box) return;
+    box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
+    box.innerHTML = '<div class="text-base font-extrabold">خلّصت الـ' + (r.attempts || 3) + ' محاولات</div>'
+      + '<div class="text-sm font-bold">درجتك النهائية هي متوسط محاولاتك: ' + (r.avg !== undefined && r.avg !== null ? r.avg : '—') + ' من ' + (r.max || 80) + '.</div>'
+      + '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>';
+    box.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
+  if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
   if (!d || !d.ok) {
     if (box) {
       box.className = 'p-4 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-700 text-red-900 dark:text-red-200 space-y-1';
