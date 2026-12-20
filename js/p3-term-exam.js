@@ -214,7 +214,13 @@
     mcq.forEach(function (x) { (byLesson[x.lid] = byLesson[x.lid] || {})[x.idx] = S.picks[x.n]; });
     var keysP = Promise.all(Object.keys(byLesson).map(function (lid) {
       var picks = byLesson[lid], m = {};
-      Object.keys(picks).forEach(function (i) { m[i] = picks[i]; });
+      /* لازم نبعت إجابات كل أسئلة الدرس (واللي مش في الامتحان بنبعته 0)
+         عشان السيرفر يرجّع الإجابة الصح مع التصحيح — زي امتحان الدرس بالظبط */
+      var lesson = null;
+      (window.PREP3.lessons || []).forEach(function (l) { if (l.id === lid) lesson = l; });
+      var total = (lesson && lesson.mcq) ? lesson.mcq.length : 0;
+      for (var i = 0; i < total; i++) m[i] = (picks[i] !== undefined) ? picks[i] : 0;
+      Object.keys(picks).forEach(function (k) { m[k] = picks[k]; });
       return srv('lesson', { lesson: lid, tf: {}, mcq: m }).then(function (d) {
         var out = {};
         if (d && d.ok && d.mcq) Object.keys(d.mcq).forEach(function (k) {
