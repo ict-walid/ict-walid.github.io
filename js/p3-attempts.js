@@ -146,6 +146,8 @@
       };
       window.renderTeacherDashboard.__p3a = true;
       load(false);
+      /* اللوحة بتبني عناصرها بعد التحميل، فبنعيد المحاولة كام مرة لحد ما الكارت يظهر */
+      [1200, 3000, 6000, 12000].forEach(function (ms) { setTimeout(function () { if (!document.getElementById('p3a-card')) load(false); }, ms); });
       return;
     }
     if (tries++ < 40) setTimeout(hook, 250);
