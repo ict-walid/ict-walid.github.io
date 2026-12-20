@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '242';
+  var BUILD = '243';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -106,6 +106,7 @@
   
   <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
   <link rel="stylesheet" href="css/tailwind.css?v=1">
+  <script>window.__isTeacherPage = true;</script>
   <script src="js/theme-init.js?v=2"></script>
   <script>
   /* أول ما حد يفتح #prep3: شاشة تحميل تظهر فورًا قبل أي سكربت تقيل، وتحميل prep3.js يبدأ بدري
@@ -1179,7 +1180,7 @@
   <script src="js/essay-grader.js?v=3"></script>
   <script src="data/t1-questions.js?v=3"></script>
   <script src="data/t1-exams.v3.js?v=13"></script>
-  <script src="js/app.v7.js?v=80"></script>
+  <script src="js/app.v7.js?v=81"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>

@@ -989,6 +989,19 @@
 
       if (teacherSection) teacherSection.classList.add('hidden');
 
+      /* صفحة teacher.html مخصصة لدخول المعلم: لو التاب ده مش تاب معلم، بنعرض
+         فورم كلمة مرور المعلم ومش بنحوّله لواجهة الطالب حتى لو فيه جلسة طالب
+         في نفس المتصفح (جلسة كل تاب لوحدها). */
+      if (window.__isTeacherPage) {
+        if (authPortal) authPortal.classList.remove('hidden');
+        document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+        if (desktopNav) desktopNav.classList.remove('nav-visible');
+        if (mobileNav) mobileNav.classList.add('hidden');
+        if (logoutBtn) { logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('flex'); }
+        if (progressPill) progressPill.classList.add('hidden');
+        return;
+      }
+
       if (!appState.currentUser) {
         if (authPortal) authPortal.classList.remove('hidden');
         document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
