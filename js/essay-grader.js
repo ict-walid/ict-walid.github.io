@@ -301,7 +301,7 @@ function essayUnits(model) {
   return uniq;
 }
 function essayUnitHit(unit, toks, thr) {
-  if (essayPhraseHit(unit, toks)) return true;
+  if (essayWordingHit(unit, toks)) return true;
   var t = essayTokens(unit);
   if (!t.length) return false;
   var h = 0;
