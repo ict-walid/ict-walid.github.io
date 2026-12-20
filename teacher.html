@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '229';
+  var BUILD = '230';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -226,17 +226,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
         <!-- شعار المنصة وعنوان المنهج -->
-        <div class="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0 flex-1" onclick="handleBrandClick()">
+        <div class="flex items-center gap-2 sm:gap-3 cursor-pointer shrink-0" onclick="handleBrandClick()">
           <img src="img/logo.webp" onerror="this.onerror=null;this.src='img/logo.png'" alt="شعار منصة م/وليد محمود" width="40" height="40" fetchpriority="high"
                class="w-10 h-10 shrink-0 object-contain" loading="eager" decoding="async">
-          <div class="min-w-0">
-            <p id="brand-title" dir="ltr" class="text-[13px] sm:text-base font-extrabold text-blue-950 dark:text-white leading-tight truncate text-right">
-              ICT is good with Mr/Walid
-            </p>
-            <p class="hidden sm:block text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-              برمجة وذكاء اصطناعي وتكنولوجيا المعلومات
-            </p>
-          </div>
         </div>
 
         <!-- أزرار التنقل للشاشات الكبيرة -->
