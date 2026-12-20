@@ -119,7 +119,15 @@
         sh[u] = now; localStorage.setItem(SHOWN, JSON.stringify(sh));
       } catch (e) { }
       /* بنستنى ثانية عشان الصفحة تكون رست والطلاب المسجلين اتحددوا */
-      setTimeout(function () { show(days); }, 1800);
+      setTimeout(function () {
+        if (isTeacher()) return;              /* لو المعلم دخل في الوقت ده، مفيش تنبيه */
+        show(days);
+        /* لو المعلم دخل بعد كده (جلسة المعلم بتستعيد متأخر) بنشيل الكارت */
+        var k = 0, t = setInterval(function () {
+          if (isTeacher()) { var c = document.getElementById('rn-card'); if (c) c.remove(); clearInterval(t); }
+          if (++k > 20) clearInterval(t);
+        }, 700);
+      }, 1800);
     } catch (e) { }
   }
 
