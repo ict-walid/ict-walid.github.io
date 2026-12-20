@@ -220,13 +220,12 @@
     }
   }
 
-  var n = 0;
-  var t = setInterval(function () {
+  setInterval(function () {
+    if (document.hidden) return;
     if (!isTeacher()) { var old = document.getElementById('na-card'); if (old) old.remove(); return; }
     var el = host();
     if (el && !D.at && !D.loading && document.getElementById('td-students-list')) loadAll(false);
-    if (++n > 600) clearInterval(t);
-  }, 800);
+  }, 1500);
 
   setInterval(function () {
     if (!isTeacher()) return;

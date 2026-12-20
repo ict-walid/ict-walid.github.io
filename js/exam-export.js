@@ -601,11 +601,11 @@
     document.getElementById('expx-print').addEventListener('click', function () { doExport('print'); });
   }
 
-  var n = 0;
-  var t = setInterval(function () {
+  /* بنفضل نراقب: لو الصفحة أعادت رسم اللوحة ومسحت الكارت، بيرجع تاني */
+  setInterval(function () {
+    if (document.hidden) return;
     mount();
-    if (document.getElementById('expx-card') || ++n > 300) clearInterval(t);
-  }, 800);
+  }, 1500);
 
   window.ictExamExport = { buildBlob: buildBlob, printHtml: printHtml, buildT1: buildT1, buildP3: buildP3, makeZip: makeZip, docXml: docXml };
 })();
