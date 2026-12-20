@@ -253,6 +253,7 @@
       essayScore = Math.round(essayScore * 10) / 10;
       S.graded = { mcqScore: mcqScore, essayScore: essayScore, total: Math.round((mcqScore + essayScore) * 10) / 10, max: MCQ_N * MCQ_MARK + ESSAY_N * ESSAY_MARK, essays: essaysMap };
       S.busy = false;
+      try { saveResult(S.graded); } catch (eS) { }
       render();
     }).catch(function () {
       S.busy = false;
@@ -260,6 +261,40 @@
       if (m3) m3.textContent = 'مقدرتش أصحح دلوقتي — اتأكد من النت وجرب تسلّم تاني.';
       var b = document.getElementById('p3te-sub'); if (b) { b.disabled = false; b.textContent = '📤 تسليم الامتحان'; }
     });
+  }
+
+  /* ---------- تسجيل النتيجة للطالب المسجل ----------
+     حقل منفصل تمامًا (p3termExam) — مش بيلمس درجة شامل الترم الرسمية.
+     الزائر مش بيتسجل له حاجة (مفيش حساب). */
+  function cloudUser() {
+    try { var c = window.cloudStore; return (c && c.ready && c.auth && c.auth.currentUser) || null; } catch (e) { return null; }
+  }
+  function localKey(uid) { return 'ict_p3term_' + uid; }
+  function saveResult(g) {
+    var u = cloudUser();
+    if (!u || !u.uid) return;
+    var prev = null;
+    try { prev = JSON.parse(localStorage.getItem(localKey(u.uid)) || 'null'); } catch (e) { prev = null; }
+    var rec = {
+      s: g.total, n: g.max,
+      tries: ((prev && prev.tries) || 0) + 1,
+      t: Date.now(),
+      best: Math.max(g.total, (prev && prev.best) || 0)
+    };
+    try { localStorage.setItem(localKey(u.uid), JSON.stringify(rec)); } catch (e) { }
+    var cs = window.cloudStore;
+    if (!cs || !cs.updateDoc || !cs.doc) return;
+    try {
+      var ref = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', u.uid);
+      /* نفس مسار cx اللي التطبيق بيكتب بيه (cx.mst لأخطائي) — عشان قواعد
+         Firestore تسمح للطالب بكتابة بياناته في المسار ده */
+      var w = {
+        'cx.p3term.s': rec.s, 'cx.p3term.n': rec.n, 'cx.p3term.best': rec.best,
+        'cx.p3term.tries': rec.tries, 'cx.p3term.t': rec.t
+      };
+      var pr = cs.updateDoc(ref, w);
+      if (pr && pr.catch) pr.catch(function () { });
+    } catch (e2) { }
   }
 
   /* ---------- الكارت في صفحة الاختبار ---------- */
