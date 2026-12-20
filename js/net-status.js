@@ -22,7 +22,13 @@
     return el;
   }
 
+  /* لو بانر «شغال أوفلاين» الجديد ظاهر، مش بنكرر نفس الرسالة في شريط تاني */
+  function newBarOn() {
+    var e = document.getElementById('offline-study-bar');
+    return !!(e && e.style.display === 'block');
+  }
   function show(kind) {
+    if (kind !== 'hide' && newBarOn()) return;
     var b = box();
     var p3 = inPrep3();
     if (kind === 'off') {
