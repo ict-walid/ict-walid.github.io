@@ -18,7 +18,20 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function isTeacher() { try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; } }
+  /* المعلم بيتعرف عليه من اللوحة نفسها: زرار العلم مش دايماً مضبوط في صفحة teacher.html،
+     فبنسأل: فيه لوحة طلاب ظاهرة على الصفحة؟ (نفس العناصر اللي بيعتمد عليها باقي كروت اللوحة) */
+  function isTeacher() {
+    try {
+      if (window.appState && appState.isTeacherMode) return true;
+      var el = document.getElementById('td-students-list');
+      if (el) {
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (!r || r.width > 0 || r.height > 0) return true;
+      }
+      if (document.getElementById('rc-list')) return true;
+      return false;
+    } catch (e) { return false; }
+  }
   /* التاريخ بأرقام إنجليزية زي باقي المنصة */
   function when(ts) {
     var d = new Date(Number(ts) || 0);
