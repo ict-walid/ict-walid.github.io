@@ -300,6 +300,9 @@ async function examFinish(u, force) {
   var askExam = function () { return window.aSrv('exam2', { u: String(u), picks: picks, texts: texts }); };
   var d = null;
   try { d = await askExam(); } catch (e1) { d = null; }
+  /* «خلّصت المحاولات» رد نهائي من السيرفر، مش خطأ شبكة — يتعرض على طول قبل أي إعادة محاولة،
+     لأن إعادة الطلب بنفس البيانات بتتلغي (منع التكرار) فالرد كان بيضيع والطالب يشوف رسالة خطأ. */
+  if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
   if (!d || !d.ok) { try { d = await askExam(); } catch (e2) { d = null; } }
   if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
   /* لو السيرفر قال «خلّصت المحاولات» ده رد نهائي مش خطأ شبكة — بنعرضه على طول
