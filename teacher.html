@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '201';
+  var BUILD = '202';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1187,7 +1187,7 @@
   <script src="js/essay-grader.js?v=3"></script>
   <script src="data/t1-questions.js?v=3"></script>
   <script src="data/t1-exams.v3.js?v=13"></script>
-  <script src="js/app.v7.js?v=76"></script>
+  <script src="js/app.v7.js?v=77"></script>
 <script src="js/deleted-guard.js?v=3" defer></script>
     <script src="js/t2-exam.js?v=2"></script>
   <script src="js/nav-resume.js?v=19"></script>
@@ -1200,7 +1200,7 @@
   <script src="js/search.js?v=3"></script>
   <script src="js/grades-export.js?v=2"></script>
   <script src="js/ai-essay.js?v=3"></script>
-  <script src="js/progress-board.js?v=15"></script>
+  <script src="js/progress-board.js?v=16"></script>
   <script src="js/answers-view.js?v=24"></script>
   <script src="js/student-marks.js?v=3"></script>
   <script src="js/exam-guard.js?v=3"></script>

@@ -372,7 +372,9 @@
   window.ictLessonRows = function () {
     try {
       var out = [];
-      var reg0 = reg(), list0 = [];
+      var reg0 = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : reg();
+      if (!reg0 || !Object.keys(reg0).length) reg0 = reg();
+      var list0 = [];
       Object.keys(reg0).forEach(function (k) {
         var st0 = reg0[k];
         if (!st0 || st0.username === 'mr_walid_preview') return;

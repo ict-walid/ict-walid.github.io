@@ -139,6 +139,8 @@
     window.__curriculumReady = false;
     /* بنكشف المنهج للقراءة بس (صفحة «أخطائي» محتاجة أسماء الفصول والدروس) */
     window.ictCurriculum = function () { try { return CURRICULUM_DATA; } catch (e) { return []; } };
+    /* سجل الطلاب للقراءة بس (تصدير الدرجات وكارت المحاولات بيحتاجوه) */
+    window.ictRegistry = function () { try { return studentsRegistry || {}; } catch (e) { return {}; } };
     window.__loadCurriculum = async function () {
       if (window.__curriculumReady) return true;
       try {
