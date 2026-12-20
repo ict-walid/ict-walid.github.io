@@ -11,19 +11,7 @@
    • رقم الكاش (CACHE) بيتغيّر مع كل نسخة، والقديم بيتشال لوحده عند التنشيط،
      فمفيش ملفات قديمة بتفضل عالقة.
    ===================================================================== */
-<<<<<<< Updated upstream
-var CACHE = 'ict-wal-281';
-=======
-<<<<<<< Updated upstream
-var CACHE = 'ict-wal-281';
-=======
-<<<<<<< HEAD
-var CACHE = 'ict-wal-281';
-=======
-var CACHE = 'ict-wal-281';
->>>>>>> 941b662 (Build 269: custom exam includes تالتة إعدادي essay questions with model answers from the server)
->>>>>>> Stashed changes
->>>>>>> Stashed changes
+var CACHE = 'ict-wal-282';
 var SHELL = ['/', '/index.html', '/img/logo.webp', '/img/logo.png', '/css/fonts.css?v=1', '/css/tailwind.css?v=1', '/data/t1-questions.js?v=3', '/data/prep3-data.js?v=2', '/site.webmanifest'];
 
 self.addEventListener('install', function (e) {
