@@ -73,7 +73,7 @@
 
   function isTeacher() {
     try {
-      if (window.appState && appState.isTeacherMode) return true;
+      if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true;
       var el = document.getElementById('td-students-list');
       if (el) { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!r || r.width > 0 || r.height > 0) return true; }
       return !!document.getElementById('rc-list');

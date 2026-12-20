@@ -51,7 +51,12 @@
     });
   }
   function isTeacherOn() {
-    try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; }
+    try { if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true; } catch (e) {}
+    try {
+      var el = document.getElementById('td-students-list');
+      if (el) { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!r || r.width > 0 || r.height > 0) return true; }
+    } catch (e) {}
+    return false;
   }
 
   /* بنك الأسئلة */
@@ -72,7 +77,9 @@
   window.ictNeedQuestions = needQuestions;
 
   function loggedIn() {
-    try { return !!(window.cloudStore && cloudStore.auth && cloudStore.auth.currentUser) || !!(window.appState && appState.currentUser); } catch (e) { return false; }
+    try { if (window.cloudStore && cloudStore.auth && cloudStore.auth.currentUser) return true; } catch (e) {}
+    try { if (typeof appState !== 'undefined' && appState && appState.currentUser) return true; } catch (e) {}
+    return false;
   }
 
   /* متابعة الحالة: أول ما يبان معلم أو طالب مسجل، نحمّل اللي يخصه */
