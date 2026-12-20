@@ -637,7 +637,16 @@
     var st = studentByUid(S.uid) || {};
     var e = EXAMS.filter(function (x) { return x.k === S.exam; })[0] || EXAMS[0];
     var rep = examReport(st, e.k);
-    if (!rep) return '<div class="rounded-xl p-3 text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600">لا توجد إجابات محفوظة لهذا الطالب في «' + esc(e.name) + '».</div>';
+    /* درجة السيرفر: بتتعرض لما الإجابات سؤال بسؤال مش محفوظة على حساب الطالب
+       (زي ما بيحصل لو الطالب مسح الامتحان أو السجل اتصفّر) — عشان الرقم ما يبقاش ٠ غلط. */
+    var srvU0 = null;
+    try { if (typeof window.ictServerUnitsOf === 'function') srvU0 = (window.ictServerUnitsOf(st) || {})[e.k] || null; } catch (e0) { srvU0 = null; }
+    var srvChip = srvU0 ? chip('درجة السيرفر: ' + (Math.round(Number(srvU0.s) * 10) / 10) + ' / ' + (Number(srvU0.t) || 50), 'bg-blue-100 text-blue-900') : '';
+    var noAnsNote = '<div class="rounded-xl p-3 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">الإجابات سؤال بسؤال مش محفوظة للامتحان ده — الدرجة اللي فوق من تسجيل التسليم على السيرفر.</div>';
+    if (!rep) {
+      if (srvU0) return '<div class="space-y-2"><div class="flex flex-wrap items-center gap-1.5">' + srvChip + '</div>' + noAnsNote + '</div>';
+      return '<div class="rounded-xl p-3 text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600">لا توجد إجابات محفوظة لهذا الطالب في «' + esc(e.name) + '».</div>';
+    }
     /* الأرشيف الدائم: نص الإجابة وملاحظة التصحيح من شيت examEssays (أدق من سجل الطالب) */
     loadArch(S.uid);
     rep.essay.forEach(function (q) {
@@ -648,12 +657,17 @@
     });
     var head = '<div class="flex flex-wrap items-center gap-1.5">' +
       chip('آخر حفظ: ' + fmtTime(rep.at), 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200');
+    var noSavedAnswers = (rep.kind === 'unit') && !rep.mt && !rep.et && !!srvU0;
     if (rep.kind === 'unit') {
+      if (noSavedAnswers) {
+        head += srvChip + chip('الإجابات مش محفوظة', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200');
+      } else {
       head += chip('الدرجة: ' + rep.total + ' / 50', 'bg-blue-100 text-blue-900') +
         chip('درجة الاختياري: ' + rep.mcqRight + ' من ' + rep.mt, 'bg-blue-100 text-blue-900') +
         chip('موضوعي ' + rep.mcqRight + '/' + rep.mt + ' (' + rep.mcqMarks + '/25)', 'bg-teal-100 text-teal-900') +
         chip('مقالي ' + rep.essayMarks + '/25', 'bg-teal-100 text-teal-900');
       if (rep.stored && (Math.abs(rep.stored.s - rep.total) > 0.01)) head += chip('⚠ المسجلة ' + rep.stored.s + '/' + rep.stored.n + ' — المحسوبة ' + rep.total + '/50', 'bg-rose-100 text-rose-900');
+      }
     } else {
       head += rep.storedPct !== null ? chip('درجة السيرفر: ' + rep.storedCount + ' / ' + rep.n + ' (' + rep.storedPct + '٪)', 'bg-blue-100 text-blue-900') : chip('درجة السيرفر غير متاحة', 'bg-slate-200 text-slate-700');
     }
@@ -699,6 +713,7 @@
       }).join('') : '<div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">مفيش غلطات في الاختياري.</div>') + '</div></details>' : '';
 
     var toggle = '<button type="button" data-av-toggle="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">' + (S.onlyAnswered ? 'إظهار كل الأسئلة' : 'إظهار المُجابة فقط') + '</button>';
+    if (noSavedAnswers) return head + noAnsNote;
     return head + '<div class="flex flex-wrap items-center gap-1.5">' + chip('أسئلة مقالية: ' + rep.et + ' — كل سؤال ' + rep.each + ' درجة', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200') + toggle + expandBtn() + '</div>' +
       '<div class="space-y-2.5">' + essayHtml + '</div>' + mcqHtml;
   }
