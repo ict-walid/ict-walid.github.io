@@ -35,6 +35,11 @@
   }
   function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
   function isTeacherMode() { try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; } }
+  function teacherDashVisible() {
+    var d = document.getElementById('section-teacher-dashboard');
+    return !!(d && !d.classList.contains('hidden'));
+  }
+  function inTeacherArea() { return isTeacherMode() || teacherDashVisible(); }
   function isTeacherPage() {
     try { return window.__isTeacherPage === true || /teacher\.html$/.test(location.pathname); } catch (e) { return false; }
   }
@@ -124,7 +129,7 @@
       return;
     }
     /* index.html في وضع المعلم: تلميح صغير */
-    if (isTeacherMode() && !hint) {
+    if (inTeacherArea() && !hint) {
       var dash = document.getElementById('section-teacher-dashboard');
       var anchor = document.getElementById('expx-card') || (dash ? dash.querySelector(':scope > div') : null);
       if (anchor && anchor.parentElement) {

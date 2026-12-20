@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '259';
+  var BUILD = '260';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1206,7 +1206,7 @@
   <script src="js/return-nudge.js?v=2" defer></script>
   <script src="js/notices.js?v=2" defer></script>
   <script src="js/install-app.js?v=3" defer></script>
-  <script src="js/teacher-install.js?v=1" defer></script>
+  <script src="js/teacher-install.js?v=2" defer></script>
   <script src="js/announce-card.js?v=4" defer></script>
   <script src="js/mistakes.js?v=3" defer></script>
   <script src="js/sw-reg.js?v=1" defer></script>

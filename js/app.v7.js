@@ -2041,7 +2041,7 @@
         /* وضع المعلم: الكارت بيعرض اسمه ودوره — مش دعوة لإضافة اسم طالب */
         if (headerName) headerName.textContent = 'Mr/Walid 👨‍🏫';
         if (heroBadge) {
-          heroBadge.innerHTML = '<span>👨\u200d🏫 المعلم: Mr/Walid Mahmoud</span><span class="text-xs opacity-80">(لوحة المعلم)</span>';
+          heroBadge.innerHTML = '<span>👨\u200d🏫 المعلم: Mr/Walid Mahmoud</span><span class="text-xs opacity-80"> (لوحة المعلم)</span>';
           heroBadge.removeAttribute('onclick');
           heroBadge.style.cursor = 'default';
         }
