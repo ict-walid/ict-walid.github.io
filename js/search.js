@@ -191,6 +191,23 @@
     });
   }
 
+  /* مصطلحات تالتة إعدادي: ملف صغير لوحده (data/p3-terms.js) عشان البحث ما يحمّلش كود القسم كله */
+  function ensureTerms(cb) {
+    if (window.P3T_DATA) return cb();
+    if (window.__p3TermsLoading) { window.__p3TermsQueue = window.__p3TermsQueue || []; window.__p3TermsQueue.push(cb); return; }
+    window.__p3TermsLoading = true;
+    window.__p3TermsQueue = [cb];
+    var sc = document.createElement('script');
+    sc.src = 'data/p3-terms.js?v=1';
+    sc.onload = sc.onerror = function () {
+      window.__p3TermsLoading = false;
+      IDX = null;
+      var q = window.__p3TermsQueue || []; window.__p3TermsQueue = [];
+      q.forEach(function (f) { try { f(); } catch (e) { } });
+    };
+    document.head.appendChild(sc);
+  }
+
   /* بيانات تالتة إعدادي بتتحمّل عند الحاجة بس (لو المستخدم مش داخل القسم) */
   function ensureP3(cb) {
     if (window.PREP3) return cb();
@@ -231,7 +248,7 @@
     }
     build();
     render();
-    ensureP3(function () { build(); render(); });
+    ensureP3(function () { build(); render(); ensureTerms(function () { build(); render(); }); });
     try { OVER.scrollTop = 0; } catch (e) { }
     setTimeout(function () { var i = OVER && OVER.querySelector('.sch-in'); if (i) { i.focus(); } }, 60);
   }
