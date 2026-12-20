@@ -607,5 +607,35 @@
     mount();
   }, 1500);
 
-  window.ictExamExport = { buildBlob: buildBlob, printHtml: printHtml, buildT1: buildT1, buildP3: buildP3, makeZip: makeZip, docXml: docXml };
+  /* وثيقة Word من أي جسم XML — بتستخدمها الملفات اللي بتبني أوراق تانية
+     (امتحان مخصص، ورقة طالب) عشان كلهم يطلعوا بنفس الشكل واللوجو */
+  function xmlDoc(body) {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document ' + W_NS + '><w:body>' + body +
+      '<w:sectPr><w:bidi/><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>' +
+      '</w:sectPr></w:body></w:document>';
+  }
+  function buildBlobFromBody(body, logo) {
+    var enc = new TextEncoder();
+    var files = [
+      { name: '[Content_Types].xml', data: enc.encode(CONTENT_TYPES) },
+      { name: '_rels/.rels', data: enc.encode(ROOT_RELS) },
+      { name: 'word/document.xml', data: enc.encode(xmlDoc(body)) },
+      { name: 'word/_rels/document.xml.rels', data: enc.encode(DOC_RELS) },
+      { name: 'word/styles.xml', data: enc.encode(STYLES) },
+      { name: 'word/settings.xml', data: enc.encode(SETTINGS) }
+    ];
+    if (logo && logo.data) files.push({ name: 'word/media/logo.png', data: logo.data });
+    return makeZip(files);
+  }
+
+  window.ictExamExport = {
+    buildBlob: buildBlob, printHtml: printHtml, buildT1: buildT1, buildP3: buildP3,
+    makeZip: makeZip, docXml: docXml, xmlDoc: xmlDoc, buildBlobFromBody: buildBlobFromBody,
+    /* أدوات مشتركة للملفات التانية */
+    srv: srv, loadLogo: loadLogo, loadScriptOnce: loadScriptOnce, download: download,
+    para: para, run: run, blank: blank, pageBreak: pageBreak, logoXml: logoXml, infoTable: infoTable,
+    esc: esc, latn: latn, LETTERS: LETTERS, isTeacher: isTeacher
+  };
 })();

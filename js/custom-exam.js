@@ -1,0 +1,388 @@
+/* =====================================================================
+   امتحان مخصص من المعلم — لوحة المعلم
+   ---------------------------------------------------------------------
+   المعلم بيختار: القسم (تانية بكالوريا / تالتة إعدادي)، الوحدة، الدروس،
+   عدد الأسئلة، ونوع الأسئلة (كل الأنواع / موضوعي / مقالي)، ويحدد لو عايز
+   مفتاح الإجابة معاه، وبعد كده:
+     • «تحميل Word» بيطلّع ملف .docx قابل للتعديل بنفس شكل ورقة الامتحان
+       (نفس اللوجو والعناوين اللي في كارت «تحميل الامتحان»).
+     • «طباعة / PDF» بيفتح ورقة جاهزة للطباعة (A4) فيها زرار الطباعة.
+   الأسئلة بتيجي من بنك الأسئلة الحقيقي (T1_QUESTIONS لتانية بكالوريا،
+   و PREP3 لتالتة إعدادي) — يعني نفس أسئلة الدروس والامتحانات بالظبط.
+   مفتاح الإجابة بييجي من السيرفر (teacher.answers / lesson) — مفيش أي
+   إجابة مكتوبة في الملف ده.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__customExamLoaded) return;
+  window.__customExamLoaded = true;
+
+  var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
+  var LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+  var T1_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية', 3: 'الوحدة الثالثة', 4: 'الوحدة الرابعة' };
+  var P3_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية' };
+
+  var S = { section: 't1', unit: '1', lessons: null, count: 20, type: 'all', key: true, busy: false };
+
+  function X() { return window.ictExamExport || null; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function isTeacher() {
+    try { return !!(typeof appState !== 'undefined' && appState && appState.isTeacherMode); } catch (e) { return false; }
+  }
+  function status(msg, kind) {
+    var el = document.getElementById('cxm-status');
+    if (!el) return;
+    var cls = kind === 'err' ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-300'
+      : kind === 'ok' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-300'
+        : 'bg-slate-50 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 border-slate-300';
+    el.className = 'rounded-xl border px-3 py-2 text-xs font-extrabold ' + cls;
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  /* ---------- قائمة الدروس ---------- */
+  function t1Lessons() {
+    var out = [];
+    try {
+      var cur = (typeof window.ictCurriculum === 'function') ? window.ictCurriculum() : [];
+      (cur || []).forEach(function (ch) {
+        (ch.lessons || []).forEach(function (l) {
+          var u = String(l.id || '').split('-')[0];
+          out.push({ id: String(l.id), unit: Number(u), title: l.title || '', num: Number(String(l.id).split('-')[1]) || 0 });
+        });
+      });
+    } catch (e) { }
+    if (!out.length) {
+      try {
+        var U = window.T1_EXAM_UNITS || {};
+        Object.keys(U).forEach(function (u) {
+          U[u].forEach(function (id) { out.push({ id: id, unit: Number(u), title: '', num: Number(String(id).split('-')[1]) || 0 }); });
+        });
+      } catch (e2) { }
+    }
+    out.sort(function (a, b) { return a.unit - b.unit || a.num - b.num; });
+    return out;
+  }
+  function p3Lessons() {
+    var out = [];
+    try {
+      (window.PREP3 && window.PREP3.lessons || []).forEach(function (l) {
+        out.push({ id: l.id, unit: Number(l.unit) || 1, title: l.title || '', num: Number(l.no) || 0 });
+      });
+    } catch (e) { }
+    return out;
+  }
+  function allLessons() { return S.section === 'p3' ? p3Lessons() : t1Lessons(); }
+  function unitList() {
+    var ls = allLessons(), m = {};
+    ls.forEach(function (l) { m[l.unit] = 1; });
+    var keys = Object.keys(m).map(Number).sort();
+    return keys.map(function (u) {
+      return { id: String(u), label: (S.section === 'p3' ? P3_UNITS[u] : T1_UNITS[u]) || ('الوحدة ' + u) };
+    });
+  }
+  function lessonsOfUnit(unit) {
+    return allLessons().filter(function (l) { return S.unit === 'all' ? true : String(l.unit) === String(unit); });
+  }
+  function selectedIds() {
+    if (!S.lessons) return lessonsOfUnit(S.unit).map(function (l) { return l.id; });
+    return Object.keys(S.lessons).filter(function (k) { return S.lessons[k]; });
+  }
+  function resetLessons() {
+    S.lessons = null;
+  }
+
+  /* ---------- تجميع الأسئلة ---------- */
+  function t1Pool(ids, type) {
+    var out = [];
+    var Q = window.T1_QUESTIONS || {};
+    ids.forEach(function (lid) {
+      (Q[lid] || []).forEach(function (q, i) {
+        var isMcq = q && q.qtype === 'موضوعي' && q.mcq && q.mcq.opts && q.mcq.opts.length;
+        if (type === 'mcq' && !isMcq) return;
+        if (type === 'essay' && isMcq) return;
+        out.push({
+          kind: isMcq ? 'mcq' : 'essay', lid: lid, idx: i,
+          text: isMcq ? String(q.mcq.stem || q.q || '') : String(q.q || ''),
+          opts: isMcq ? q.mcq.opts.slice() : null
+        });
+      });
+    });
+    return out;
+  }
+  function p3Pool(ids, type) {
+    var out = [], byId = {};
+    (window.PREP3 && window.PREP3.lessons || []).forEach(function (l) { byId[l.id] = l; });
+    ids.forEach(function (lid) {
+      var l = byId[lid];
+      if (!l) return;
+      if (type !== 'essay') {
+        (l.mcq || []).forEach(function (q, i) {
+          out.push({ kind: 'mcq', lid: lid, idx: i, text: String(q.q || ''), opts: (q.o || []).slice() });
+        });
+        (l.tf || []).forEach(function (q, i) {
+          out.push({ kind: 'tf', lid: lid, idx: i, text: String(q.q || ''), opts: null });
+        });
+      }
+    });
+    return out;
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- مفاتيح الإجابة من السيرفر ---------- */
+  function t1Keys() {
+    return X().srv('teacher.answers', {}).then(function (j) {
+      return (j && j.ok && j.keys) ? j.keys : null;
+    }, function () { return null; });
+  }
+  function p3Keys(ids) {
+    var byId = {};
+    (window.PREP3 && window.PREP3.lessons || []).forEach(function (l) { byId[l.id] = l; });
+    return Promise.all(ids.map(function (lid) {
+      var l = byId[lid];
+      if (!l) return Promise.resolve({ id: lid, k: { mcq: {}, tf: {} } });
+      var tf = {}, mcq = {};
+      (l.tf || []).forEach(function (q, i) { tf[i] = 0; });
+      (l.mcq || []).forEach(function (q, i) { mcq[i] = 0; });
+      return X().srv('lesson', { lesson: lid, tf: tf, mcq: mcq }).then(function (d) {
+        var o = { mcq: {}, tf: {} };
+        if (d && d.ok) {
+          Object.keys(d.mcq || {}).forEach(function (k) { if (d.mcq[k] && d.mcq[k].correct !== undefined) o.mcq[k] = Number(d.mcq[k].correct); });
+          Object.keys(d.tf || {}).forEach(function (k) { if (d.tf[k] && d.tf[k].correct !== undefined) o.tf[k] = Number(d.tf[k].correct); });
+        }
+        return { id: lid, k: o };
+      }, function () { return { id: lid, k: { mcq: {}, tf: {} } }; });
+    })).then(function (all) {
+      var m = {};
+      all.forEach(function (x) { m[x.id] = x.k; });
+      return m;
+    });
+  }
+
+  /* ---------- بناء الورقة ---------- */
+  function build() {
+    var ids = selectedIds();
+    if (!ids.length) return Promise.reject(new Error('no_lessons'));
+    var n = Math.max(1, Math.min(200, Number(S.count) || 20));
+    var withKey = !!S.key;
+    var prep = (S.section === 'p3')
+      ? X().loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function (ok) {
+        if (!ok || !window.PREP3) throw new Error('p3_data');
+        return p3Pool(ids, S.type);
+      })
+      : Promise.resolve(t1Pool(ids, S.type));
+
+    return prep.then(function (pool) {
+      if (!pool.length) throw new Error(S.type === 'essay' && S.section === 'p3' ? 'p3_no_essay' : 'empty_pool');
+      var picked = shuffle(pool.slice()).slice(0, Math.min(n, pool.length));
+      /* الموضوعي الأول وبعده المقالي — نفس ترتيب ورقة الامتحان */
+      var objItems = picked.filter(function (x) { return x.kind !== 'essay'; });
+      var essItems = picked.filter(function (x) { return x.kind === 'essay'; });
+      var seq = objItems.concat(essItems);
+      seq.forEach(function (it, i) { it.n = i + 1; });
+
+      var keyP = withKey
+        ? (S.section === 'p3' ? p3Keys(ids) : t1Keys())
+        : Promise.resolve(null);
+
+      return keyP.then(function (K) {
+        var key = [];
+        if (withKey) {
+          if (!K) throw new Error('keys_failed');
+          seq.forEach(function (it) {
+            if (it.kind === 'mcq') {
+              var c = (S.section === 'p3') ? ((K[it.lid] || {}).mcq || {})[it.idx] : (((K[it.lid] || {}).mcq) || [])[it.idx];
+              key.push({ n: it.n, type: 'mcq', answer: (c === null || c === undefined || c === '') ? '' : ('(' + LETTERS[Number(c)] + ') ' + (it.opts[Number(c)] || '')) });
+            } else if (it.kind === 'tf') {
+              var t = ((K[it.lid] || {}).tf || {})[it.idx];
+              key.push({ n: it.n, type: 'tf', answer: (t === undefined) ? '' : (Number(t) === 1 ? 'صح' : 'غلط') });
+            } else {
+              var e = (S.section === 'p3') ? '' : ((((K[it.lid] || {}).essay) || [])[it.idx] || '');
+              key.push({ n: it.n, type: 'essay', answer: String(e || '') });
+            }
+          });
+        }
+        var names = {};
+        allLessons().forEach(function (l) { names[l.id] = l.title; });
+        var label = (S.unit === 'all' ? 'كل الوحدات' : (unitList().filter(function (u) { return u.id === S.unit; })[0] || {}).label || '') +
+          ' — ' + ids.length + ' درس';
+        return {
+          name: 'امتحان مخصص (' + label + ')',
+          grade: S.section === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا',
+          sections: [
+            { title: 'أسئلة موضوعية (اختيار من متعدد)', items: objItems },
+            { title: 'أسئلة مقالية', items: essItems }
+          ].filter(function (s) { return s.items.length; }),
+          key: key
+        };
+      });
+    });
+  }
+
+  /* ---------- تنزيل / طباعة ---------- */
+  function fileName(paper) { return ('امتحان مخصص ' + paper.grade).replace(/[\\/:*?"<>|]/g, '-') + '.docx'; }
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } }, 20000);
+  }
+  function doExport(kind) {
+    if (S.busy) return;
+    var ids = selectedIds();
+    if (!ids.length) { status('اختار درس واحد على الأقل الأول.', 'err'); return; }
+    S.busy = true;
+    status('⏳ بجهّز الورقة…', '');
+    build().then(function (paper) {
+      if (kind === 'print') {
+        var w = window.open('', '_blank');
+        if (!w) { status('المتصفح منع فتح صفحة الطباعة. اسمح بالنوافذ المنبثقة وجرب تاني.', 'err'); S.busy = false; return; }
+        w.document.open(); w.document.write(X().printHtml(paper, paper.key && paper.key.length)); w.document.close();
+        status('الورقة اتفتحت في تاب جديد — اضغط «اطبع أو احفظ PDF».', 'ok');
+        S.busy = false;
+        return;
+      }
+      X().loadLogo().then(function (logo) {
+        var blob = X().buildBlob(paper, logo);
+        download(blob, fileName(paper));
+        var total = 0; paper.sections.forEach(function (s) { total += s.items.length; });
+        status('تم تنزيل الملف: ' + total + ' سؤالًا' + (paper.key && paper.key.length ? ' + مفتاح الإجابة' : ' من غير مفتاح') + '. افتحه في Word وعدّل براحتك.', 'ok');
+        S.busy = false;
+      });
+    }).catch(function (e) {
+      var m = String(e && e.message || '');
+      status(m === 'keys_failed' ? 'مقدرتش أجيب مفتاح الإجابة من السيرفر. جرّب من غير مفتاح، أو جرّب تاني بعد شوية.'
+        : m === 'no_lessons' ? 'اختار درس واحد على الأقل.'
+          : m === 'p3_no_essay' ? 'تالتة إعدادي مفيهاش أسئلة مقالية — اختار «موضوعي» أو «كل الأنواع».'
+            : m === 'empty_pool' ? 'مفيش أسئلة بالنوع اللي اخترته في الدروس دي.'
+              : 'مقدرتش أجهز الامتحان دلوقتي. اتأكد من النت وجرب تاني.', 'err');
+      S.busy = false;
+    });
+  }
+
+  /* ---------- واجهة الكارت ---------- */
+  function unitOptions() {
+    var u = unitList();
+    return u.map(function (x) { return '<option value="' + x.id + '"' + (String(S.unit) === String(x.id) ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') +
+      '<option value="all"' + (S.unit === 'all' ? ' selected' : '') + '>كل الوحدات</option>';
+  }
+  function lessonChips() {
+    var sel = selectedIds();
+    var ls = lessonsOfUnit(S.unit);
+    if (!ls.length) return '<div class="text-xs font-bold text-slate-500">مفيش دروس في القسم ده.</div>';
+    return ls.map(function (l) {
+      var on = sel.indexOf(l.id) >= 0;
+      return '<button type="button" data-cxm-l="' + esc(l.id) + '" class="px-3 py-2 rounded-xl border text-[11px] font-extrabold transition ' +
+        (on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200') + '">' +
+        esc(l.id) + (l.title ? ' • ' + esc(l.title) : '') + '</button>';
+    }).join('');
+  }
+  function paintLessons() {
+    var box = document.getElementById('cxm-lessons');
+    if (box) box.innerHTML = lessonChips();
+    var cnt = document.getElementById('cxm-count');
+    if (cnt) {
+      var avail = (S.section === 'p3' && S.type === 'essay') ? 0 : null;
+      cnt.setAttribute('max', '200');
+      var hint = document.getElementById('cxm-avail');
+      if (hint) {
+        var ids = selectedIds();
+        var pool = (S.section === 'p3') ? (window.PREP3 ? p3Pool(ids, S.type) : []) : t1Pool(ids, S.type);
+        hint.textContent = 'المتاح من الدروس المختارة: ' + pool.length + ' سؤالًا' + (avail === 0 ? ' (مفيش مقالي في تالتة إعدادي)' : '');
+      }
+    }
+  }
+  function cardHtml() {
+    return '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🧩 امتحان مخصص</h3>' +
+      '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">اختار القسم والوحدة والدروس، وحدد عدد الأسئلة ونوعها — وتطلعلك ورقة جاهزة (Word قابل للتعديل أو طباعة/PDF) من بنك الأسئلة الحقيقي، مع اختيار مفتاح الإجابة.</div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">القسم' +
+      '<select id="cxm-section" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' +
+      '<option value="t1">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select></label>' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الوحدة' +
+      '<select id="cxm-unit" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' + unitOptions() + '</select></label>' +
+      '</div>' +
+      '<div class="space-y-1.5"><div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الدروس</div>' +
+      '<div id="cxm-lessons" class="flex flex-wrap gap-2">' + lessonChips() + '</div></div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد الأسئلة' +
+      '<input id="cxm-count" type="number" inputmode="numeric" min="1" max="200" value="20" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">نوع الأسئلة' +
+      '<select id="cxm-type" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' +
+      '<option value="all">كل الأنواع</option><option value="mcq">موضوعي فقط</option><option value="essay">مقالي فقط</option></select></label>' +
+      '<label class="flex items-center gap-2 mt-6 text-xs font-extrabold text-slate-700 dark:text-slate-200"><input type="checkbox" id="cxm-key" class="w-4 h-4" checked> ضمّن مفتاح الإجابة</label>' +
+      '</div>' +
+      '<div id="cxm-avail" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></div>' +
+      '<div class="flex flex-wrap gap-2">' +
+      '<button type="button" id="cxm-word" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold transition">⬇️ تحميل Word</button>' +
+      '<button type="button" id="cxm-print" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold transition">🖨️ طباعة / PDF</button>' +
+      '</div>' +
+      '<div id="cxm-status" class="rounded-xl border px-3 py-2 text-xs font-extrabold" style="display:none"></div>';
+  }
+
+  function wire() {
+    var sec = document.getElementById('cxm-section');
+    if (sec) sec.addEventListener('change', function () {
+      S.section = this.value; S.unit = '1'; resetLessons();
+      var u = document.getElementById('cxm-unit'); if (u) u.innerHTML = unitOptions();
+      paintLessons();
+    });
+    var un = document.getElementById('cxm-unit');
+    if (un) un.addEventListener('change', function () { S.unit = this.value; resetLessons(); paintLessons(); });
+    var ls = document.getElementById('cxm-lessons');
+    if (ls) ls.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-cxm-l]') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-cxm-l');
+      if (!S.lessons) { S.lessons = {}; lessonsOfUnit(S.unit).forEach(function (l) { S.lessons[l.id] = true; }); }
+      S.lessons[id] = !S.lessons[id];
+      paintLessons();
+    });
+    var cnt = document.getElementById('cxm-count');
+    if (cnt) cnt.addEventListener('input', function () { S.count = Number(this.value) || 20; });
+    var ty = document.getElementById('cxm-type');
+    if (ty) ty.addEventListener('change', function () { S.type = this.value; paintLessons(); });
+    var ky = document.getElementById('cxm-key');
+    if (ky) ky.addEventListener('change', function () { S.key = !!this.checked; });
+    var w = document.getElementById('cxm-word');
+    if (w) w.addEventListener('click', function () { doExport('word'); });
+    var p = document.getElementById('cxm-print');
+    if (p) p.addEventListener('click', function () { doExport('print'); });
+  }
+
+  function mount() {
+    if (!isTeacher() || !X()) { var old = document.getElementById('cxm-card'); if (old) old.remove(); return; }
+    if (document.getElementById('cxm-card')) { return; }
+    var anchor = document.getElementById('expx-card');
+    if (!anchor) anchor = document.getElementById('td-cloud-status-banner');
+    if (!anchor) {
+      var dash = document.getElementById('section-teacher-dashboard');
+      if (dash) anchor = dash.querySelector(':scope > div');
+    }
+    if (!anchor || !anchor.parentElement) return;
+    var host = document.createElement('div');
+    host.id = 'cxm-card';
+    host.className = CARD;
+    host.innerHTML = cardHtml();
+    anchor.insertAdjacentElement('afterend', host);
+    wire();
+    paintLessons();
+  }
+
+  setInterval(function () {
+    if (document.hidden) return;
+    mount();
+  }, 1500);
+})();
