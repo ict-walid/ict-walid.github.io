@@ -12,9 +12,9 @@
      فمفيش ملفات قديمة بتفضل عالقة.
    ===================================================================== */
 <<<<<<< HEAD
-var CACHE = 'ict-wal-272';
+var CACHE = 'ict-wal-273';
 =======
-var CACHE = 'ict-wal-272';
+var CACHE = 'ict-wal-273';
 >>>>>>> 941b662 (Build 269: custom exam includes تالتة إعدادي essay questions with model answers from the server)
 var SHELL = ['/', '/index.html', '/img/logo.webp', '/img/logo.png', '/css/fonts.css?v=1', '/css/tailwind.css?v=1', '/data/t1-questions.js?v=3', '/data/prep3-data.js?v=2', '/site.webmanifest'];
 
