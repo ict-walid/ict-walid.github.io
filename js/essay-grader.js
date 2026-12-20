@@ -128,6 +128,87 @@ var ESSAY_SYN = {
   'الوان': 'لون', 'لون': 'لون', 'color': 'لون', 'خط': 'خط', 'خطوط': 'خط', 'font': 'خط'
 };
 
+/* مرادفات إضافية (نفسها في السيرفر) — بتوسّع القبول للعامية والإنجليزي والأسماء البديلة */
+var ESSAY_SYN_ADD = {
+  'باسورد': 'كلمه المرور', 'باسوورد': 'كلمه المرور', 'password': 'كلمه المرور', 'باسور': 'كلمه المرور',
+  'كلمه السر': 'كلمه المرور', 'كلمة السر': 'كلمه المرور',
+  'سوشيال': 'شبك', 'social': 'شبك', 'ميديا': 'وسايل', 'فيسبوك': 'شبك', 'واتساب': 'شبك', 'انستجرام': 'شبك', 'تويتر': 'شبك',
+  'اونلاين': 'انترن', 'أونلاين': 'انترن', 'online': 'انترن', 'نت': 'انترن',
+  'موبايل': 'هاتف', 'تليفون': 'هاتف', 'جوال': 'هاتف', 'mobile': 'هاتف', 'phone': 'هاتف',
+  'كود': 'رمز', 'code': 'رمز', 'اكواد': 'رمز', 'أكواد': 'رمز', 'otp': 'رمز',
+  'ايميل': 'بريد', 'إيميل': 'بريد', 'email': 'بريد', 'ميل': 'بريد',
+  'بيت': 'منزل', 'البيت': 'منزل', 'شغل': 'عمل', 'يشتغل': 'عمل', 'اشتغل': 'عمل', 'شغال': 'عمل', 'بيشتغل': 'عمل', 'تشغيل': 'عمل',
+  'بيشتغلوا': 'عمل', 'يشتغلوا': 'عمل', 'اشتغال': 'عمل', 'work': 'عمل', 'working': 'عمل', 'remote': 'بعيد',
+  'شرا': 'شراء', 'بيشتري': 'شراء', 'يشتري': 'شراء', 'بيع': 'شراء', 'buy': 'شراء', 'shopping': 'تسوق', 'تسوق': 'تسوق',
+  'عربيه': 'سياره', 'عربية': 'سياره', 'عربيات': 'سياره', 'car': 'سياره', 'vehicle': 'مركبه', 'مركبات': 'مركبه',
+  'كاميرا': 'كاميرا', 'كاميرات': 'كاميرا', 'camera': 'كاميرا',
+  'ماكينه': 'اله', 'ماكينة': 'اله', 'معدات': 'اله', 'الات': 'اله', 'machine': 'اله', 'machines': 'اله', 'equipment': 'اله',
+  'مصنع': 'تصنيع', 'مصانع': 'تصنيع', 'factory': 'تصنيع', 'manufacturing': 'تصنيع',
+  'جوده': 'جوده', 'quality': 'جوده', 'inspection': 'فحص',
+  'توقع': 'تنبو', 'يتوقع': 'تنبو', 'predict': 'تنبو', 'predictive': 'تنبو', 'maintenance': 'صيانه', 'صيانة': 'صيانه',
+  'سرعه': 'سرع', 'سريع': 'سرع', 'fast': 'سرع', 'speed': 'سرع', 'بيسرع': 'سرع',
+  'داتا': 'بيان', 'data': 'بيان', 'dataset': 'بيان',
+  'موديل': 'نموذج', 'model': 'نموذج', 'models': 'نموذج', 'موديلات': 'نموذج',
+  'براوزر': 'متصفح', 'browser': 'متصفح', 'براوسر': 'متصفح',
+  'server': 'خادم', 'servers': 'خادم', 'خوادم': 'خادم',
+  'tunnel': 'نفق', 'tunneling': 'نفق',
+  'مشفر': 'تشفير', 'encrypt': 'تشفير', 'encryption': 'تشفير', 'encrypted': 'تشفير', 'symmetric': 'متماثل',
+  'شهادة': 'شهاد', 'certificate': 'شهاد', 'cert': 'شهاد',
+  'دومين': 'نطاق', 'domain': 'نطاق',
+  'لوجين': 'دخول', 'login': 'دخول', 'sign in': 'دخول',
+  'استئصال': 'استيصال', 'eradication': 'استيصال', 'ازاله': 'استيصال', 'إزالة': 'استيصال',
+  'containment': 'احتواء', 'عزل': 'احتواء', 'معزول': 'احتواء',
+  'preparation': 'تحضير', 'استعداد': 'تحضير', 'تجهيز': 'تحضير',
+  'detection': 'اكتشاف', 'كشف': 'اكتشاف',
+  'استعاده': 'استعاده', 'recovery': 'استعاده', 'استرجاع': 'استعاده', 'استعادة': 'استعاده',
+  'واجهه اماميه': 'واجه', 'frontend': 'واجه', 'front end': 'واجه', 'واجهه خلفيه': 'واجه', 'backend': 'واجه', 'back end': 'واجه',
+  'قاعده بيانات': 'قاعده', 'database': 'قاعده', 'داتابيز': 'قاعده', 'db': 'قاعده',
+  'structure': 'هيكل', 'بناء': 'هيكل',
+  'تنسيق': 'مظهر', 'styling': 'مظهر', 'style': 'مظهر', 'color': 'لون',
+  'interactive': 'تفاعل', 'interactivity': 'تفاعل', 'حركه': 'تفاعل',
+  'headings': 'عنوان', 'heading': 'عنوان', 'paragraph': 'فقره',
+  'image': 'صور', 'images': 'صور',
+  'لينك': 'رابط', 'links': 'رابط', 'link': 'رابط', 'روابط': 'رابط',
+  'تليفزيون': 'تلفزيون', 'tv': 'تلفزيون', 'television': 'تلفزيون', 'radio': 'راديو',
+  'video': 'فيديو', 'audio': 'صوت', 'sound': 'صوت',
+  'one way': 'اتجاه', 'oneway': 'اتجاه', 'باتجاه واحد': 'اتجاه',
+  'audience': 'جمهور', 'people': 'جمهور',
+  'spread': 'انتشار', 'wide': 'انتشار', 'reach': 'انتشار',
+  'share': 'مشارك', 'sharing': 'مشارك', 'ينشر': 'نشر', 'post': 'نشر',
+  'contrast': 'تباين', 'repetition': 'تكرار', 'alignment': 'محاذاه', 'proximity': 'تقارب',
+  'consistency': 'اتساق', 'consistent': 'اتساق', 'موحد': 'اتساق', 'موحده': 'اتساق', 'موحدة': 'اتساق',
+  'errors': 'خطا', 'اخطاء': 'خطا', 'أخطاء': 'خطا', 'error': 'خطا',
+  'qualitative': 'نوعي', 'quantitative': 'كمي', 'numbers': 'رقم',
+  'interviews': 'مقابل', 'interview': 'مقابل', 'observation': 'ملاحظ',
+  'analytics': 'تحليل', 'metric': 'مؤشر', 'metrics': 'مؤشر', 'measure': 'قياس',
+  'sample': 'عينه', 'عينة': 'عينه',
+  'plan': 'خطه', 'تخطيط': 'خطه', 'خطط': 'خطه', 'do': 'تنفيذ', 'check': 'تحقق', 'act': 'تصرف',
+  'مبادئ': 'مبدا', 'principle': 'مبدا', 'principles': 'مبدا',
+  'عدالة': 'عدال', 'fairness': 'عدال', 'عدل': 'عدال', 'discrimination': 'تمييز', 'bias': 'تحيز', 'biased': 'تحيز',
+  'شفافية': 'شفاف', 'transparency': 'شفاف', 'transparent': 'شفاف',
+  'privacy': 'خصوص', 'private': 'خصوص',
+  'accountability': 'مساءل', 'accountable': 'مساءل', 'responsibility': 'مسوول', 'مسؤولية': 'مسوول', 'مسئولية': 'مسوول',
+  'ai': 'ذكاء', 'artificial intelligence': 'ذكاء',
+  'machine learning': 'تعلم', 'ml': 'تعلم', 'deep learning': 'عميق', 'dl': 'عميق',
+  'generative': 'توليدي', 'genai': 'توليدي', 'llm': 'توليدي',
+  'hallucination': 'هلوس', 'هلوسة': 'هلوس',
+  'neural network': 'عصبي', 'neural': 'عصبي', 'عصبيه': 'عصبي',
+  'narrow ai': 'نطاق', 'narrow': 'نطاق', 'general ai': 'نطاق',
+  'ar': 'معزز', 'augmented reality': 'معزز', 'vr': 'افتراضي', 'virtual reality': 'افتراضي',
+  'edge computing': 'طرفي', 'cloud': 'سحاب', 'حوسبه سحابيه': 'سحاب',
+  'qubit': 'كيوبت', 'qubits': 'كيوبت', 'bit': 'بت', 'moore': 'مور',
+  'e commerce': 'تجار', 'ecommerce': 'تجار',
+  'firewall': 'جدار', 'فايروول': 'جدار',
+  'dmz': 'معزول', 'demilitarized': 'معزول',
+  'zero trust': 'ثقه', 'trust': 'ثقه',
+  'defense in depth': 'عمق', 'depth': 'عمق', 'layers': 'طبق', 'طبقه': 'طبق',
+  'incident': 'حادث', 'incidents': 'حادث', 'حوادث': 'حادث',
+  'risk': 'خطر', 'مخاطر': 'خطر', 'impact': 'اثر', 'likelihood': 'احتمال', 'probability': 'احتمال',
+  'matrix': 'مصفوف', 'مصفوفة': 'مصفوف',
+  'واجهه برمجه': 'api', 'request': 'طلب', 'requests': 'طلب', 'response': 'استجاب', 'resource': 'مورد'
+};
+Object.keys(ESSAY_SYN_ADD).forEach(function (k) { if (!ESSAY_SYN[k]) ESSAY_SYN[k] = ESSAY_SYN_ADD[k]; });
+
 /* ---------- ٥) التوكنز ---------- */
 function essayTokens(s) {
   var out = [], seen = {};
@@ -140,7 +221,10 @@ function essayTokens(s) {
     if (!alt) { push(st); return; }
     (Array.isArray(alt) ? alt : [alt]).forEach(function (a) {
       var one = ESSAY_SYN[a];
-      push((typeof one === 'string') ? one : a);
+      var val = (typeof one === 'string') ? one : a;
+      /* المرادف ممكن يكون أكتر من كلمة (كلمه المرور / قاعده بيانات / one way) */
+      if (String(val).indexOf(' ') >= 0) { String(val).split(' ').forEach(function (p) { push(essayStem(p)); }); }
+      else push(val);
     });
   });
   return out;
@@ -199,17 +283,75 @@ function essayCoverage(student, model) {
   return { cover: matched / md.length, matched: matched, total: md.length };
 }
 
+/* نفس محرك السيرفر: عناصر الإجابة (بنود الإجابة النموذجية) بتتقسم وتتحسب واحدة واحدة */
+function essayUnits(model) {
+  var raw = String(model || '').replace(/[□▪◾●·◆]/g, '•');
+  var parts = raw.split(/\s*(?:•|؛|;|\n|\.\s+|؟\s*!?\s*)\s*/);
+  var out = [];
+  parts.forEach(function (p) {
+    p = String(p || '').trim(); if (!p) return;
+    p.split(/\s*(?:[-–—•]\s*(?=[٠-٩0-9])|\d{1,2}\s*[\.\)\-]|[٠-٩]{1,2}\s*[\.\)\-])\s*/).forEach(function (sp) {
+      sp = String(sp || '').trim(); if (!sp) return;
+      sp.split(/\s*(?:أما|اما|بينما|بين ما)\s+/).forEach(function (q) { q = String(q || '').trim(); if (q) out.push(q); });
+    });
+  });
+  if (out.length < 2) out = raw.split(/[.؟!]\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  var uniq = [], seen = {};
+  out.forEach(function (u) { var k = essayNorm(u); if (!k || seen[k]) return; if (!essayTokens(u).length) return; seen[k] = 1; uniq.push(u); });
+  return uniq;
+}
+function essayUnitHit(unit, toks, thr) {
+  if (essayPhraseHit(unit, toks)) return true;
+  var t = essayTokens(unit);
+  if (!t.length) return false;
+  var h = 0;
+  t.forEach(function (x) { if (essayTokHit(x, toks)) h++; });
+  return h >= 1 && (h / t.length) >= (thr || 0.4);
+}
+/* التقييم بالعناصر لما الإجابة النموذجية متاحة (زي السيرفر بالظبط) */
+function essayGradeByElements(text, model) {
+  var toks = essayTokens(text);
+  var mt = essayTokens(model);
+  if (!toks.length || !mt.length) return { score: 0, hits: 0, total: 0, ok: false };
+  var m = 0; mt.forEach(function (t) { if (essayTokHit(t, toks)) m++; });
+  var cover = m / mt.length;
+  var units = essayUnits(model);
+  var thr = (toks.length <= 30) ? 0.3 : 0.4;
+  var hits = 0;
+  units.forEach(function (u) { if (essayUnitHit(u, toks, thr)) hits++; });
+  var n = Math.max(1, Math.ceil(units.length * 0.6));
+  if (units.length) n = Math.min(n, units.length);
+  var elem = units.length ? Math.min(1, hits / n) : 0;
+  var score = Math.max(Math.min(1, cover / 0.35), elem * 0.97);
+  if (units.length >= 2) {
+    if (hits === 0) score = Math.min(score, 0.12);
+    else if (elem < 0.5) score = Math.min(score, 0.6);
+  } else {
+    if (hits === 0 && cover < 0.3) score = Math.min(score, 0.12);
+  }
+  if (cover < 0.10 && hits === 0) score = 0;
+  return { score: Math.round(score * 1000) / 1000, hits: hits, total: units.length, cover: Math.round(cover * 100) / 100, ok: score >= 0.6 };
+}
+
 function essayGrade(lid, x, student) {
   var text = String(student || '');
   var toks = essayTokens(text);
   var ord = essayOrdinal(lid, x);
-  /* لو التصحيح بالمعنى (موديل جوجل) رد، درجته هي المعتمدة */
-  try { var _ai = window.__AI_ESSAY && window.__AI_ESSAY[lid + '|' + ord]; if (_ai && typeof _ai.score === 'number') return { score: _ai.score, matched: 0, needed: 0, total: 0, ok: _ai.score >= 0.6, ai: true, conf: _ai.conf || 'high', note: _ai.note || '' }; } catch (eA) {}
+  /* مفتاح درجة الذكاء الاصطناعي: السيرفر بيرجّعها برقم السؤال في الدرس (idx)،
+     والواجهة كانت بتدور بالرقم الترتيبي للمقالي (ord) — بنجرب الاتنين. */
+  var idx = -1;
+  try { var src = (typeof T1_QUESTIONS !== 'undefined' && T1_QUESTIONS[lid]) ? T1_QUESTIONS[lid] : null; if (src) idx = src.indexOf(x); } catch (eI) {}
+  try {
+    var bag = window.__AI_ESSAY || null;
+    var _ai = bag ? (bag[lid + '|' + ord] || (idx >= 0 ? bag[lid + '|' + idx] : null)) : null;
+    if (_ai && typeof _ai.score === 'number') return { score: _ai.score, matched: 0, needed: 0, total: 0, ok: _ai.score >= 0.6, ai: true, conf: _ai.conf || 'high', note: _ai.note || '' };
+  } catch (eA) {}
   var key = (typeof ESSAY_KEYS !== 'undefined' && ESSAY_KEYS[lid]) ? ESSAY_KEYS[lid][ord] : null;
   if (!key) {
-    var c = essayCoverage(text, x && x.a ? x.a : '');
-    var ok0 = c.cover >= 0.6;
-    return { score: ok0 ? 1 : Math.min(0.5, c.cover), matched: c.matched, needed: 0, total: c.total, fallback: true, ok: ok0 };
+    var model = (x && x.a) ? String(x.a) : '';
+    if (!model) return { score: 0, matched: 0, needed: 0, total: 0, fallback: true, noModel: true, ok: false };
+    var g = essayGradeByElements(text, model);
+    return { score: g.score, matched: g.hits, needed: 0, total: g.total, fallback: true, ok: g.ok };
   }
   var matched = 0;
   key.e.forEach(function (group) {
