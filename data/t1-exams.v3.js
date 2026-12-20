@@ -301,6 +301,17 @@ async function examFinish(u, force) {
   var d = null;
   try { d = await askExam(); } catch (e1) { d = null; }
   if (!d || !d.ok) { try { d = await askExam(); } catch (e2) { d = null; } }
+  if (d && d.error === 'attempts_done') {
+    /* خلّص الـ٣ محاولات: الدرجة النهائية = متوسط المحاولات */
+    if (box) {
+      box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
+      box.innerHTML = '<div class="text-base font-extrabold">خلّصت الـ' + (d.attempts || 3) + ' محاولات</div>'
+        + '<div class="text-sm font-bold">درجتك النهائية هي متوسط محاولاتك: ' + (d.avg !== undefined && d.avg !== null ? d.avg : '—') + ' من ' + (d.max || 80) + '.</div>'
+        + '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>';
+      box.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+    return;
+  }
   if (!d || !d.ok) {
     if (box) {
       box.className = 'p-4 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-700 text-red-900 dark:text-red-200 space-y-1';
@@ -343,12 +354,13 @@ async function examFinish(u, force) {
     box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + d.total + ' / ' + (d.max || 50) + '</div>'
       + '<div class="text-sm font-bold">الموضوعي: ' + d.mcq + ' / ' + (d.mcqMax || 25) + ' (' + d.right + ' من ' + d.nm + ' سؤالًا)</div>'
       + '<div class="text-sm font-bold">المقالي: ' + d.essay + ' / ' + (d.essayMax || 25) + '</div>'
+      + (u === 'term' && d.attempt ? '<div class="text-sm font-extrabold">محاولة ' + d.attempt + ' من ' + (d.attempts || 3) + ' — متوسطك الحالي: ' + d.avg + ' من ' + (d.max || 80) + '</div>' : '')
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
   var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
   var fbDone = document.getElementById('ex-finish-' + u); if (fbDone) fbDone.classList.add('hidden');
-  if (u === 'term') t1TermCertificate(d.total, d.max || 50, box);
+  if (u === 'term') t1TermCertificate((typeof d.avg === 'number' && d.attempt) ? d.avg : d.total, d.max || 50, box);
   return d;
 }
 
