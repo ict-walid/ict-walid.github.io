@@ -32,7 +32,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '224';
+  var BUILD = '225';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1216,7 +1216,8 @@
   <script src="js/2b-route.js?v=6"></script>
   <script src="js/sidebar-collapse.js?v=4"></script>
   <script src="js/prep3/p3-router.js?v=8" defer></script>
-  <script src="js/server-config.js?v=10"></script>
+  <script src="js/server-config.js?v=11"></script>
+  <script src="js/teacher-insights.js?v=1"></script>
   <script src="js/prep3-lazy.js?v=68" defer></script>
     <script src="js/p3-tools-label.js?v=2"></script>
   <script src="js/prep3/p3-gate-admin.js?v=21" defer></script>
