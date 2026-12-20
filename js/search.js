@@ -70,7 +70,7 @@
 
     /* ---------- تانية بكالوريا ---------- */
     var cur = (typeof window.ictCurriculum === 'function') ? window.ictCurriculum() : [];
-    var Q = window.T1_QUESTIONS || {};
+    var Q = (typeof T1_QUESTIONS !== 'undefined' && T1_QUESTIONS) ? T1_QUESTIONS : (window.T1_QUESTIONS || {});
     (cur || []).forEach(function (ch) {
       (ch.lessons || []).forEach(function (L) {
         add(out, { g: 't2', k: 'lesson', title: L.title, sub: 'الدرس ' + L.id + ' • ' + (ch.title || ''), href: '#t1/lessons/' + L.id, text: norm(L.title) });
@@ -186,6 +186,23 @@
     });
   }
 
+  /* بيانات تالتة إعدادي بتتحمّل عند الحاجة بس (لو المستخدم مش داخل القسم) */
+  function ensureP3(cb) {
+    if (window.PREP3) return cb();
+    if (window.__p3DataLoading) { window.__p3DataQueue = window.__p3DataQueue || []; window.__p3DataQueue.push(cb); return; }
+    window.__p3DataLoading = true;
+    window.__p3DataQueue = [cb];
+    var sc = document.createElement('script');
+    sc.src = 'data/prep3-data.js?v=17';
+    sc.onload = sc.onerror = function () {
+      window.__p3DataLoading = false;
+      IDX = null;
+      var q = window.__p3DataQueue || []; window.__p3DataQueue = [];
+      q.forEach(function (f) { try { f(); } catch (e) { } });
+    };
+    document.head.appendChild(sc);
+  }
+
   function open() {
     style();
     if (!OVER) {
@@ -209,6 +226,7 @@
     }
     build();
     render();
+    ensureP3(function () { build(); render(); });
     try { OVER.scrollTop = 0; } catch (e) { }
     setTimeout(function () { var i = OVER && OVER.querySelector('.sch-in'); if (i) { i.focus(); } }, 60);
   }
