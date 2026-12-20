@@ -158,7 +158,7 @@
   }
 
   function buildP3(withKey) {
-    return loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function (ok) {
+    return loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function (ok) {
       if (!ok || !window.PREP3 || !window.PREP3.lessons) throw new Error('p3_data');
       var byId = {};
       window.PREP3.lessons.forEach(function (l) { byId[l.id] = l; });

@@ -25,6 +25,23 @@
   var S = { section: 't1', unit: '1', lessons: null, count: 20, type: 'all', key: true, busy: false };
 
   function X() { return window.ictExamExport || null; }
+  /* الأرقام العربية (٠١٢…) بترجع NaN لو اتقرت بـ Number، وده كان بيخلي خانة
+     العدد ترجع للقيمة الافتراضية ٢٠ مهما كتب المعلم. بنحوّلها لأرقام إنجليزية
+     قبل أي حساب. */
+  function num(v) {
+    var s = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
+    s = s.replace(/[^0-9]/g, '');
+    var n = parseInt(s, 10);
+    return isFinite(n) ? n : 0;
+  }
+  function readCountFromDom() {
+    try {
+      var el = document.getElementById('cxm-count');
+      if (!el) return;
+      var v = num(el.value);
+      if (v >= 1) S.count = Math.max(1, Math.min(200, v));
+    } catch (e) { }
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -175,11 +192,12 @@
 
   /* ---------- بناء الورقة ---------- */
   function build() {
-    var n = Math.max(1, Math.min(200, Number(S.count) || 20));
+    readCountFromDom();
+    var n = Math.max(1, Math.min(200, num(S.count) || 20));
     var withKey = !!S.key;
     /* تالتة إعدادي بياناتها بتتحمّل عند الحاجة، فبنحمّلها قبل ما نعرف الدروس */
     var prep = (S.section === 'p3')
-      ? X().loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function (ok) {
+      ? X().loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function (ok) {
         if (!ok || !window.PREP3) throw new Error('p3_data');
         return true;
       })
@@ -324,7 +342,7 @@
       '<div id="cxm-lessons" class="flex flex-wrap gap-2">' + lessonChips() + '</div></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد الأسئلة' +
-      '<input id="cxm-count" type="number" inputmode="numeric" min="1" max="200" value="20" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<input id="cxm-count" type="number" inputmode="numeric" min="1" max="200" value="' + num(S.count || 20) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">نوع الأسئلة' +
       '<select id="cxm-type" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' +
       '<option value="all">كل الأنواع</option><option value="mcq">موضوعي فقط</option><option value="essay">مقالي فقط</option></select></label>' +
@@ -345,7 +363,7 @@
       var u = document.getElementById('cxm-unit'); if (u) u.innerHTML = unitOptions();
       paintLessons();
       if (S.section === 'p3' && X()) {
-        X().loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function () {
+        X().loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function () {
           var u2 = document.getElementById('cxm-unit'); if (u2) u2.innerHTML = unitOptions();
           paintLessons();
         }, function () { });
@@ -363,7 +381,11 @@
       paintLessons();
     });
     var cnt = document.getElementById('cxm-count');
-    if (cnt) cnt.addEventListener('input', function () { S.count = Number(this.value) || 20; });
+    if (cnt) {
+      var onCount = function () { var v = num(this.value); if (v >= 1) S.count = Math.max(1, Math.min(200, v)); };
+      cnt.addEventListener('input', onCount);
+      cnt.addEventListener('change', onCount);
+    }
     var ty = document.getElementById('cxm-type');
     if (ty) ty.addEventListener('change', function () { S.type = this.value; paintLessons(); });
     var ky = document.getElementById('cxm-key');

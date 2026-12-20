@@ -88,6 +88,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
             /* بعد التسليم الكامل بس السيرفر بيرجع الإجابة الصح؛ قبل كده صح/غلط فقط */
             if (m[k].correct !== undefined) q.a = (t === 'tf' ? !!m[k].correct : m[k].correct);
             if (m[k].right !== undefined) q.r = !!m[k].right;
+            /* شرح السؤال بقى من السيرفر بعد التسليم (اتشال من الملف العام عشان مايسرّبش الإجابة) */
+            if (m[k].expl) q.n = String(m[k].expl);
           });
         });
         cb(); return;
@@ -2076,7 +2078,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!DATA_P) {
         DATA_P = new Promise(function (res) {
           var sc = document.createElement('script');
-          sc.src = BASE + '../../data/prep3-data.js?v=17';
+          sc.src = BASE + '../../data/prep3-data.js?v=18';
           sc.onload = function () { res(true); };
           sc.onerror = function () { res(false); };
           document.head.appendChild(sc);

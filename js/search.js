@@ -215,7 +215,7 @@
     window.__p3DataLoading = true;
     window.__p3DataQueue = [cb];
     var sc = document.createElement('script');
-    sc.src = 'data/prep3-data.js?v=17';
+    sc.src = 'data/prep3-data.js?v=18';
     sc.onload = sc.onerror = function () {
       window.__p3DataLoading = false;
       IDX = null;

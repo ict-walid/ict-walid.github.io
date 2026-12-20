@@ -115,7 +115,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=112', 'data/prep3-data.js?v=17'];
+    var pre = ['js/prep3/prep3.js?v=113', 'data/prep3-data.js?v=18'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1212,7 +1212,7 @@
   <script src="js/server-config.js?v=11"></script>
   <script src="js/teacher-insights.js?v=5"></script>
   <script src="js/exam-export.js?v=4"></script>
-  <script src="js/custom-exam.js?v=4" defer></script>
+  <script src="js/custom-exam.js?v=5" defer></script>
   <script src="js/lesson-qr.js?v=1" defer></script>
   <script src="js/student-paper.js?v=1" defer></script>
   <script src="js/need-attention.js?v=3" defer></script>
