@@ -23,7 +23,8 @@
       ]
     },
     {
-      name: 'سنتر طناح (بجوار جامع العراقي - عند مقلة الشرقاوي)',
+      name: 'سنتر طناح',
+      location: 'بجوار جامع العراقي - عند مقلة الشرقاوي',
       rows: [
         { grade: 'أولى ثانوي', day: 'الأحد والثلاثاء', time: '4:00 مساءً' },
         { grade: 'تانية بكالوريا', day: 'الأحد', time: '5:00 مساءً' },
@@ -74,38 +75,86 @@
   function css() {
     if (document.getElementById('ann-style')) return;
     var s = document.createElement('style'); s.id = 'ann-style';
-    s.textContent = '.ann-schedule-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}' +
-      '.ann-schedule-card h3{margin:0 0 6px;font-size:17px;font-weight:800;color:#0f172a}' +
-      '.ann-schedule-card .ann-txt{font-size:13.5px;font-weight:700;color:#1e293b;line-height:1.95;white-space:pre-wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:12px}' +
-      '.ann-schedule-card .ann-c{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}' +
-      '.ann-schedule-card .ann-cn{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:6px}' +
-      '.ann-schedule-card table{width:100%;border-collapse:collapse;font-size:12.5px}' +
-      '.ann-schedule-card td{padding:5px 6px;border-top:1px dashed #e2e8f0;font-weight:700;color:#334155;vertical-align:top}' +
-      '.ann-schedule-card td.ann-g{white-space:nowrap;color:#0f766e;font-weight:800}' +
-      '.ann-schedule-card td.ann-d{color:#0f172a}' +
-      '.ann-schedule-card td.ann-t{white-space:nowrap;color:#b45309;font-weight:800;text-align:left}' +
-      '#ann-edit textarea{width:100%;min-height:110px;font-family:inherit;font-size:13px;font-weight:700;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;line-height:1.8}' +
-      '#ann-edit .ann-b{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}' +
-      '#ann-edit .ann-save{border:0;background:#0f766e;color:#fff;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;cursor:pointer}' +
-      '#ann-edit .ann-st{font-size:12px;font-weight:800;color:#64748b}' +
-      'html.dark .ann-schedule-card{background:#1e293b;border-color:#334155}html.dark .ann-schedule-card h3{color:#f1f5f9}' +
-      'html.dark .ann-schedule-card .ann-txt{background:#0f172a;border-color:#1e3a8a;color:#e2e8f0}' +
-      'html.dark .ann-schedule-card .ann-c{border-color:#334155}html.dark .ann-schedule-card .ann-cn{color:#f1f5f9}' +
-      'html.dark .ann-schedule-card td{color:#cbd5e1;border-color:#334155}html.dark .ann-schedule-card td.ann-d{color:#e2e8f0}' +
-      'html.dark #ann-edit textarea{background:#0f172a;border-color:#334155;color:#e2e8f0}';
+    s.textContent = `
+      .ann-schedule-card{max-width:1060px;margin-inline:auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+      .ann-schedule-card h3{margin:0 0 8px;font-size:17px;font-weight:800;color:#0f172a}
+      .ann-schedule-card .ann-txt{font-size:13.5px;font-weight:700;color:#1e293b;line-height:1.9;white-space:pre-wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+      .ann-schedule-card .ann-centers{width:100%;max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .ann-schedule-card .ann-c{min-width:0;position:relative;overflow:hidden;background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:13px 14px;margin:0}
+      .ann-schedule-card .ann-c:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,#2dd4bf,#3b82f6);opacity:.85}
+      .ann-schedule-card .ann-center-head{padding-bottom:7px;margin-bottom:5px;border-bottom:1px solid #e2e8f0}
+      .ann-schedule-card .ann-cn{font-size:15px;font-weight:900;color:#0f172a;line-height:1.45}
+      .ann-schedule-card .ann-loc{margin-top:2px;color:#64748b;font-size:10px;font-weight:700;line-height:1.5}
+      .ann-schedule-card .ann-group{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+      .ann-schedule-card .ann-group + .ann-group{margin-top:5px;border-top:1px solid rgba(148,163,184,.28)}
+      .ann-schedule-card .ann-grade{display:inline-block;max-width:100%;margin:2px auto 4px;padding:1px 8px;border-radius:999px;background:rgba(13,148,136,.10);border:1px solid rgba(13,148,136,.18);color:#0f766e;font-size:11px;font-weight:900;line-height:1.5;text-align:center}
+      .ann-schedule-card .ann-grid{width:max-content;max-width:100%;margin:0 auto;display:grid;grid-template-columns:135px 100px;column-gap:8px;align-items:center;direction:rtl}
+      .ann-schedule-card .ann-col{color:#64748b;font-size:9px;font-weight:800;padding:1px 3px 3px;text-align:right}
+      .ann-schedule-card .ann-day{min-width:0;min-height:27px;padding:4px 3px;border-top:1px solid rgba(148,163,184,.28);display:flex;align-items:center;color:#334155;font-size:12px;font-weight:700;line-height:1.45;white-space:nowrap}
+      .ann-schedule-card .ann-time-cell{min-height:27px;padding:4px 3px;border-top:1px solid rgba(148,163,184,.28);display:flex;align-items:center}
+      .ann-schedule-card .ann-time{min-width:92px;padding:2px 6px;border-radius:8px;border:1px solid rgba(180,83,9,.16);background:rgba(245,158,11,.10);color:#b45309;font-size:11px;font-weight:900;line-height:1.45;text-align:center;white-space:nowrap}
+      #ann-edit textarea{width:100%;min-height:110px;font-family:inherit;font-size:13px;font-weight:700;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;line-height:1.8}
+      #ann-edit .ann-b{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+      #ann-edit .ann-save{border:0;background:#0f766e;color:#fff;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;cursor:pointer}
+      #ann-edit .ann-st{font-size:12px;font-weight:800;color:#64748b}
+      html.dark .ann-schedule-card{background:#1e293b;border-color:#334155}
+      html.dark .ann-schedule-card h3{color:#f1f5f9}
+      html.dark .ann-schedule-card .ann-txt{background:#0f172a;border-color:#1e3a8a;color:#e2e8f0}
+      html.dark .ann-schedule-card .ann-c{background:#142033;border-color:#334155}
+      html.dark .ann-schedule-card .ann-center-head{border-color:rgba(96,165,250,.22)}
+      html.dark .ann-schedule-card .ann-cn{color:#f1f5f9}
+      html.dark .ann-schedule-card .ann-loc{color:#94a3b8}
+      html.dark .ann-schedule-card .ann-grade{background:rgba(13,148,136,.14);border-color:rgba(45,212,191,.20);color:#5eead4}
+      html.dark .ann-schedule-card .ann-col{color:#94a3b8}
+      html.dark .ann-schedule-card .ann-day{color:#cbd5e1;border-color:rgba(71,85,105,.55)}
+      html.dark .ann-schedule-card .ann-time-cell{border-color:rgba(71,85,105,.55)}
+      html.dark .ann-schedule-card .ann-time{background:rgba(245,158,11,.10);border-color:rgba(251,191,36,.18);color:#fbbf24}
+      html.dark #ann-edit textarea{background:#0f172a;border-color:#334155;color:#e2e8f0}
+      @media(max-width:767px){
+        .ann-schedule-card{padding:14px!important}
+        .ann-schedule-card .ann-centers{grid-template-columns:1fr;gap:9px}
+        .ann-schedule-card .ann-c{padding:9px 10px}
+        .ann-schedule-card .ann-center-head{padding-bottom:5px;margin-bottom:3px}
+        .ann-schedule-card .ann-cn{font-size:13px}
+        .ann-schedule-card .ann-loc{font-size:9px}
+        .ann-schedule-card .ann-group{padding-top:3px}
+        .ann-schedule-card .ann-group + .ann-group{margin-top:4px}
+        .ann-schedule-card .ann-grid{grid-template-columns:130px 96px;column-gap:7px}
+        .ann-schedule-card .ann-day{min-height:24px;padding:3px 2px;font-size:11px}
+        .ann-schedule-card .ann-time-cell{min-height:24px;padding:3px 2px}
+        .ann-schedule-card .ann-time{min-width:90px;padding:2px 4px;font-size:10px}
+      }
+      @media(max-width:350px){
+        .ann-schedule-card .ann-grid{grid-template-columns:minmax(0,1fr) 94px;width:100%;column-gap:7px}
+        .ann-schedule-card .ann-day{white-space:normal}
+        .ann-schedule-card .ann-time{min-width:88px}
+      }
+    `;
     document.head.appendChild(s);
   }
 
   function tableHtml() {
-    var h = '';
+    var h = '<div class="ann-centers">';
     CENTERS.forEach(function (c) {
-      h += '<div class="ann-c"><div class="ann-cn">' + esc(c.name) + '</div><table><tbody>';
+      var groups = [];
       c.rows.forEach(function (r) {
-        h += '<tr><td class="ann-g">' + esc(r.grade) + '</td><td class="ann-d">' + esc(r.day) + '</td><td class="ann-t">' + esc(r.time) + '</td></tr>';
+        if (r.grade) groups.push({ grade: r.grade, rows: [r] });
+        else if (groups.length) groups[groups.length - 1].rows.push(r);
+        else groups.push({ grade: '', rows: [r] });
       });
-      h += '</tbody></table></div>';
+      h += '<article class="ann-c"><header class="ann-center-head"><div class="ann-cn">' + esc(c.name) + '</div>' +
+        (c.location ? '<div class="ann-loc">' + esc(c.location) + '</div>' : '') + '</header>';
+      groups.forEach(function (g) {
+        var grade = g.grade && g.grade !== c.name ? '<div class="ann-grade">' + esc(g.grade) + '</div>' : '';
+        h += '<section class="ann-group">' + grade + '<div class="ann-grid"><div class="ann-col">اليوم</div><div class="ann-col">الوقت</div>';
+        g.rows.forEach(function (r) {
+          h += '<div class="ann-day">' + esc(r.day) + '</div><div class="ann-time-cell"><span class="ann-time">' + esc(r.time) + '</span></div>';
+        });
+        h += '</div></section>';
+      });
+      h += '</article>';
     });
-    return h;
+    return h + '</div>';
   }
 
   function renderPublicSchedule() {
