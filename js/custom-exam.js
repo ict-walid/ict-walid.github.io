@@ -193,7 +193,8 @@
       var objItems = picked.filter(function (x) { return x.kind !== 'essay'; });
       var essItems = picked.filter(function (x) { return x.kind === 'essay'; });
       var seq = objItems.concat(essItems);
-      seq.forEach(function (it, i) { it.n = i + 1; });
+      /* docXml بيقرا النوع من it.type (mcq / tf / essay) */
+      seq.forEach(function (it, i) { it.n = i + 1; it.type = it.kind; });
 
       var keyP = withKey
         ? (S.section === 'p3' ? p3Keys(ids) : t1Keys())
@@ -219,7 +220,7 @@
         var names = {};
         allLessons().forEach(function (l) { names[l.id] = l.title; });
         var label = (S.unit === 'all' ? 'كل الوحدات' : (unitList().filter(function (u) { return u.id === S.unit; })[0] || {}).label || '') +
-          ' — ' + ids.length + ' درس';
+          ' — ' + ids.length + ' دروس';
         return {
           name: 'امتحان مخصص (' + label + ')',
           grade: S.section === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا',
