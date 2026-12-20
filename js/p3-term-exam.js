@@ -220,9 +220,10 @@
         return out;
       });
     })).then(function (all) {
-      var merged = {};
-      all.forEach(function (o) { Object.keys(o).forEach(function (k) { merged[k] = o[k]; }); });
-      return merged;
+      /* المفاتيح لكل درس لوحده — فهرسة السؤال جوه الدرس، مش على مستوى الامتحان */
+      var per = {};
+      Object.keys(byLesson).forEach(function (lid, i) { per[lid] = all[i] || {}; });
+      return per;
     });
 
     Promise.all([keysP, Promise.all(ess.map(function (x) {
@@ -233,7 +234,8 @@
       var keys = res[0], essays = res[1];
       var mcqScore = 0;
       mcq.forEach(function (x) {
-        x.correct = (keys[x.idx] !== undefined) ? keys[x.idx] : -1;
+        var lk = keys[x.lid] || {};
+        x.correct = (lk[x.idx] !== undefined) ? lk[x.idx] : -1;
         if (x.correct === S.picks[x.n]) mcqScore += MCQ_MARK;
       });
       var essaysMap = {}, essayScore = 0;
