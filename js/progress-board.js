@@ -11,6 +11,35 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function reg() { try { return (typeof studentsRegistry !== 'undefined' && studentsRegistry) ? studentsRegistry : {}; } catch (e) { return {}; } }
+  /* بنكشف صفوف الدروس للقراءة بس (تصدير الدرجات بيستخدمها) */
+  window.ictLessonRows = function () {
+    var out = [];
+    try {
+      var reg0 = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : reg();
+      if (!reg0 || !Object.keys(reg0).length) reg0 = reg();
+      var list0 = [];
+      Object.keys(reg0).forEach(function (k) {
+        var st0 = reg0[k];
+        if (!st0 || st0.username === 'mr_walid_preview') return;
+        list0.push({ key: String(st0.uid || k), st: st0 });
+      });
+      list0.sort(function (a, b) { return String(a.st.fullName || a.st.username).localeCompare(String(b.st.fullName || b.st.username), 'ar'); });
+      list0.forEach(function (pair) {
+        var st = pair.st, uid0 = pair.key;
+        var picksOk = S.state === 'ok' && S.picks[uid0] !== undefined;
+        var picks = S.picks[uid0] || {};
+        var rows = [];
+        t1Struct().forEach(function (ch) {
+          ch.lessons.forEach(function (L) {
+            var r = t1Row(st, L, picks, picksOk);
+            rows.push({ lid: L.id, title: L.title, unit: ch.title, done: !!r.done, mS: r.mS, mT: r.mT, eS: r.eS, eT: r.eT, scG: r.scG, scT: r.scT, picksOk: picksOk });
+          });
+        });
+        out.push({ uid: uid0, name: st.fullName || st.username || '', code: st.regCode || st.username || '', lessons: rows });
+      });
+      return out;
+    } catch (e) { try { window.__pbDiag = String((e && e.stack) || e).slice(0, 300); } catch (e2) { } return out; }
+  };
   function students() {
     return Object.values(reg()).filter(function (s) { return s && s.uid && s.username !== 'mr_walid_preview'; })
       .sort(function (a, b) { return String(a.fullName || a.username).localeCompare(String(b.fullName || b.username), 'ar'); });
@@ -368,35 +397,6 @@
         .catch(function () { els.forEach(function (el) { el.removeAttribute('data-tdfin-done'); }); });
     });
   }
-  /* بنكشف صفوف الدروس للقراءة بس (تصدير الدرجات بيستخدمها) */
-  window.ictLessonRows = function () {
-    var out = [];
-    try {
-      var reg0 = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : reg();
-      if (!reg0 || !Object.keys(reg0).length) reg0 = reg();
-      var list0 = [];
-      Object.keys(reg0).forEach(function (k) {
-        var st0 = reg0[k];
-        if (!st0 || st0.username === 'mr_walid_preview') return;
-        list0.push({ key: String(st0.uid || k), st: st0 });
-      });
-      list0.sort(function (a, b) { return String(a.st.fullName || a.st.username).localeCompare(String(b.st.fullName || b.st.username), 'ar'); });
-      list0.forEach(function (pair) {
-        var st = pair.st, uid0 = pair.key;
-        var picksOk = S.state === 'ok' && S.picks[uid0] !== undefined;
-        var picks = S.picks[uid0] || {};
-        var rows = [];
-        t1Struct().forEach(function (ch) {
-          ch.lessons.forEach(function (L) {
-            var r = t1Row(st, L, picks, picksOk);
-            rows.push({ lid: L.id, title: L.title, unit: ch.title, done: !!r.done, mS: r.mS, mT: r.mT, eS: r.eS, eT: r.eT, scG: r.scG, scT: r.scT, picksOk: picksOk });
-          });
-        });
-        out.push({ uid: uid0, name: st.fullName || st.username || '', code: st.regCode || st.username || '', lessons: rows });
-      });
-      return out;
-    } catch (e) { try { window.__pbDiag = String((e && e.stack) || e).slice(0, 300); } catch (e2) { } return out; }
-  };
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; run(); }, 600); }
   if (typeof MutationObserver !== 'undefined') new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
