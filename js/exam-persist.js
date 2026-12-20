@@ -111,7 +111,9 @@
           if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
         });
         if (replay.finished) {
-          window.__ictReplayFinish = true; examFinish(u, true);
+          window.__ictReplayFinish = true;
+          if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR1) {} }
+          else examFinish(u, true);
           var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
           var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden'); try { var __exF = window.__t1ex[u]; if (__exF) __exF.finished = true; } catch (eF) {}
           window.scrollTo(0, 0);
@@ -144,7 +146,9 @@
           if (it.type === 'mcq') examPick(k, i, v); else examCheckEssay(k, i);
         });
         if (replay.finished) {
-          window.__ictReplayFinish = true; examFinish(k, true);
+          window.__ictReplayFinish = true;
+          if (k === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR2) {} }
+          else examFinish(k, true);
           var nb = document.getElementById('ex-new-' + k); if (nb) nb.classList.add('hidden');
           var fb2 = document.getElementById('ex-finish-' + k); if (fb2) fb2.classList.add('hidden'); try { var __exG = window.__t1ex[k]; if (__exG) __exG.finished = true; } catch (eG) {}
         }

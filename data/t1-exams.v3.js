@@ -258,6 +258,53 @@ function t1PaintCorrection(u, d) {
   });
 }
 
+/* ===== شامل الترم: محاولات (٣ بالكتير) — زرار «محاولة جديدة» ومعلومات المحاولة =====
+   المعلومات دي للعرض بس: السيرفر هو اللي بيحسب المحاولة والمتوسط ويرفض الرابعة. */
+function t1TermInfo(v) {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem('ict_t1term_attempt_v1') || 'null');
+    if (v === null) { localStorage.removeItem('ict_t1term_attempt_v1'); return null; }
+    localStorage.setItem('ict_t1term_attempt_v1', JSON.stringify(v));
+  } catch (e) {}
+  return null;
+}
+function t1TermNewAttemptBtn(box, next, total) {
+  if (!box) return null;
+  var b = document.createElement('button');
+  b.type = 'button'; b.id = 'ex-again-term';
+  b.className = 'mt-2 w-full px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold';
+  b.textContent = '🔀 محاولة جديدة (محاولة ' + next + ' من ' + (total || 3) + ')';
+  b.onclick = function () {
+    if (!confirm('تبدأ محاولة جديدة بأسئلة مختلفة؟\nالمحاولة الجديدة بتتحسب من الـ' + (total || 3) + '، ودرجتك النهائية هي متوسط المحاولات.')) return;
+    try { showT1TermExam(true); } catch (e) {}
+  };
+  box.appendChild(b);
+  return b;
+}
+/* إعادة عرض امتحان شامل الترم المتسلَّم بعد ريفرش: من غير ما نبعت تسليم تاني للسيرفر
+   (التسليم التاني كان بياخد محاولة من الـ٣ من غير ما الطالب يعمل حاجة). */
+window.t1TermShowSubmitted = function () {
+  var box = document.getElementById('exam-result');
+  var info = t1TermInfo();
+  var fb = document.getElementById('ex-finish-term'); if (fb) fb.classList.add('hidden');
+  var nb = document.getElementById('ex-new-term'); if (nb) nb.classList.add('hidden');
+  if (!box) return;
+  box.classList.remove('hidden');
+  if (info && info.done) {
+    box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
+    box.innerHTML = '<div class="text-base font-extrabold">خلّصت الـ' + (info.attempts || 3) + ' محاولات</div>'
+      + '<div class="text-sm font-bold">درجتك النهائية هي متوسط محاولاتك: ' + (info.avg !== undefined && info.avg !== null ? info.avg : '—') + ' من ' + (info.max || 80) + '.</div>'
+      + '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>';
+    return;
+  }
+  box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
+  box.innerHTML = '<div class="text-base font-extrabold">الاختبار ده متسلَّم — إجاباتك مقفولة والدرجة اتسجلت.</div>'
+    + (info && info.attempt ? '<div class="text-sm font-extrabold">محاولة ' + info.attempt + ' من ' + (info.attempts || 3) + ' — متوسطك الحالي: ' + info.avg + ' من ' + (info.max || 80) + '</div>' : '')
+    + '<div class="text-sm font-bold">عايز تحسّن درجتك؟ ابدأ محاولة جديدة بأسئلة مختلفة.</div>';
+  var next = (info && info.attempt ? info.attempt + 1 : 2);
+  t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3);
+};
+
 async function examFinish(u, force) {
   var ex = window.__t1ex[u];
   if (!ex || !ex.list.length) return;
@@ -315,6 +362,7 @@ async function examFinish(u, force) {
       + '<div class="text-sm font-bold">درجتك النهائية هي متوسط محاولاتك: ' + (r.avg !== undefined && r.avg !== null ? r.avg : '—') + ' من ' + (r.max || 80) + '.</div>'
       + '<div class="text-xs font-bold">كلم مستر وليد لو محتاج محاولة زيادة.</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
+    try { t1TermInfo({ attempt: (r.attempts || 3), attempts: (r.attempts || 3), avg: r.avg, max: (r.max || 80), done: true, t: Date.now() }); } catch (e) {}
   }
   if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
   if (!d || !d.ok) {
@@ -362,6 +410,10 @@ async function examFinish(u, force) {
       + (u === 'term' && d.attempt ? '<div class="text-sm font-extrabold">محاولة ' + d.attempt + ' من ' + (d.attempts || 3) + ' — متوسطك الحالي: ' + d.avg + ' من ' + (d.max || 80) + '</div>' : '')
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
+    if (u === 'term' && d.attempt) {
+      t1TermInfo({ attempt: d.attempt, attempts: (d.attempts || 3), avg: d.avg, max: (d.max || 80), total: d.total, done: false, t: Date.now() });
+      if (d.attempt < (d.attempts || 3)) t1TermNewAttemptBtn(box, d.attempt + 1, d.attempts || 3);
+    }
   }
   var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
   var fbDone = document.getElementById('ex-finish-' + u); if (fbDone) fbDone.classList.add('hidden');
