@@ -109,19 +109,20 @@
   window.ictBuildGradesCsv = buildCsv;
 
   /* هل بيانات الدروس/الدرجات اتحمّلت خلاص؟ (اللوحة بتحمّلها بالتدريج) */
+  /* الملف جاهز لما تكون درجات الدروس (صح/إجمالي) اتحمّلت، مش بس علامة «تم» */
   function ready() {
     try {
       var les = (typeof window.ictLessonRows === 'function') ? (window.ictLessonRows() || []) : [];
       for (var i = 0; i < les.length; i++) {
         var L = les[i].lessons || [];
-        for (var j = 0; j < L.length; j++) { if (L[j].scT || L[j].done || L[j].mS || L[j].eS) return true; }
+        for (var j = 0; j < L.length; j++) { if (L[j].scT > 0) return true; }
       }
     } catch (e) { }
     return false;
   }
   function download(tries) {
     tries = tries || 0;
-    if (!ready() && tries < 5) {
+    if (!ready() && tries < 7) {
       note('بنجهّز الملف… (بنجيب درجات الدروس من قاعدة البيانات)');
       try { if (typeof window.renderTeacherDashboard === 'function') window.renderTeacherDashboard(); } catch (e) { }
       setTimeout(function () { download(tries + 1); }, 3200);
