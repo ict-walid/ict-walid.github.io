@@ -225,8 +225,10 @@
       OVER = document.createElement('div');
       OVER.id = 'mst';
       OVER.innerHTML = '<div class="mst-h"><h2>📕 أخطائي</h2><button type="button" class="mst-x">✕ رجوع</button></div><div class="mst-wrap"></div>';
-      document.body.appendChild(OVER);
-      document.documentElement.style.overflow = 'hidden';
+      /* قسم تالتة إعدادي بيخفي كل حاجة بره #p3، فلو إحنا جواه نركّب الصفحة جواه */
+      var host = document.getElementById('p3') || document.body;
+      host.appendChild(OVER);
+      try { OVER.__ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } catch (e) { }
     }
     paint();
     OVER.scrollTop = 0;
@@ -235,7 +237,7 @@
   function close() {
     if (OVER && OVER.parentNode) OVER.parentNode.removeChild(OVER);
     OVER = null;
-    document.documentElement.style.overflow = '';
+    try { document.documentElement.style.overflow = (document.body.classList.contains('p3-mode') ? 'hidden' : ''); } catch (e) { }
     try {
       var h = location.hash;
       if (h === '#mistakes') history.replaceState(null, '', location.pathname + location.search);
