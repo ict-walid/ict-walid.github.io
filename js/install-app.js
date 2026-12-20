@@ -36,16 +36,20 @@
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
   function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
+  function teacherMode() {
+    try { return !!(typeof appState !== 'undefined' && appState && appState.isTeacherMode); } catch (e) { return false; }
+  }
   function loggedStudent() {
     try {
       if (typeof appState === 'undefined' || !appState) return false;
-      if (appState.isTeacherMode) return false;
       return !!(appState.currentUser || appState.studentName);
     } catch (e) { return false; }
   }
+  /* وليد طلب إن الزرار يبان للزائر في الصفحة الرئيسية كمان، مش للطالب المسجل بس —
+     ويفضل مخفي في وضع المعلم */
   function shouldShow() {
     if (standalone() || done()) return false;
-    return loggedStudent();
+    return !teacherMode();
   }
 
   /* ---------- نافذة شرح الإضافة ---------- */
@@ -127,12 +131,34 @@
     var heroBtn = document.getElementById('inst-hero-btn');
     var navBtn = document.getElementById('inst-nav-btn');
     var mbar = document.getElementById('inst-mobile-bar');
+    var landBtn = document.getElementById('inst-landing-btn');
     if (!show) {
       if (heroBtn) heroBtn.remove();
       if (navBtn) navBtn.remove();
       if (mbar) mbar.remove();
+      if (landBtn) landBtn.remove();
       return;
     }
+    /* زائر مش مسجل: الزرار في هيرو الصفحة الرئيسية (اللاندنج) */
+    if (!loggedStudent()) {
+      if (heroBtn) heroBtn.remove();
+      if (navBtn) navBtn.remove();
+      if (mbar) mbar.remove();
+      if (!landBtn) {
+        var login = document.querySelector('a[href="#login"]');
+        var row = login && login.parentElement;
+        if (row && /flex/.test(row.className || '')) {
+          var lb = document.createElement('button');
+          lb.type = 'button'; lb.id = 'inst-landing-btn';
+          lb.className = 'inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/30 text-white font-extrabold text-sm sm:text-base hover:bg-white/20 transition';
+          lb.innerHTML = '📲 ضيف المنصة على شاشتك';
+          lb.onclick = promptInstall;
+          row.appendChild(lb);
+        }
+      }
+      return;
+    }
+    if (landBtn) landBtn.remove();
     /* ١) زرار رابع في كارت الترحيب */
     var home = document.getElementById('section-home');
     if (home && !heroBtn) {
