@@ -31,6 +31,7 @@
     prog: null, progAt: 0,
     p3: null, p3At: 0,
     keys: null, keysAt: 0,
+    dev: null, devAt: 0,
     picks: {}, picksAt: 0, picksBusy: false
   };
   var OPEN = false, panel = null, btn = null, badge = null;
@@ -168,6 +169,11 @@
         .then(function (j) { if (j && j.ok && j.keys) { D.keys = j.keys; D.keysAt = Date.now(); } })
         .catch(function () { }));
     }
+    if (force || !D.dev || now - D.devAt > 120000) {
+      jobs.push(srv('teacher.devices', {})
+        .then(function (j) { if (j && j.ok) { D.dev = j.rows || []; D.devAt = Date.now(); } })
+        .catch(function () { }));
+    }
     if (force || !D.picksAt || now - D.picksAt > 600000) jobs.push(loadPicks(list));
     return Promise.all(jobs).then(function () {
       D.loading = false; D.at = Date.now(); render(); renderBell();
@@ -268,7 +274,15 @@
       per.push({ id: L.id, title: L.title, unit: L.unit, solved: solved, avg: solved ? Math.round(sum / solved) : null, right: right, tot: tot });
     });
 
-    return { list: list, ws: ws, now: now, exams: exams, p3: p3, lessons: lessons, absent: absent, per: per };
+    /* ٦) الأكواد اللي اتفتحت على أكتر من جهاز (أو حاول حد يفتحها على جهاز زيادة) */
+    var devs = (D.dev || []).filter(function (r) { return (r.devs || []).length >= 2 || (r.blocked || []).length; })
+      .map(function (r) {
+        var bl = (r.blocked || []).slice(-5).reverse();
+        return { code: String(r.code || ''), name: String(r.name || ''), n: (r.devs || []).length, revoked: !!r.revoked, blocked: bl, at: num(r.at), last: bl.length ? num(bl[0].at) : 0 };
+      })
+      .sort(function (a, b) { return (b.last || b.at) - (a.last || a.at); });
+
+    return { list: list, ws: ws, now: now, exams: exams, p3: p3, lessons: lessons, absent: absent, per: per, devs: devs };
   }
 
   /* ---------- كارت تقرير الأسبوع ---------- */
@@ -326,6 +340,25 @@
     else {
       h += '<div class="' + ROW + '"><div class="text-xs font-extrabold text-rose-700 dark:text-rose-300 leading-relaxed">' +
         C.absent.map(function (s) { return esc(s.name); }).join('، ') + '</div></div>';
+    }
+
+    /* أكواد الأجهزة */
+    h += '<div class="text-sm font-extrabold text-slate-900 dark:text-white pt-1">🔐 أكواد اتفتحت على أجهزة</div>';
+    if (!D.dev) h += '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">بيانات الأجهزة مش متاحة دلوقتي.</div>';
+    else if (!C.devs.length) h += '<div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">مفيش كود اتفتح على أكتر من جهاز ✅</div>';
+    else {
+      h += '<div class="space-y-2">';
+      C.devs.slice(0, 12).forEach(function (r) {
+        h += '<div class="' + ROW + '"><div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="text-xs font-extrabold text-slate-900 dark:text-white" style="flex:1 1 9rem"><span dir="ltr">' + esc(r.code) + '</span>' + (r.name ? ' — ' + esc(r.name) : '') + (r.revoked ? ' (ملغي)' : '') + '</div>' +
+          chip('أجهزة ' + latn(r.n), r.n >= 2 ? 'bg-amber-100 text-amber-900' : 'bg-slate-200 text-slate-700') +
+          (r.blocked.length ? chip('محاولات زيادة ' + latn(r.blocked.length), 'bg-rose-100 text-rose-900') : '') +
+          '</div>' +
+          (r.blocked.length ? '<div class="text-[11px] font-bold text-rose-700 dark:text-rose-300 leading-relaxed">جهاز زيادة حاول: ' + r.blocked.map(function (b) { return when(b.at); }).join('، ') + '</div>' : '') +
+          '</div>';
+      });
+      h += '</div>';
+      h += '<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">الكود المسموح له جهازين (موبايل + لابتوب). أي محاولة من جهاز تالت بتتسجل هنا بوقتها والسيرفر بيرفضها.</div>';
     }
 
     /* متوسط درجات كل درس */
@@ -392,6 +425,10 @@
     if (newEssays.length) {
       var at = Math.max.apply(null, newEssays.map(function (l) { return l.at; }));
       out.push({ icon: '✍️', title: newEssays.length + ' طالب عندهم إجابات مقالية جديدة', sub: 'محتاجة نظرتك — آخر تحديث ' + when(at) + ' — ' + newEssays.slice(0, 4).map(function (l) { return l.name; }).join('، ') + (newEssays.length > 4 ? ' وغيرهم' : ''), go: 'av-card' });
+    }
+    var newDev = (C.devs || []).filter(function (r) { return r.last && r.last > last; });
+    if (newDev.length) {
+      out.push({ icon: '🔐', title: newDev.length + ' كود حاول يتفتح على جهاز زيادة', sub: 'آخر محاولة ' + when(newDev[0].last) + ' — ' + newDev.slice(0, 3).map(function (r) { return r.code + (r.name ? ' (' + r.name + ')' : ''); }).join('، '), go: 'ti-card' });
     }
     var newP3 = C.p3.filter(function (r) { return num(r.at) > last; });
     if (newP3.length) {
