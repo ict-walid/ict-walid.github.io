@@ -75,6 +75,37 @@
         // لا تسجيل دخول تلقائي: كل طالب والمعلم يدخل بحسابه الخاص عبر Firebase Auth
         window.cloudStore.db = db;
         window.cloudStore.auth = auth;
+
+        /* ===== جلسة لكل تاب =====
+           المعلم ليه نسخة Firebase منفصلة جلستها في sessionStorage (لكل تاب لوحده)،
+           عشان تاب المعلم وتاب الطالب يفضلوا زي ما هم بعد التحديث ومن غير ما حد
+           يطرد التاني. الطالب بيفضل على الجلسة المحفوظة في المتصفح (مش بيسجل دخول
+           كل مرة)، والتاب الجديد بيفتح طالب افتراضيًا. */
+        let teacherAuth = null, teacherDb = null;
+        try {
+          const tApp = initializeApp(activeConfig, 'teachertab');
+          teacherAuth = initializeAuth(tApp, { persistence: browserSessionPersistence });
+          teacherDb = getFirestore(tApp);
+        } catch (e) { teacherAuth = null; teacherDb = null; }
+        window.cloudStore.teacherAuth = teacherAuth;
+        window.cloudStore.teacherDb = teacherDb;
+        window.cloudStore.teacherTabRole = function () {
+          try { return sessionStorage.getItem('ict_tab_role') || ''; } catch (e) { return ''; }
+        };
+        window.cloudStore.setTeacherTab = function (on) {
+          try { if (on) sessionStorage.setItem('ict_tab_role', 'teacher'); else sessionStorage.removeItem('ict_tab_role'); } catch (e) { }
+        };
+        window.cloudStore.useTeacherTab = function () {
+          if (!teacherAuth || !teacherDb) return false;
+          window.cloudStore.auth = teacherAuth;
+          window.cloudStore.db = teacherDb;
+          return true;
+        };
+        /* لو التاب ده كان تاب معلم قبل التحديث، بنرجّعه معلم فورًا */
+        if (teacherAuth && teacherDb && window.cloudStore.teacherTabRole() === 'teacher') {
+          window.cloudStore.auth = teacherAuth;
+          window.cloudStore.db = teacherDb;
+        }
         window.cloudStore.firebaseConfig = activeConfig;
         window.cloudStore.ready = true;
         window.cloudStore.mode = 'cloud';

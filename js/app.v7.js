@@ -750,7 +750,10 @@
             if (appState.currentUser || appState.isTeacherMode) return;
             const email = String(user.email || '').toLowerCase();
             if (email === TEACHER_EMAIL) {
-              applyTeacherSession();
+              /* وضع المعلم للتاب اللي اتعمل فيه دخول المعلم بس — مش لكل تابات المتصفح */
+              let role = '';
+              try { role = sessionStorage.getItem('ict_tab_role') || ''; } catch (eR) { }
+              if (role === 'teacher') applyTeacherSession();
               return;
             }
             const key = user.uid;
@@ -1541,8 +1544,11 @@
         return;
       }
       try {
+        /* دخول المعلم بيتم على نسخة التاب نفسه (sessionStorage)، فمش بيأثر على تاب الطالب */
+        try { if (cs.setTeacherTab) cs.setTeacherTab(true); if (cs.useTeacherTab) cs.useTeacherTab(); } catch (eT) { }
         await cs.signInWithEmailAndPassword(cs.auth, TEACHER_EMAIL, pass);
       } catch (err) {
+        try { if (cs.setTeacherTab) cs.setTeacherTab(false); } catch (eT2) { }
         showAuthFeedback('كلمة مرور المعلم غير صحيحة.');
         return;
       }
@@ -1566,6 +1572,7 @@
     function logoutUser() {
       const cs = window.cloudStore;
       if (cs && cs.auth) { try { cs.signOut(cs.auth); } catch (e) {} }
+      try { if (cs && cs.setTeacherTab) cs.setTeacherTab(false); } catch (e) {}
       if (teacherUnsubscribe) { try { teacherUnsubscribe(); } catch (e) {} teacherUnsubscribe = null; }
       if (regCodesUnsubscribe) { try { regCodesUnsubscribe(); } catch (e) {} regCodesUnsubscribe = null; regCodesRegistry = {}; }
       stopTermListener();
