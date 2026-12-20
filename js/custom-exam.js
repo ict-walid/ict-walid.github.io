@@ -340,7 +340,7 @@
   }
   function cardHtml() {
     return '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🧩 امتحان مخصص</h3>' +
-      '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">اختار القسم والوحدة والدروس، وحدد عدد الأسئلة ونوعها — وتطلعلك ورقة جاهزة (Word قابل للتعديل أو طباعة/PDF) من بنك الأسئلة الحقيقي، مع اختيار مفتاح الإجابة.</div>' +
+      '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">اختار القسم والوحدة والدروس، واكتب عدد الأسئلة اللي عايزها من كل نوع (مقالي / اختيار من متعدد / صح وخطأ) — وتطلعلك ورقة جاهزة (Word قابل للتعديل أو طباعة/PDF) من بنك الأسئلة الحقيقي، مع اختيار مفتاح الإجابة.</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">القسم' +
       '<select id="cxm-section" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold">' +
