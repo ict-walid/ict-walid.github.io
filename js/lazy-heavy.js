@@ -40,7 +40,7 @@
     'js/answers-view.js?v=27',
     'js/grades-export.js?v=5',
     'js/prep3/p3-gate-admin.js?v=22',
-    'js/teacher-insights.js?v=4'
+    'js/teacher-insights.js?v=5'
   ];
   var teacherDone = false;
   function needTeacher() {
@@ -51,12 +51,7 @@
     });
   }
   function isTeacherOn() {
-    try { if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true; } catch (e) {}
-    try {
-      var el = document.getElementById('td-students-list');
-      if (el) { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!r || r.width > 0 || r.height > 0) return true; }
-    } catch (e) {}
-    return false;
+    try { return !!(typeof appState !== 'undefined' && appState && appState.isTeacherMode); } catch (e) { return false; }
   }
 
   /* بنك الأسئلة */

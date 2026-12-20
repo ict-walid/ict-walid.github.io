@@ -73,12 +73,7 @@
   }
 
   function isTeacher() {
-    try {
-      if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true;
-      var el = document.getElementById('td-students-list');
-      if (el) { var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!r || r.width > 0 || r.height > 0) return true; }
-      return !!document.getElementById('rc-list');
-    } catch (e) { return false; }
+    try { return !!(typeof appState !== 'undefined' && appState && appState.isTeacherMode); } catch (e) { return false; }
   }
   function cs() { var c = window.cloudStore; return (c && c.ready && c.db) ? c : null; }
   function tokenP() {
