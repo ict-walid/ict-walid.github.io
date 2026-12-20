@@ -297,7 +297,17 @@
     if (ST.busy) return;
     if (!force && ST.rows && ST.rows.length && (Date.now() - ST.at) < 60000) { paint(); return; }
     var c = cs();
-    if (!c || !c.auth || !c.auth.currentUser) { ST.err = 'لازم تكون داخل بحساب المعلم.'; ST.rows = ST.rows || []; paint(); return; }
+    if (!c || !c.auth || !c.auth.currentUser) {
+      /* الجلسة بتتفتح بعد رسم اللوحة بشوية — بنستنى بدل ما نطلع رسالة على طول */
+      if ((ST.aty || 0) < 12) {
+        ST.aty = (ST.aty || 0) + 1; ST.busy = false;
+        setTimeout(function () { refresh(true); }, 2500);
+        if (!ST.rows) { ST.rows = []; ST.note = 'بنجهّز الجلسة…'; }
+        paint(); return;
+      }
+      ST.err = 'لازم تكون داخل بحساب المعلم.'; ST.rows = ST.rows || []; paint(); return;
+    }
+    ST.aty = 0;
     ST.busy = true; ST.err = ''; ST.note = ''; paint();
     var jobs = [];
     if (ST.mat === 't2') {
