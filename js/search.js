@@ -110,13 +110,18 @@
   function search(q) {
     var words = norm(q).split(/\s+/).filter(function (w) { return w.length > 1 || /[0-9a-z]/.test(w); });
     if (!words.length) return [];
+    /* «ال» في أول الكلمة مش شرط: «الخوارزمية» لازم تلاقي «خوارزمية» والعكس */
+    var alts = words.map(function (w) {
+      var a = [w];
+      if (w.length > 4 && w.indexOf('ال') === 0) a.push(w.slice(2));
+      return a;
+    });
+    function hitIn(text, list) { for (var i = 0; i < list.length; i++) { if (text.indexOf(list[i]) >= 0) return true; } return false; }
     var out = [];
     (IDX || []).forEach(function (it) {
-      var ok = true;
-      for (var i = 0; i < words.length; i++) { if (it.text.indexOf(words[i]) < 0) { ok = false; break; } }
-      if (!ok) return;
+      for (var i = 0; i < alts.length; i++) { if (!hitIn(it.text, alts[i])) return; }
       var score = 0, tt = norm(it.title);
-      for (var j = 0; j < words.length; j++) { if (tt.indexOf(words[j]) >= 0) score += 10; }
+      for (var j = 0; j < alts.length; j++) { if (hitIn(tt, alts[j])) score += 10; }
       if (it.k === 'lesson') score += 3; else if (it.k === 'term') score += 2;
       out.push({ it: it, s: score });
     });
