@@ -175,18 +175,20 @@
 
   /* ---------- بناء الورقة ---------- */
   function build() {
-    var ids = selectedIds();
-    if (!ids.length) return Promise.reject(new Error('no_lessons'));
     var n = Math.max(1, Math.min(200, Number(S.count) || 20));
     var withKey = !!S.key;
+    /* تالتة إعدادي بياناتها بتتحمّل عند الحاجة، فبنحمّلها قبل ما نعرف الدروس */
     var prep = (S.section === 'p3')
       ? X().loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function (ok) {
         if (!ok || !window.PREP3) throw new Error('p3_data');
-        return p3Pool(ids, S.type);
+        return true;
       })
-      : Promise.resolve(t1Pool(ids, S.type));
+      : Promise.resolve(true);
 
-    return prep.then(function (pool) {
+    return prep.then(function () {
+      var ids = selectedIds();
+      if (!ids.length) throw new Error('no_lessons');
+      var pool = (S.section === 'p3') ? p3Pool(ids, S.type) : t1Pool(ids, S.type);
       if (!pool.length) throw new Error(S.type === 'essay' && S.section === 'p3' ? 'p3_no_essay' : 'empty_pool');
       var picked = shuffle(pool.slice()).slice(0, Math.min(n, pool.length));
       /* الموضوعي الأول وبعده المقالي — نفس ترتيب ورقة الامتحان */
@@ -342,6 +344,12 @@
       S.section = this.value; S.unit = '1'; resetLessons();
       var u = document.getElementById('cxm-unit'); if (u) u.innerHTML = unitOptions();
       paintLessons();
+      if (S.section === 'p3' && X()) {
+        X().loadScriptOnce('data/prep3-data.js?v=1', 'PREP3').then(function () {
+          var u2 = document.getElementById('cxm-unit'); if (u2) u2.innerHTML = unitOptions();
+          paintLessons();
+        }, function () { });
+      }
     });
     var un = document.getElementById('cxm-unit');
     if (un) un.addEventListener('change', function () { S.unit = this.value; resetLessons(); paintLessons(); });
