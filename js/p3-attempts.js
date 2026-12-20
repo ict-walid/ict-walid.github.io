@@ -37,7 +37,18 @@
     var d = new Date(Number(ts) || 0);
     if (!d.getTime()) return '—';
     try {
-      return d.toLocaleString('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      var q = new Date(d.getTime() + 0); /* توقيت القاهرة */
+      var f = null;
+      try {
+        f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      } catch (e) { f = null; }
+      if (f) {
+        var parts = {};
+        f.formatToParts(d).forEach(function (x) { parts[x.type] = x.value; });
+        return (parts.day || '') + '/' + (parts.month || '') + '/' + (parts.year || '') + ' ' + (parts.hour || '') + ':' + (parts.minute || '');
+      }
+      return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
     } catch (e) {
       var p = function (n) { return (n < 10 ? '0' : '') + n; };
       return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
@@ -103,7 +114,7 @@
         var p = pct(r.r, r.t);
         html += '<tr><td class="p3a-name">' + (r.n ? esc(r.n) : '<span style="color:#94a3b8">من غير اسم</span>') + '</td>' +
           '<td class="p3a-dev">#' + esc(r.d || '—') + '</td>' +
-          '<td><span class="p3a-sc">' + esc(r.r) + ' / ' + esc(r.t) + '</span><span class="p3a-pc ' + (p >= 50 ? 'p3a-ok' : 'p3a-bad') + '">' + p + '%</span></td>' +
+          '<td><span class="p3a-sc" dir="ltr">' + esc(r.r) + ' / ' + esc(r.t) + '</span><span class="p3a-pc ' + (p >= 50 ? 'p3a-ok' : 'p3a-bad') + '">' + p + '%</span></td>' +
           '<td style="font-size:12px;color:#475569;white-space:nowrap">' + when(r.at) + '</td></tr>';
       });
       html += '</tbody></table></div>';
