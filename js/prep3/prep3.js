@@ -432,6 +432,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (cssDone) return; cssDone = true;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + '../../css/prep3.css?v=23'; document.head.appendChild(l);
   }
+  /* اسم الطالب (اختياري): بيتحفظ على الجهاز وبيتبعت مع تسليم الامتحان الشامل بس،
+     عشان المعلم يعرف مين حل. القسم فاضل مفتوح من غير تسجيل. */
+  function p3name() { try { return String(localStorage.getItem('p3name') || '').slice(0, 40); } catch (e) { return ''; } }
+  function p3setName(v) { try { var s = String(v || '').trim().slice(0, 40); if (s) localStorage.setItem('p3name', s); else localStorage.removeItem('p3name'); } catch (e) { } }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p3_' + k)); localStorage.setItem('p3_' + k, JSON.stringify(v)); } catch (e) { } }
   function srcTag() { try { return (new URLSearchParams(location.search).get('src') || 'direct').slice(0, 20); } catch (e) { return 'direct'; } }
   function lessonUrl(id) { return SITE + '#prep3/' + id; }
@@ -1187,7 +1191,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!SERVER) { done = true; stopTick(); saveEx(); draw(); return; }
       sending = true;
       var items = qs.map(function (it, i) { return { lesson: it.l.id, kind: it.t, i: it.qi, v: ans[i] }; });
-      srv('exam', { items: items }).then(function (d) {
+      srv('exam', { items: items, name: p3name() }).then(function (d) {
         if (d && d.error === 'rate') { sending = false; stopTick(); draw(); rateNote(); return; }
         if (d && d.ok && d.results) { exRes = d.results; exRight = (typeof d.right === 'number' ? d.right : null); exTotal = (typeof d.total === 'number' ? d.total : null); sending = false; done = true; stopTick(); saveEx(); if (d.graded !== false) pullLast(); draw(); return; }
         /* مفيش نتائج من السيرفر: بنسيب الامتحان مفتوح بدل ما يتقفل من غير تصحيح */
@@ -1214,6 +1218,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var h = top('exam') + '<main class="p3-wrap">';
       h += '<section class="p3-lh"><div><span class="p3-pill">امتحان شامل</span><h2>امتحان تالتة إعدادي الشامل</h2><small>' + n2a(qs.length) + ' سؤال من كل الدروس • ' + n2a(SECS / 60) + ' دقيقة</small></div>';
       h += '<div id="p3ex-t" style="font-weight:800;font-size:17px;color:#0d9488;white-space:nowrap">⏱ ' + mmss(left) + '</div></section>';
+      /* اسم اختياري: بيتبعت مع التسليم عشان المعلم يشوف مين حل (مش شرط للتسليم) */
+      if (!done) h += '<div class="p3-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="p3ex-name" style="font-weight:800;font-size:13px">اسمك (اختياري)</label><input id="p3ex-name" maxlength="40" value="' + esc(p3name()) + '" placeholder="اكتب اسمك علشان المعلم يعرف مين حل" style="flex:1 1 12rem;padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-weight:700;font-size:13px;background:transparent;color:inherit"></div>';
       var exSvNow = p3SrvExam();
       var exLast = exSvNow ? { r: exSvNow.right, t: exSvNow.total } : (EX_SRV && EX_SRV.last ? { r: EX_SRV.last.r, t: EX_SRV.last.t } : null);
       if (exLast) {
@@ -1266,6 +1272,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         }
         grade();
       };
+      var nmIn = r.querySelector('#p3ex-name');
+      if (nmIn) nmIn.oninput = function () { p3setName(nmIn.value); };
       if (!done) {
         r.querySelectorAll('[data-ex]').forEach(function (b) {
           b.onclick = function () {
