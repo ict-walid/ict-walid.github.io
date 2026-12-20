@@ -352,11 +352,11 @@
       '<div id="cxm-lessons" class="flex flex-wrap gap-2">' + lessonChips() + '</div></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد الأسئلة المقالية' +
-      '<input id="cxm-essay" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.essay) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<input id="cxm-essay" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.essay) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة الاختيار من متعدد' +
-      '<input id="cxm-mcq" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.mcq) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<input id="cxm-mcq" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.mcq) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة صح وخطأ' +
-      '<input id="cxm-tf" type="number" inputmode="numeric" min="0" max="200" placeholder="0" value="' + num(S.counts.tf) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
+      '<input id="cxm-tf" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.tf) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '</div>' +
       '<label class="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200"><input type="checkbox" id="cxm-key" class="w-4 h-4" checked> ضمّن مفتاح الإجابة</label>' +
       '<div id="cxm-avail" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></div>' +
