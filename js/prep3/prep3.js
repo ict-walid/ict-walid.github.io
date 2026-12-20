@@ -1054,7 +1054,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     curKey = '';
     var r = mount(), L = D().lessons, h = top('home') + '<main class="p3-wrap">';
     h += termBar(1);
-    h += '<section class="p3-hero"><div class="p3-hero-body"><div class="p3-hero-top"><span class="p3-pill lt">مجانًا وبدون تسجيل</span><img class="p3-hero-thumb" src="' + IMG_COVER + '" alt="غلاف مذكرة تكنولوجيا المعلومات والاتصالات للصف الثالث الإعدادي"></div><h1>تالتة إعدادي — تكنولوجيا المعلومات والاتصالات</h1><p>مذكرة كاملة من إعداد م/ وليد محمود، وأسئلة صح وغلط واختيار من متعدد من كتاب الوزارة بتتصحح فورًا، وأسئلة مقالية بإجابات نموذجية.</p>';
+    h += '<section class="p3-hero"><div class="p3-hero-body"><div class="p3-hero-top"><span class="p3-pill lt">مجانًا وبدون تسجيل</span></div><h1>تالتة إعدادي — تكنولوجيا المعلومات والاتصالات</h1><p>مذكرة كاملة من إعداد م/ وليد محمود، وأسئلة صح وغلط واختيار من متعدد من كتاب الوزارة بتتصحح فورًا، وأسئلة مقالية بإجابات نموذجية.</p>';
     h += '<div class="p3-btns"><a class="p3-btn pri" href="' + NOTE_PDF + '" download>تحميل المذكرة PDF</a><a class="p3-btn grn" href="#prep3/exam">امتحان شامل</a><button class="p3-btn ghost" data-mist="">📕 أخطائي</button><button class="p3-btn ghost" data-share="">شارك الصفحة</button><a class="p3-btn ghost" href="' + SITE + '#login">الرجوع لصفحة تسجيل الدخول</a></div></div></section>';
     h += '<div id="p3-prog-slot">' + progSection() + '</div>';
     h += lessonMap(L);
