@@ -1,28 +1,66 @@
 {
   "id": "/",
-  "name": "منصة مستر وليد محمود — برمجة وذكاء اصطناعي",
-  "short_name": "منصة وليد محمود",
+  "name": "منصة مستر وليد محمود",
+  "short_name": "منصة مستر وليد محمود",
   "description": "منصة مستر وليد محمود: شرح البرمجة والذكاء الاصطناعي وتكنولوجيا المعلومات، أسئلة وامتحانات شاملة، قاموس مصطلحات ومختبر تفاعلي لتانية بكالوريا وتالتة إعدادي.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#F8FAFC",
   "theme_color": "#1E3A8A",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "prefer_related_applications": false,
   "icons": [
-    { "src": "/img/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/img/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/img/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "الشرح التفاعلي", "short_name": "الشرح", "url": "/#t1/lessons/1-1" },
-    { "name": "الأسئلة والاختبار", "short_name": "الاختبار", "url": "/#t1/exam/1" },
-    { "name": "تالتة إعدادي", "short_name": "تالتة إعدادي", "url": "/#prep3" }
+    {
+      "name": "الشرح التفاعلي",
+      "short_name": "الشرح",
+      "url": "/#t1/lessons/1-1"
+    },
+    {
+      "name": "الأسئلة والاختبار",
+      "short_name": "الاختبار",
+      "url": "/#t1/exam/1"
+    },
+    {
+      "name": "تالتة إعدادي",
+      "short_name": "تالتة إعدادي",
+      "url": "/#prep3"
+    }
   ]
 }
