@@ -25,6 +25,8 @@
   function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  /* جمع عربي سليم: ١ درس، ٢ درسين، ٣–١٠ دروس، ١١+ درس */
+  function word(n) { if (n === 1) return 'درس'; if (n === 2) return 'درسين'; if (n >= 3 && n <= 10) return 'دروس'; return 'درس'; }
 
   /* درجات الشامل من السيرفر (نفس اللي اللوحة والطالب بيقروا منه) */
   function srvUnits(u) {
@@ -44,7 +46,7 @@
     });
     var rem = Math.max(0, total - doneN);
     if (rem > 0) {
-      out.push({ id: 'lessons', ver: 'v' + rem, icon: '📘', title: 'فاضلك ' + rem + (rem === 1 ? ' درس' : ' دروس'), sub: 'كمّل من المكان اللي وقفت عنده.', act: function () { try { switchTab('lessons'); } catch (e) { } } });
+      out.push({ id: 'lessons', ver: 'v' + rem, icon: '📘', title: 'فاضلك ' + rem + ' ' + word(rem), sub: 'كمّل من المكان اللي وقفت عنده.', act: function () { try { switchTab('lessons'); } catch (e) { } } });
     }
     var su = srvUnits(u);
     var logs = (u.cx && u.cx.examLog) || u.examLog || {};
