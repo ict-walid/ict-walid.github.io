@@ -117,7 +117,8 @@
       '#inst-mobile-bar .t{font-size:11.5px;font-weight:800;color:#1e3a8a}' +
       '#inst-mobile-bar .b{border:0;background:#1d4ed8;color:#fff;font-weight:800;font-size:11px;padding:5px 10px;border-radius:999px}' +
       '#inst-mobile-bar .x{border:0;background:transparent;color:#64748b;font-size:14px;padding:2px 4px}' +
-      'html.dark #inst-mobile-bar{background:#0f172a;border-top-color:#1e293b}html.dark #inst-mobile-bar .t{color:#bfdbfe}';
+      'html.dark #inst-mobile-bar{background:#0f172a;border-top-color:#1e293b}html.dark #inst-mobile-bar .t{color:#bfdbfe}' +
+      '@media (min-width:1024px){#inst-mobile-bar{display:none!important}}';
     document.head.appendChild(s);
   }
   function paint() {

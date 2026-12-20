@@ -58,7 +58,7 @@
     } catch (e) { }
     if (!out.length) {
       try {
-        var U = window.T1_EXAM_UNITS || {};
+        var U = (typeof T1_EXAM_UNITS !== 'undefined') ? T1_EXAM_UNITS : {};
         Object.keys(U).forEach(function (u) {
           U[u].forEach(function (id) { out.push({ id: id, unit: Number(u), title: '', num: Number(String(id).split('-')[1]) || 0 }); });
         });
@@ -97,9 +97,12 @@
   }
 
   /* ---------- تجميع الأسئلة ---------- */
+  /* بنك الأسئلة معرّف بـ const في ملف البيانات، فمش على window —
+     لازم نقراه بالاسم زي باقي الملفات */
+  function t1Bank() { try { return (typeof T1_QUESTIONS !== 'undefined') ? T1_QUESTIONS : {}; } catch (e) { return {}; } }
   function t1Pool(ids, type) {
     var out = [];
-    var Q = window.T1_QUESTIONS || {};
+    var Q = t1Bank();
     ids.forEach(function (lid) {
       (Q[lid] || []).forEach(function (q, i) {
         var isMcq = q && q.qtype === 'موضوعي' && q.mcq && q.mcq.opts && q.mcq.opts.length;
@@ -385,4 +388,7 @@
     if (document.hidden) return;
     mount();
   }, 1500);
+
+  /* للاختبار السريع من برّه (نفس المسار اللي الزرار بيستخدمه) */
+  window.ictCustomExam = { build: build, pool: function () { return S.section === 'p3' ? p3Pool(selectedIds(), S.type) : t1Pool(selectedIds(), S.type); }, state: S };
 })();

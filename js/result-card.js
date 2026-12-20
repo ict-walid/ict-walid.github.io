@@ -239,4 +239,6 @@
     if (document.hidden) return;
     try { addButton(); } catch (e) { }
   }, 2000);
+
+  window.ictResultCard = { modal: modal, draw: draw, addButton: addButton };
 })();
