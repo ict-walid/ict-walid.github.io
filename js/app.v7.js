@@ -3863,6 +3863,9 @@
         const type = String.fromCharCode(u8[off + 4], u8[off + 5], u8[off + 6], u8[off + 7]);
         if (size === 0) { out.push({ type, start: off, size: u8.length - off }); off = u8.length; break; }
         if (size < 8) break;
+        /* صندوق لسه ما وصلش كامل (القطعة بتقطع في نصه): نستنى القطعة اللي بعده
+           بدل ما نحسبه كامل — من غير السطر ده كان التقطيع بيضيع والعرض بيقف عند أول جزء. */
+        if (off + size > u8.length) break;
         out.push({ type, start: off, size });
         off += size;
       }
