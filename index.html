@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '314';
+  var BUILD = '315';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1531,19 +1531,20 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     if (s && (s.currentUser || s.isTeacherMode)) return true;
     try {
       if (sessionStorage.getItem('ict_sess_kind') || sessionStorage.getItem('ict_sess_hint')) return true;
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('firebase:authUser:') === 0) return true;
-      }
     } catch (e) { }
-    return false;
+    var lo = document.getElementById('header-logout-btn');
+    return !!(lo && !lo.classList.contains('hidden') && lo.offsetParent !== null);
   }
 
   function termBar() {
     var tb = document.getElementById('term-bar');
     if (!tb) return;
     var s = null; try { s = window.appState || null; } catch (e) { }
-    if (!ictSignedIn()) return; /* الزائر: التطبيق يتحكم في الإخفاء */
+    if (!ictSignedIn()) { /* الزائر: الشريط يختفي مهما عمل التطبيق */
+      if (!tb.classList.contains('hidden')) tb.classList.add('hidden');
+      tb.style.display = 'none';
+      return;
+    }
     if (tb.classList.contains('hidden')) tb.classList.remove('hidden');
     if (tb.style.display === 'none') tb.style.display = '';
     if (tb.classList.contains('grid-cols-1')) { tb.classList.remove('grid-cols-1'); tb.classList.add('grid-cols-2'); }
