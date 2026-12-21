@@ -128,9 +128,10 @@
         window.__ictReplayFinish = true;
         /* النتيجة المحفوظة بتترجع الأول — أسرع وأضمن من إعادة حساب */
         var rb0 = document.getElementById('exam-result');
-        if (replay.html && rb0 && !String(rb0.innerHTML || '').trim()) {
+        var rHtml = replay.html || replay.resultHtml || '';
+        if (rHtml && rb0 && !String(rb0.innerHTML || '').trim()) {
           try {
-            rb0.innerHTML = replay.html;
+            rb0.innerHTML = rHtml;
             rb0.classList.remove('hidden');
             var nbR = document.getElementById('ex-new-' + u); if (nbR) nbR.classList.add('hidden');
             var fbR = document.getElementById('ex-finish-' + u); if (fbR) fbR.classList.add('hidden');
