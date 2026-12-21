@@ -254,7 +254,7 @@
           if (e.n) h += '<div class="mst-n">' + esc(e.n) + '</div>';
           h += '<div class="mst-meta"><span class="mst-chip">' + (e.src === 'exam' ? 'امتحان' : 'درس') + '</span>' +
             (e.lt ? '<span class="mst-chip">' + esc(e.lt) + '</span>' : '') +
-            (e.l ? '<a class="mst-chip" style="text-decoration:none" href="' + (e.g === 'p3' ? '#prep3/' + esc(e.l) : '#lesson/' + esc(e.l)) + '">افتح الدرس ›</a>' : '') +
+            (e.l ? '<a class="mst-chip" style="text-decoration:none" href="' + (e.g === 'p3' ? '#prep3/' + esc(e.l) : '#t1/lessons/' + esc(e.l)) + '">افتح الدرس ›</a>' : '') +
             '</div></div>';
         });
       });
@@ -430,6 +430,8 @@
   document.addEventListener('click', function (e) {
     if (!OVER) return;
     var t = e.target;
+    /* «✕ رجوع» بيتعامل معاه هنا (delegation) — أضمن من onclick على الزرار */
+    if (t && t.closest && t.closest('.mst-x')) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) { } try { close(); } catch (e1) { } return; }
     if (t && t.closest && (t.closest('.mst-c') || t.closest('.mst-h'))) return;
     /* الضغطة على خلفية البانل بتتقفل، وبنمرّرها للعنصر اللي تحتها
        (شريط التنقّل مثلًا) عشان الطالب يروح للتاب اللي داس عليه مش للرئيسية */
