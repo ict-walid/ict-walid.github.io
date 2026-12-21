@@ -38,16 +38,38 @@
     } catch (e) { }
   }
   /* أسئلة اختيار من متعدد اللي إجابتها الصحيحة معروفة */
+  /* أسئلة الاختيار من متعدد: اللي إجابته معروفة على الجهاز بيتصحح محليًا،
+     والباقي بيتصحح على السيرفر (أكشن vq.answer) من غير ما أي مفتاح ينزل للواجهة. */
+  var SERVER = String(window.SERVER_URL || '').replace(/\/+$/, '');
+  var srvOk = 0, srvBad = 0;
   function bank() {
     var l = lesson();
     if (!l || !l.mcq) return [];
     var out = [];
     (l.mcq || []).forEach(function (q, i) {
       if (!q || !q.q || !q.o || q.o.length < 2) return;
-      if (q.a === undefined || q.a === null) return;
-      out.push({ i: i, q: q });
+      if (q.o.length < 4) return;
+      var known = (q.a !== undefined && q.a !== null);
+      if (!known && !SERVER) return;
+      if (!known && srvBad >= 2 && !srvOk) return;   /* السيرفر مش بيعرف يصحح → منوقفش الطالب */
+      out.push({ i: i, q: q, known: known });
     });
     return out;
+  }
+  function post(body) {
+    if (!SERVER) return Promise.reject(new Error('no_server'));
+    body.sb = 'sync';
+    body.action = 'progress';
+    try { var pc = localStorage.getItem('p3code'); if (pc) body.code = pc; } catch (e) { }
+    try { var d = localStorage.getItem('ict_assess_dev'); if (d) body.dev = String(d).slice(0, 40); } catch (e) { }
+    return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  function askServer(lessonId, qi, pick) {
+    return post({ vq: 'answer', lesson: lessonId, qi: qi, pick: pick }).then(function (j) {
+      if (j && j.ok) { srvOk++; return j; }
+      srvBad++;
+      return null;
+    }).catch(function () { srvBad++; return null; });
   }
   function pushMistake(l, q) {
     try {
@@ -97,7 +119,7 @@
     var b = bank(); if (!b.length) return false;
     var pick = b[(spotIdx * 2) % b.length];
     var q = pick.q;
-    state = { video: video, q: q, answered: false, spot: spotIdx, lesson: l };
+    state = { video: video, q: q, qi: pick.i, answered: false, spot: spotIdx, lesson: l };
     style();
     var el = document.getElementById(OVER);
     if (!el) { el = document.createElement('div'); el.id = OVER; document.body.appendChild(el); }
@@ -116,7 +138,32 @@
   function answer(i) {
     if (!state || state.answered) return;
     var q = state.q, ok = (i === Number(q.a));
+    if (q.a === undefined || q.a === null) {
+      /* مفيش مفتاح على الجهاز: بنسأل السيرفر، والزرار بيتقفل لحد ما يرد */
+      state.answered = true;
+      var el0 = document.getElementById(OVER);
+      if (el0) el0.querySelectorAll('button.vq-o').forEach(function (b) { b.disabled = true; });
+      var res0 = document.getElementById('vq-res');
+      if (res0) { res0.textContent = 'بنصحح…'; res0.style.color = '#0f766e'; }
+      askServer(state.lesson.id, state.qi, i).then(function (j) {
+        if (!j) { finishAnswer(i, null); return; }
+        q.a = Number(j.correctIndex);
+        finishAnswer(i, !!j.correct);
+      });
+      return;
+    }
     state.answered = true;
+    finishAnswer(i, ok);
+  }
+  function finishAnswer(i, ok) {
+    var q = state.q;
+    if (ok === null || ok === undefined) {
+      var el1 = document.getElementById(OVER);
+      if (el1) el1.remove();
+      var v1 = state.video; state = null;
+      if (v1) { try { v1.play(); } catch (e) { } }
+      return;
+    }
     var el = document.getElementById(OVER);
     if (!el) return;
     el.querySelectorAll('button.vq-o').forEach(function (b) {
