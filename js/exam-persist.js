@@ -168,11 +168,9 @@
             if (ex && !ex.pending && ex.list && ex.list.length) {
               clearInterval(iv);
               var want = 't1-exam-' + uu;
-              if (appState.selectedLessonId !== want) {
-                appState.selectedLessonId = want;
-                if (appState.activeTab !== 'lessons') switchTab('lessons');
-                renderLessonExplorer();
-              }
+              appState.selectedLessonId = want;
+              if (appState.activeTab !== 'lessons') switchTab('lessons');
+              renderLessonExplorer();
             } else if (tries > 25) clearInterval(iv);
           } catch (e) { clearInterval(iv); }
         }, 200);
