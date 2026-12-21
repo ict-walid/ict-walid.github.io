@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '309';
+  var BUILD = '310';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1215,7 +1215,11 @@
   <script src="data/t1-exams.v3.js?v=19"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
-<style>html.auth-pending #auth-portal-section{display:none!important}</style>
+<style>html.auth-pending #auth-portal-section{display:none!important}
+/* كروت الدخول معتمة 100% — مفيش نص بيبان من وراها */
+#auth-portal-section form{background:#ffffff!important;border-radius:1rem}
+html.dark #auth-portal-section form{background:#1e293b!important}
+</style>
 <script>
 (function () {
   var d = document.documentElement;
