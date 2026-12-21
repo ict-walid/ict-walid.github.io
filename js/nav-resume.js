@@ -48,7 +48,10 @@
        عشان Ctrl+F5 في وضع المعاينة مايضيّعش شغل وليد.
      */
     try { sessionStorage.removeItem(KEY); } catch (e) {} /* تقدّم حساب المعاينة (PKEY) بيفضل بعد الخروج عشان Ctrl+F5 مايضيّعوش */
-    return origLogout.apply(this, arguments);
+    var rr = origLogout.apply(this, arguments);
+    /* بعد الخروج مفيش طالب: رقم «إنجازك» مينفعش يفضل رقم آخر طالب دخل */
+    try { clearStudentProgress(); } catch (e2) { }
+    return rr;
   };
   /* معاينة المعلم: حفظ التقدم المحلي واستعادته */
   var PKEY = 'ict_prevprog_v1';
