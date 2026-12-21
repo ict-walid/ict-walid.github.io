@@ -210,7 +210,7 @@
     h += P('منصة مستر وليد محمود — برمجة وذكاء اصطناعي وتكنولوجيا المعلومات', { b: true, size: 24, align: 'center', after: 60 });
     h += P('ورقة الطالب — الإجابات والدرجات', { b: true, size: 32, align: 'center', color: '1D4ED8', after: 60 });
     h += P('الطالب: ' + data.name, { b: true, size: 26, after: 40 });
-    h += P('الصف: ' + data.grade + '    •    التاريخ: ' + new Date().toLocaleDateString('ar-EG'), { size: 22, after: 120 });
+    h += P('الصف: ' + data.grade + '    •    التاريخ: ' + new Date().toLocaleDateString('ar-EG-u-nu-latn'), { size: 22, after: 120 });
     h += P('ملخص الدرجات', { b: true, size: 26, shade: 'E2E8F0', after: 100, keep: true, border: true });
     summaryLines(data).forEach(function (t) { h += P(t, { size: 22, after: 40 }); });
     if (data.scope === 'summary') return h;
@@ -258,7 +258,7 @@
     h += '<div class="lg"><img src="/img/logo.png" alt=""></div>';
     h += '<h1>منصة مستر وليد محمود — برمجة وذكاء اصطناعي وتكنولوجيا المعلومات</h1>';
     h += '<h2>ورقة الطالب — الإجابات والدرجات</h2>';
-    h += '<div class="meta"><span>الطالب: ' + esc(data.name) + '</span><span>الصف: ' + esc(data.grade) + '</span><span>' + esc(new Date().toLocaleDateString('ar-EG')) + '</span></div>';
+    h += '<div class="meta"><span>الطالب: ' + esc(data.name) + '</span><span>الصف: ' + esc(data.grade) + '</span><span>' + esc(new Date().toLocaleDateString('ar-EG-u-nu-latn')) + '</span></div>';
     h += '<div class="sum">' + summaryLines(data).map(function (t) { return esc(t); }).join('<br>') + '</div>';
     if (data.scope !== 'summary') {
       data.sections.forEach(function (sec) {
