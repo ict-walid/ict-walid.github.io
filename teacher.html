@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '307';
+  var BUILD = '308';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -515,6 +515,7 @@
             </label>
             <div class="relative">
               <input                 type="password"
+                autocomplete="new-password"
                 id="teacher-passcode"
                 required
                 placeholder="أدخل كلمة مرور المعلم"
@@ -1219,6 +1220,16 @@
     } catch (e) { }
   }, 200);
   setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
+  /* جلسة موجودة (معلم أو معاينة)؟ كارت كلمة المرور يختفي فورًا ومهما حصل */
+  function hidePortal() {
+    var s = null; try { s = window.appState; } catch (e) { }
+    if (!s) return;
+    if (!(s.currentUser || s.isTeacherMode)) return;
+    var p = document.getElementById('auth-portal-section');
+    if (p && !p.classList.contains('hidden')) p.classList.add('hidden');
+  }
+  setInterval(hidePortal, 400);
+  try { new MutationObserver(hidePortal).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true }); } catch (e) { }
   /* لو فيه جلسة صالحة: بوابة الدخول تتخفي مهما حصل (طلب فشل/اتأخر) */
   setInterval(function () {
     if (session()) d.classList.add('auth-pending');
