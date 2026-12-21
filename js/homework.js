@@ -166,6 +166,10 @@
     if (!mine.length) {
       if (!known()) return '';
       var top0 = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>';
+      /* «rate» رد السيرفر لما النداء يتكرر بسرعة — ده مش عطل، فبنعرض حالة «لسه مفيش واجب» */
+      if (D.err && String(D.err) === 'rate') {
+        return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
+      }
       if (D.err) {
         return top0 + '<div class="hw-note" style="margin-top:6px">مش قادر أجيب واجبك دلوقتي (' + String(D.err) + ') — ' +
           '<button type="button" data-hw-retry="1" style="border:0;background:none;color:#0f766e;font-weight:900;cursor:pointer;padding:0;font:inherit">إعادة المحاولة</button></div>';
