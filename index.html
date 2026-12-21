@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '360';
+  var BUILD = '361';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1278,7 +1278,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/install-app.js?v=5" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/announce-card.js?v=5" defer></script>
-  <script src="js/mistakes.js?v=9" defer></script>
+  <script src="js/mistakes.js?v=10" defer></script>
   <script src="js/sw-reg.js?v=2" defer></script>
   <script src="js/search.js?v=7" defer></script>
 <script src="js/streak.js?v=8" defer></script>
@@ -1747,6 +1747,29 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   }
   setInterval(fix, 1500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
+</script>
+<script>
+/* كارت «نتيجة الاختبار الشامل» في الرئيسية: كان بيفضل «لم يُجرَ بعد» بعد تسليم شامل،
+   لأن الكارت بيقرا نتيجة امتحان الترم بس. هنا بنقرا أي درجة محفوظة على الجهاز/الحساب. */
+(function () {
+  'use strict';
+  function fix() {
+    try {
+      var el = document.getElementById('stat-exam');
+      if (!el) return;
+      if (String(el.textContent || '').indexOf('لم يُجرَ') === -1) return;
+      var best = null;
+      ['1', '2', '3', '4', 'term'].forEach(function (u) {
+        var c = null;
+        try { c = (typeof window.ictGradeCache === 'function') ? window.ictGradeCache(u) : null; } catch (e) { }
+        if (c && typeof c.s === 'number' && (!best || (c.t || 0) > (best.t || 0))) best = { s: c.s, n: c.n || 50, t: c.t || 0, u: u };
+      });
+      if (best) el.textContent = (Math.round(best.s * 10) / 10) + ' / ' + best.n;
+    } catch (e) { }
+  }
+  setInterval(fix, 2000);
+  window.addEventListener('hashchange', function () { setTimeout(fix, 500); });
 })();
 </script>
 </body>
