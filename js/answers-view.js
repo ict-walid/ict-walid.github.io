@@ -566,7 +566,12 @@
       '</details>' +
       (o.edit ? '<div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-200 dark:border-slate-600">' +
         '<span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">✏️ درجة المعلم</span>' +
-        '<input type="number" inputmode="decimal" min="0" max="' + o.edit.max + '" step="' + o.edit.step + '" value="' + o.edit.val + '" data-av-mark="' + esc(o.edit.key) + '" class="w-20 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-extrabold text-center text-slate-900 dark:text-white" />' +
+        /* الاقتراح الآلي (نسبة التغطية) مابيتكتبش جوه الخانة — الخانة فاضية والقيمة اقتراح رمادي،
+           عشان المعلم يفرّق بين درجة هو حفظها واقتراح النظام. */
+        (o.edit.edited
+          ? chip('محفوظ ✓', 'bg-emerald-100 text-emerald-900')
+          : chip('اقتراح آلي: ' + o.edit.val + ' ' + o.edit.unit + ' — مش محفوظ', 'bg-slate-200 text-slate-700')) +
+        '<input type="number" inputmode="decimal" min="0" max="' + o.edit.max + '" step="' + o.edit.step + '" value="' + (o.edit.edited ? o.edit.val : '') + '" placeholder="' + (o.edit.edited ? '' : o.edit.val) + '" data-av-mark="' + esc(o.edit.key) + '" class="w-20 px-2 py-1 rounded-lg border ' + (o.edit.edited ? 'border-emerald-400' : 'border-dashed border-slate-300') + ' dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-extrabold text-center text-slate-900 dark:text-white" />' +
         '<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">من ' + o.edit.max + ' ' + o.edit.unit + '</span>' +
         '<button type="button" data-av-save="' + esc(o.edit.key) + '" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">حفظ</button>' +
         (o.edit.edited ? '<button type="button" data-av-clear="' + esc(o.edit.key) + '" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">مسح التعديل</button>' : '') +
@@ -603,11 +608,15 @@
     var mw = mcqWrong(picks, L.id);
     var kr = keysReady();
     var savedAt = docSavedAt(S.uid);
+    /* إجمالي المقالي: مجموع الدرجات اللي المعلم حفظها فعلاً (مش الاقتراحات) */
+    var mkSum = 0, mkCnt = 0, mkAll = 0;
+    cards.forEach(function (c) { if (c.edit) { mkAll++; if (c.edit.edited) { mkSum += (parseFloat(c.edit.val) || 0); mkCnt++; } } });
     var head = '<div class="flex flex-wrap items-center gap-1.5">' +
       chip(!kr ? 'مفتاح التصحيح مش محمّل' : (ms.total ? 'درجة الاختياري: ' + ms.right + ' من ' + ms.total + (ms.ans < ms.total ? ' (حل ' + ms.ans + ')' : '') : 'مفيش بيانات محفوظة'), (!kr || !ms.total) ? 'bg-slate-200 text-slate-700' : (ms.ans && ms.right === ms.total ? 'bg-emerald-100 text-emerald-900' : 'bg-blue-100 text-blue-900')) +
       chip(!kr ? 'مفتاح التصحيح مش محمّل' : (L.essays.length ? 'إجابات مقالية: ' + answered + ' من ' + L.essays.length : 'مفيش بيانات محفوظة'), (!kr || !L.essays.length) ? 'bg-slate-200 text-slate-700' : (answered ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700')) +
       (savedAt ? chip('آخر حفظ: ' + fmtTime(savedAt), 'bg-slate-100 text-slate-700') : '') +
       (graded ? chip('متوسط التغطية: ' + pct(sumScore / graded), 'bg-teal-100 text-teal-900') : '') +
+      (mkCnt ? chip('📝 إجمالي المقالي: ' + (Math.round(mkSum * 100) / 100) + ' من ' + (mkAll * 100) + ' (مصحح ' + mkCnt + ' من ' + mkAll + ')', 'bg-indigo-100 text-indigo-900') : '') +
       '<button type="button" data-av-toggle="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">' + (S.onlyAnswered ? 'إظهار كل الأسئلة' : 'إظهار المُجابة فقط') + '</button>' +
       expandBtn() +
       (students().length > 1 ? '<button type="button" data-av-loadall="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">🔍 قارن مع كل الطلاب</button>' : '') +
