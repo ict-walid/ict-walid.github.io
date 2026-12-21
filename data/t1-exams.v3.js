@@ -14,6 +14,8 @@ const T1_EXAM_UNITS = {1:['1-1','1-2','1-3','1-4'],2:['2-1','2-2','2-3'],3:['3-1
 const T1_EXAM_UNIT_NAME = {1:'الوحدة الأولى',2:'الوحدة الثانية',3:'الوحدة الثالثة',4:'الوحدة الرابعة','term':'الترم الأول كامل'};
 window.__t1ex = window.__t1ex || {};
 
+/* تنضيف النص للمقارنة: بيشيل التشكيل ويوحّد الألف والياء والتاء المربوطة ويحوّل الأرقام العربي لإنجليزي،
+   عشان تصحيح المقالي يبقى عادل مهما كتب الطالب بأي شكل */
 function t1Norm(s) {
   return String(s || '')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -24,11 +26,13 @@ function t1Norm(s) {
     .replace(/\s+/g, ' ').trim();
 }
 const T1_STOP = new Set(['في','من','على','الي','عن','هذا','هذه','ذلك','التي','الذي','التى','هو','هي','ان','او','ثم','كما','مع','بين','عند','كل','ما','لا','قد','لم','كان','يكون','تكون','او','اي','به','بها','له','لها','ايضا','حيث','اذا','الى','هناك','فقط','بعد','قبل','خلال','وهو','وهي']);
+/* بيشيل السوابق واللواحق الشائعة من الكلمة (ال، و، ب، ات، ين...) عشان نقارن أصل الكلمة مش شكلها */
 function t1Stem(w) {
   w = w.replace(/^(وال|بال|لل|كال|فال)/, '').replace(/^(ال|و|ب|ل|ك|ف)(?=.{3,})/, '');
   w = w.replace(/(ات|ون|ين|ان|ها|هم|ه|ي|ا)$/, m => '');
   return w;
 }
+/* بيطلّع كلمات الإجابة المهمة بس: من غير كلمات الوقف زي (في، من، على) ولا الحروف المفردة */
 function t1Terms(s) {
   return t1Norm(s).split(' ').filter(w => w.length > 1 && !T1_STOP.has(w)).map(t1Stem).filter(w => w.length > 1);
 }
@@ -53,12 +57,15 @@ function t1Grade(student, model) {
   return {ok, cover, dice, matched};
 }
 
+/* بياخد عيّنة عشوائية من مصفوفة من غير ما يغيّر الأصل (خلط عشوائي وبعدين أول n عنصر) */
 function t1ShuffleSample(arr, n) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a.slice(0, n);
 }
+/* بيقسّم رقم على أجزاء بالعدل: الفرق بين أي جزئين مش أكتر من ١ (مثال: ٥٠ على ٤ = ١٣، ١٣، ١٢، ١٢) */
 function t1Split(total, parts) { const b = Math.floor(total / parts), r = total % parts; return Array.from({length: parts}, (_, i) => b + (i < r ? 1 : 0)); }
+/* درجة صعوبة تقديرية للسؤال: طول نص السؤال وطول اختياراته (بتستخدم في ترتيب الأسئلة من الأسهل للأصعب) */
 function t1Diff(it) {
   if (it.type === 'mcq') return it.x.mcq.stem.length + it.x.mcq.opts.reduce((n, o) => n + o.length, 0) * 0.6 + (it.x.mcq.opts[it.x.mcq.correct] || '').length;
   return (it.x.a || '').length;
@@ -78,6 +85,7 @@ function t1ExamFromServer(u, d) {
   return { u: u, list: list, res: {}, ans: {}, picks: {}, finished: false, nm: d.nm, ne: d.ne };
 }
 
+/* بيطلب ورقة الامتحان من السيرفر (35 موضوعي + 15 مقالي)، ولو السيرفر رجّع فاضي بيرجّع null */
 function t1ExamStart(u) {
   return window.aSrv('examstart2', { u: String(u) }).then(function (d) {
     if (!d || !d.ok || !d.list || !d.list.length) return null;
@@ -85,6 +93,8 @@ function t1ExamStart(u) {
   });
 }
 
+/* بيفتح شاشة الامتحان الشامل: لو الطالب عنده ورقة محفوظة بيعرضها زي ما هي،
+   ولو fresh (محاولة جديدة) بيروح يجيب ورقة جديدة من السيرفر */
 function showT1Exam(u, fresh) {
   var have = window.__t1ex && window.__t1ex[u] && window.__t1ex[u].list && window.__t1ex[u].list.length;
   if (!fresh && have) {
@@ -108,6 +118,7 @@ function showT1Exam(u, fresh) {
   });
 }
 
+/* اختصار لامتحان الترم الأول كامل (80 سؤال) — نفس شاشة الامتحان الشامل بمفتاح 'term' */
 function showT1TermExam(fresh) { return showT1Exam('term', fresh); }
 
 /* اختيار بيتسجل بس — مفيش تصحيح هنا */
@@ -124,6 +135,7 @@ function t1OptPaint(b, kind) {
   for (var i = 0; i < kids.length; i++) { kids[i].style.color = fg; }
 }
 
+/* اختيار الطالب في سؤال موضوعي: بيتسجل في الورقة وبيتلون، ومش بيتغيّر بعد التسليم */
 function examPick(u, i, picked) {
   var ex = window.__t1ex[u]; if (!ex || ex.finished) return;
   var it = ex.list[i]; if (!it || it.type !== 'mcq') return;
@@ -154,6 +166,7 @@ function t1Real(text) {
   var n = v ? v.split(/\s+/).length : 0;
   return { ok: n >= 10, count: n, min: 10 };
 }
+/* هل الإجابة المقالية فيها عدد كلمات حقيقي كفاية (نفس قاعدة ١٠ كلمات اللي في js/essay-words.js) */
 function t1RealOk(text) { return t1Real(text).ok; }
 
 /* بنشيل علامات النقص من محاولة قديمة قبل أي فحص جديد */
@@ -227,7 +240,9 @@ function examCheckEssay(u, i) {
   }
 }
 
+/* درجة كل سؤال مقالي في الامتحان: ٢٥ درجة موزّعة بالتساوي على عدد أسئلة المقالي */
 function examEssayEach(ex) { var n = ex.list.filter(function (it) { return it.type === 'essay'; }).length; return n ? 25 / n : 0; }
+/* تقريب الدرجة لرقمين عشريين عشان العرض يبقى نضيف */
 function examRound(v) { return Math.round(v * 100) / 100; }
 var EXAM_LETTERS = ['أ', 'ب', 'ج', 'د'];
 
@@ -285,6 +300,7 @@ function t1TermInfo(v) {
   } catch (e) {}
   return null;
 }
+/* زرار «محاولة جديدة» في امتحان الترم، وبيبيّن رقم المحاولة وعدد المحاولات المسموح بيها */
 function t1TermNewAttemptBtn(box, next, total) {
   if (!box) return null;
   var b = document.createElement('button');
@@ -322,6 +338,8 @@ window.t1TermShowSubmitted = function () {
   if (left > 0) { var next = (info && info.attempt ? info.attempt + 1 : 2); t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3); }
 };
 
+/* التسليم: بيتأكد إن مفيش سؤال ناقص، وبيبعت إجابات الطالب للسيرفر للتصحيح، وبعدها بيعرض الدرجة.
+   لو السيرفر وقع، بيطلّع رسالة واضحة والإجابات بتفضل محفوظة على جهاز الطالب */
 async function examFinish(u, force) {
   var ex = window.__t1ex[u];
   if (!ex || !ex.list.length) return;
@@ -361,6 +379,7 @@ async function examFinish(u, force) {
     box.innerHTML = '<div class="text-base font-extrabold">⏳ جاري التصحيح...</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
+/* نداء التصحيح على السيرفر: بيتبعت الاختيارات ونصوص المقالي، والسيرفر بيرجّع التصحيح بس (مش الإجابات النموذجية) */
   var askExam = function () { return window.aSrv('exam2', { u: String(u), picks: picks, texts: texts }); };
   var d = null;
   try { d = await askExam(); } catch (e1) { d = null; }
@@ -443,6 +462,7 @@ async function examFinish(u, force) {
 }
 
 
+/* بيرسم ورقة الامتحان كاملة: كل سؤال باختياراته أو بمربع إجابة مقالي، ومعاهم شريط التقدّم والزرار */
 function renderT1Exam(u) {
   const ex = window.__t1ex[u] || { u: u, list: [], res: {}, ans: {}, picks: {}, finished: false, pending: true };
   /* أي إعادة رسم بعد التسليم لازم ترجّع التصحيح، مش تمسحه */
@@ -464,6 +484,7 @@ function renderT1Exam(u) {
   }
   const letters = ['أ', 'ب', 'ج', 'د'];
   const cls = 'p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 space-y-2.5';
+/* بيرجّع HTML سؤال واحد: موضوعي باختياراته، أو مقالي بمربع كتابة — وكل سؤال بياخد رقمه */
   const q = (it, i) => {
     if (it.type === 'mcq') {
       const m = it.x.mcq;
@@ -586,6 +607,7 @@ function t1TermCertificate(score, total, anchor) {
   } catch (e) {}
 }
 
+/* الرجوع من الامتحان لتبويب التدريب */
 function t1ExamBack() {
   switchTab('practice');
   if (typeof switchPracticeSubTab === 'function') switchPracticeSubTab('exam');
@@ -596,6 +618,7 @@ function t1ExamBack() {
 /* صفحات الأسئلة المقالية: 5 أسئلة في الصفحة، والكتابة بتفضل في مكانها */
 var T1_ESSAY_PG = 0, T1_ESSAY_PER = 5;
 function t1EssayCards() { return Array.prototype.slice.call(document.querySelectorAll('.ex-essay-card')); }
+/* بيقسّم أسئلة المقالي على صفحات (١٠ أسئلة في الصفحة) ويحدّث أرقام الصفحات */
 function t1EssayPaint() {
   var cards = t1EssayCards(); if (!cards.length) return;
   var pages = Math.max(1, Math.ceil(cards.length / T1_ESSAY_PER));
@@ -613,6 +636,7 @@ function t1EssayPaint() {
   if (nx) nx.disabled = T1_ESSAY_PG >= pages - 1;
   if (pg) pg.textContent = 'صفحة ' + (T1_ESSAY_PG + 1) + ' من ' + pages;
 }
+/* تنقّل بين صفحات المقالي: +1 صفحة لقدام و-1 لورا */
 function t1EssayPage(d) {
   T1_ESSAY_PG += d; t1EssayPaint();
   var w = document.getElementById('ex-essay-pager'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
