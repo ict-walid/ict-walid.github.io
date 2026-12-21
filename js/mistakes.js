@@ -292,10 +292,11 @@
       host.appendChild(OVER);
       try { OVER.__ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } catch (e) { }
     }
-    /* شريط التنقّل السفلي بيترفع فوق البانل عشان يستقبل كليكه طبيعي (من غير أي tricks) */
+    /* «أخطائي» صفحة كاملة: شريط التنقّل بيتشال وهو مفتوح (زي أي شاشة كاملة)،
+       والرجوع بزرار «✕ رجوع» أو بلينك «افتح الدرس». كده مفيش أي تعارض كليكات. */
     try {
       var nav = document.getElementById('mobile-bottom-nav');
-      if (nav) { nav.__mstZ = nav.style.zIndex; nav.__mstPos = nav.style.position; nav.style.position = 'relative'; nav.style.zIndex = '99999'; }
+      if (nav) { nav.__mstDisp = nav.style.display; nav.style.display = 'none'; }
     } catch (eNav) { }
     paint();
     OVER.scrollTop = 0;
@@ -305,7 +306,7 @@
   function close() {
     try {
       var nav2 = document.getElementById('mobile-bottom-nav');
-      if (nav2 && nav2.__mstZ !== undefined) { nav2.style.zIndex = nav2.__mstZ; nav2.style.position = nav2.__mstPos || ''; delete nav2.__mstZ; delete nav2.__mstPos; }
+      if (nav2 && nav2.__mstDisp !== undefined) { nav2.style.display = nav2.__mstDisp || ''; delete nav2.__mstDisp; }
     } catch (eNav2) { }
     if (OVER && OVER.parentNode) OVER.parentNode.removeChild(OVER);
     OVER = null;
