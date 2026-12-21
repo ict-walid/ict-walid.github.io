@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '340';
+  var BUILD = '342';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1278,10 +1278,10 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/install-app.js?v=5" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/announce-card.js?v=5" defer></script>
-  <script src="js/mistakes.js?v=6" defer></script>
+  <script src="js/mistakes.js?v=7" defer></script>
   <script src="js/sw-reg.js?v=2" defer></script>
   <script src="js/search.js?v=7" defer></script>
-<script src="js/streak.js?v=5" defer></script>
+<script src="js/streak.js?v=6" defer></script>
 <script src="js/homework.js?v=12" defer></script>
 <script src="js/mastery.js?v=1" defer></script>
 <script src="js/video-mcq.js?v=2" defer></script>
@@ -1630,6 +1630,93 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
 })();
+</script>
+<script>
+/* درجة المعلم في المقالي للطالب: بيقرا essayMarks/examMarks من وثيقة الطالب نفسه
+   ويحط جنب كل سؤال مقالي «درجة المعلم: 70 من 100» + إجمالي المقالي.
+   قراءة بس — مابيغيّرش أي حفظ ولا تصحيح، وبيتجاهل وضع المعلم. */
+(function () {
+  'use strict';
+  if (window.__semLoaded) return;
+  window.__semLoaded = true;
+  var marks = null, uid = null;
+
+  function isTeacher() { try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; } }
+  function me() {
+    try { var c = window.cloudStore; var u = c && c.auth && c.auth.currentUser; return u && u.uid ? u.uid : null; } catch (e) { return null; }
+  }
+  function lessonMark(lid, i) {
+    try { var m = marks && marks.essay && marks.essay['L:' + lid + ':' + i]; return (m && typeof m.p === 'number') ? m.p : null; } catch (e) { return null; }
+  }
+  function examMark(k, i) {
+    try { var m = marks && marks.exam && marks.exam[k] && marks.exam[k][i]; return (m && typeof m.m === 'number') ? m.m : null; } catch (e) { return null; }
+  }
+
+  function load() {
+    if (isTeacher()) return;
+    var c = window.cloudStore;
+    if (!c || !c.ready || !c.db || !c.getDoc) { setTimeout(load, 900); return; }
+    var u = me();
+    if (!u) { setTimeout(load, 1200); return; }
+    if (uid === u && marks) return;
+    try {
+      c.getDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', String(u))).then(function (snap) {
+        if (!snap || !snap.exists()) return;
+        var d = snap.data() || {};
+        marks = { essay: d.essayMarks || {}, exam: d.examMarks || {} };
+        uid = u;
+        paint();
+      }).catch(function () { });
+    } catch (e) { }
+  }
+
+  function badge(txt) {
+    return '<span style="display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:12px;font-size:12px;font-weight:800;background:#ecfdf5;color:#065f46;border:1px solid #34d399">' + txt + '</span>';
+  }
+
+  function paint() {
+    if (isTeacher() || !marks) return;
+    var tas = document.querySelectorAll('textarea[id$="-eta"]');
+    var groups = {};
+    for (var n = 0; n < tas.length; n++) {
+      var ta = tas[n];
+      var m = /^(assess|comp)-(\d+-\d+)-(\d+)-eta$/.exec(ta.id);
+      if (!m) continue;
+      var lid = m[2], idx = parseInt(m[3], 10), pre = m[1] + '-' + lid;
+      var p = lessonMark(lid, idx);
+      var host = document.getElementById('sem-' + ta.id);
+      if (p === null) { if (host && host.parentNode) host.parentNode.removeChild(host); continue; }
+      groups[pre] = groups[pre] || { sum: 0, cnt: 0 };
+      groups[pre].sum += p; groups[pre].cnt++;
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'sem-' + ta.id;
+        if (ta.parentNode) ta.parentNode.insertBefore(host, ta.nextSibling);
+      }
+      host.innerHTML = badge('✍️ درجة المعلم: ' + Math.round(p) + ' من 100');
+    }
+    Object.keys(groups).forEach(function (pre) {
+      var box = document.getElementById('sm-score-' + pre);
+      if (!box) return;
+      var el = document.getElementById('sem-total-' + pre);
+      if (!el) { el = document.createElement('div'); el.id = 'sem-total-' + pre; el.style.marginBottom = '8px'; box.appendChild(el); }
+      var g = groups[pre];
+      el.innerHTML = badge('📝 إجمالي المقالي: ' + Math.round(g.sum) + ' من ' + (g.cnt * 100));
+    });
+  }
+
+  var orig = window.renderAssessItems;
+  if (typeof orig === 'function') window.renderAssessItems = function () {
+    var out = orig.apply(this, arguments);
+    setTimeout(paint, 0);
+    return out;
+  };
+  window.addEventListener('hashchange', function () { setTimeout(paint, 300); });
+  window.addEventListener('assess-graded', function () { setTimeout(paint, 500); });
+  setInterval(paint, 3000);
+  setTimeout(load, 1500);
+})();
+
 </script>
 </body>
 </html>
