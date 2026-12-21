@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '327';
+  var BUILD = '328';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1236,9 +1236,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function ictSignedIn() {
     var s = null; try { s = window.appState || null; } catch (e) { }
     if (s && (s.currentUser || s.isTeacherMode)) return true;
-    try {
-      if (sessionStorage.getItem('ict_sess_kind') || sessionStorage.getItem('ict_sess_hint')) return true;
-    } catch (e) { }
+    /* علامات الجلسة في sessionStorage بتفضل بعد تسجيل الخروج، فمش بنعتمد عليها هنا */
     var lo = document.getElementById('header-logout-btn');
     return !!(lo && !lo.classList.contains('hidden') && lo.offsetParent !== null);
   }
@@ -1246,6 +1244,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function ictSessKind() {
     var s = null; try { s = window.appState || null; } catch (e) { }
     if (s && s.isTeacherMode) return 'teacher';
+    if (!ictSignedIn()) return 'guest';
     try {
       var k = sessionStorage.getItem('ict_sess_kind') || '';
       if (k.indexOf('student:') === 0) return 'student';
@@ -1259,7 +1258,6 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     /* أوضح دليل على جلسة المعلم: لوحة متابعة الطلاب نفسها ظاهرة */
     var td = document.getElementById('section-teacher-dashboard');
     if (td && !td.classList.contains('hidden') && td.offsetParent !== null) return 'teacher';
-    if (!ictSignedIn()) return 'guest';
     return 'student'; /* أي جلسة مسجلة مش معلم = طالب */
   }
   function ictSyncPortal() {
