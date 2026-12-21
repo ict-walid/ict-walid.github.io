@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '312';
+  var BUILD = '313';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1277,8 +1277,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       else { note.classList.add('hidden'); note.style.display = 'none'; }
     }
   }
-  setInterval(ictSyncPortal, 400);
-  try { new MutationObserver(ictSyncPortal).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true }); } catch (e) { }
+  setInterval(ictSyncPortal, 600);
+  /* بدون MutationObserver: كان بيسبب لوب لا نهائي لأن الدالة نفسها بتغيّر الكلاسات */
   /* لو فيه جلسة صالحة: بوابة الدخول تتخفي مهما حصل (طلب فشل/اتأخر) */
   setInterval(function () {
     if (session()) d.classList.add('auth-pending');
