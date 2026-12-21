@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '305';
+  var BUILD = '306';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1368,5 +1368,99 @@
 })();
 </script>
 <script src="js/lesson-toc.js?v=2" defer></script>
+
+<!-- تقرير ولي الأمر للمعلم (BUILD 306) -->
+<script>
+(function () {
+  'use strict';
+  if (window.__ictPRLoaded) return;
+  window.__ictPRLoaded = true;
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(s) { return String(s || '').replace(/[^0-9\/]/g, ''); }
+
+  function rowData(row) {
+    var txt = row.innerText || '';
+    var nameEl = row.querySelector('.font-extrabold');
+    var userEl = row.querySelector('[dir="ltr"]');
+    var m = function (re) { var x = txt.match(re); return x ? x[1].trim() : ''; };
+    return {
+      name: nameEl ? nameEl.textContent.trim() : '',
+      user: userEl ? userEl.textContent.trim() : '',
+      lessons: num(m(/الدروس المكتملة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
+      cards: num(m(/البطاقات المتقنة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
+      final: m(/الاختبار النهائي:\s*([^\n]+)/) || '—'
+    };
+  }
+
+  function reportHTML(d) {
+    var today = new Date();
+    var date = today.getDate() + '/' + (today.getMonth() + 1) + '/' + today.getFullYear();
+    return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<title>تقرير ولي الأمر — ' + esc(d.name) + '</title>' +
+      '<style>body{font-family:Cairo,system-ui,Arial,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:24px}' +
+      '.sheet{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:26px}' +
+      'h1{font-size:20px;margin:0 0 4px}.sub{color:#64748b;font-size:13px;font-weight:700;margin-bottom:18px}' +
+      'table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700}' +
+      'td:first-child{color:#475569;width:55%}.note{background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;border-radius:12px;padding:12px;font-size:13px;font-weight:800;line-height:1.9}' +
+      '.btns{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}' +
+      'button,a.btn{font-family:inherit;font-size:13px;font-weight:900;padding:10px 16px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;display:inline-block}' +
+      '.wa{background:#25d366;color:#053b1d}.pr{background:#0f766e;color:#fff}@media print{.btns{display:none}body{background:#fff;padding:0}.sheet{border:0}}' +
+      '</style></head><body><div class="sheet">' +
+      '<h1>تقرير ولي الأمر — ' + esc(d.name) + '</h1>' +
+      '<div class="sub">منصة م/وليد محمود — تكنولوجيا المعلومات · ' + date + '</div>' +
+      '<table>' +
+      '<tr><td>اسم الطالب</td><td>' + esc(d.name) + '</td></tr>' +
+      '<tr><td>اسم المستخدم</td><td dir="ltr">' + esc(d.user) + '</td></tr>' +
+      '<tr><td>الدروس المكتملة</td><td>' + esc(d.lessons || '—') + '</td></tr>' +
+      '<tr><td>البطاقات المتقنة</td><td>' + esc(d.cards || '—') + '</td></tr>' +
+      '<tr><td>نتيجة الاختبار النهائي</td><td>' + esc(d.final) + '</td></tr>' +
+      '</table>' +
+      '<div class="note">متابعة الطالب بتتم من المنصة: الدروس والبطاقات والاختبارات بتتسجل أول بأول، وده ملخص آخر ما وصل إليه الطالب.</div>' +
+      '<div class="btns"><button class="pr" onclick="window.print()">طباعة / حفظ PDF</button>' +
+      '<a class="btn wa" id="wa" href="#">إرسال على واتساب</a></div></div>' +
+      '<script>var d=document.getElementById("wa");var t=' + JSON.stringify('تقرير الطالب ' + d.name + ' — منصة م/وليد محمود\n' + 'الدروس المكتملة: ' + (d.lessons || '—') + '\nالبطاقات المتقنة: ' + (d.cards || '—') + '\nالاختبار النهائي: ' + (d.final || '—')) + ';d.href="https://wa.me/?text="+encodeURIComponent(t);<\/script>' +
+      '</body></html>';
+  }
+
+  function openReport(row) {
+    var d = rowData(row);
+    if (!d.name) return;
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح منع فتح التقرير — اسمح بالنوافذ المنبثقة.'); return; }
+    w.document.write(reportHTML(d));
+    w.document.close();
+  }
+
+  function decorate() {
+    var list = document.getElementById('td-students-list');
+    if (!list) return;
+    Array.prototype.forEach.call(list.children, function (row) {
+      if (!row || row.getAttribute('data-pr') === '1' || row.querySelector('button[data-pr-btn]')) return;
+      var btn = row.querySelector('button');
+      if (!btn) return;                       /* مش صف طالب */
+      row.setAttribute('data-pr', '1');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-pr-btn', '1');
+      b.textContent = 'تقرير ولي الأمر';
+      b.className = 'px-3 py-1.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-900 text-xs font-extrabold shrink-0 transition';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openReport(row); });
+      btn.parentNode.insertBefore(b, btn);
+    });
+  }
+
+  function boot() {
+    decorate();
+    try { new MutationObserver(function () { clearTimeout(window.__ictPRT); window.__ictPRT = setTimeout(decorate, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    setInterval(decorate, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.ictParentReport = { open: function () { var r = document.querySelector('#td-students-list > div[data-pr]'); if (r) openReport(r); } };
+})();
+
+</script>
 </body>
 </html>
