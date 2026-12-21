@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '391';
+  var BUILD = '392';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2025,6 +2025,133 @@ body.ict-preview #auth-portal-section{display:none!important}
   }
   setInterval(fix, 2000);
   window.addEventListener('hashchange', function () { setTimeout(fix, 500); });
+})();
+</script>
+<script>
+/* 🎯 امتحنّي — تانية بكالوريا (زي تالتة إعدادي):
+   10 أسئلة اختيار من بنك الدرس نفسه، تصحيح من السيرفر (assesslesson)، والجولة عايشة في الذاكرة بس:
+   مابتتكتبش في إجابات الدرس ولا في درجته — تدريب مش تسليم. */
+(function () {
+  'use strict';
+  if (window.__t1Prac) return;
+  window.__t1Prac = true;
+  var N = 10;
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  function lessonId() { var s = st(); try { return s ? String(s.selectedLessonId || '') : ''; } catch (e) { return ''; } }
+  function bank(lid) { try { return (typeof T1_QUESTIONS !== 'undefined' && T1_QUESTIONS[lid]) || []; } catch (e) { return []; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var S = { items: [], picks: {}, done: false, busy: false, lid: '' };
+  function collect(lid) {
+    var out = [];
+    bank(lid).forEach(function (x, i) {
+      if (x && x.qtype === 'موضوعي' && x.mcq && x.mcq.opts && x.mcq.opts.length >= 2) out.push({ i: i, stem: x.mcq.stem, opts: x.mcq.opts });
+    });
+    return shuffle(out).slice(0, N);
+  }
+  function overlay() {
+    var o = document.getElementById('t1prac-ov');
+    if (o) return o;
+    o = document.createElement('div');
+    o.id = 't1prac-ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    o.innerHTML = '<div id="t1prac-card" style="background:#fff;color:#0f172a;max-width:760px;width:100%;border-radius:18px;padding:16px;font-family:Cairo,system-ui,Arial,sans-serif"></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function (e) { if (e.target === o) close(); });
+    return o;
+  }
+  function close() { var o = document.getElementById('t1prac-ov'); if (o) o.remove(); S.items = []; S.picks = {}; S.done = false; }
+  function render() {
+    overlay();
+    var c = document.getElementById('t1prac-card');
+    var letters = ['أ', 'ب', 'ج', 'د'];
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+      '<b style="font-size:15px">🎯 امتحنّي — الدرس ' + esc(S.lid) + '</b>' +
+      '<button type="button" id="t1prac-x" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer">✕ إغلاق</button></div>' +
+      '<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:10px">' + S.items.length + ' أسئلة اختيار — تدريب سريع، مش بيدخل في درجة الدرس ولا تسليمه.</div>';
+    S.items.forEach(function (it, k) {
+      var v = S.picks[it.i];
+      h += '<div style="border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:10px">' +
+        '<div style="font-size:13px;font-weight:800;margin-bottom:6px">' + (k + 1) + '. ' + esc(it.stem) + '</div>';
+      it.opts.forEach(function (o, oi) {
+        var on = v === oi;
+        h += '<button type="button" data-p="' + it.i + '" data-o="' + oi + '" style="display:block;width:100%;text-align:right;margin-bottom:5px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;' +
+          (on ? 'background:#dbeafe;border:1px solid #3b82f6;color:#1e3a8a' : 'background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a') + '">' + letters[oi] + ' - ' + esc(o) + '</button>';
+      });
+      h += '<div id="t1prac-fb-' + it.i + '" style="font-size:12px;font-weight:800;margin-top:4px"></div></div>';
+    });
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' +
+      '<button type="button" id="t1prac-go" style="background:#0d9488;color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer">صحّح الجولة</button>' +
+      '<span id="t1prac-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>';
+    c.innerHTML = h;
+    c.querySelector('#t1prac-x').onclick = close;
+    Array.prototype.forEach.call(c.querySelectorAll('button[data-p]'), function (b) {
+      b.onclick = function () {
+        if (S.done) return;
+        S.picks[parseInt(b.getAttribute('data-p'), 10)] = parseInt(b.getAttribute('data-o'), 10);
+        render();
+      };
+    });
+    c.querySelector('#t1prac-go').onclick = grade;
+  }
+  function grade() {
+    if (S.busy || S.done) return;
+    if (!Object.keys(S.picks).length) { var m0 = document.getElementById('t1prac-msg'); if (m0) m0.textContent = 'اختار إجابة واحدة على الأقل.'; return; }
+    S.busy = true;
+    var msg = document.getElementById('t1prac-msg');
+    if (msg) msg.textContent = '⏳ بجاري التصحيح…';
+    var cs = window.cloudStore;
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var tkP = Promise.resolve('');
+    try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
+    tkP.then(function (tk) {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'assesslesson', lesson: S.lid, picks: S.picks, token: tk, dev: dev }), redirect: 'follow' });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      S.busy = false;
+      if (!j || !j.ok || !j.items) { if (msg) msg.textContent = 'مش قادر أصحّح دلوقتي — جرّب تاني.'; return; }
+      S.done = true;
+      var right = 0, total = 0;
+      S.items.forEach(function (it) {
+        var it2 = j.items[String(it.i)];
+        if (!it2) return;
+        total++;
+        var fb = document.getElementById('t1prac-fb-' + it.i);
+        var ok = it2.right === true;
+        if (ok) right++;
+        if (fb) { fb.textContent = ok ? '✔ صح' : '✘ غلط'; fb.style.color = ok ? '#047857' : '#b91c1c'; }
+      });
+      if (msg) msg.textContent = 'نتيجتك: ' + right + ' من ' + total + ' — تدريب مش درجة.';
+    }).catch(function () { S.busy = false; if (msg) msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني.'; });
+  }
+  function open(lid) {
+    var items = collect(lid);
+    if (!items.length) { alert('مفيش أسئلة اختيار كفاية على الدرس ده.'); return; }
+    S = { items: items, picks: {}, done: false, busy: false, lid: lid };
+    render();
+  }
+  function mount() {
+    var area = document.getElementById('lesson-content-area');
+    if (!area) return;
+    var lid = lessonId();
+    var btn = document.getElementById('t1prac-btn');
+    var ok = /^\d+-\d+$/.test(lid) && area.children.length;
+    if (!ok) { if (btn) btn.remove(); return; }
+    if (btn && btn.getAttribute('data-lid') === lid) return;
+    if (btn) btn.remove();
+    btn = document.createElement('button');
+    btn.id = 't1prac-btn';
+    btn.type = 'button';
+    btn.setAttribute('data-lid', lid);
+    btn.textContent = '🎯 امتحنّي (10 أسئلة على الدرس)';
+    btn.style.cssText = 'display:inline-block;margin:0 0 12px;background:#0d9488;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer';
+    btn.onclick = function () { open(lid); };
+    area.insertBefore(btn, area.firstChild);
+  }
+  setInterval(mount, 1500);
+  window.addEventListener('hashchange', function () { setTimeout(mount, 500); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 </script>
 </body>
