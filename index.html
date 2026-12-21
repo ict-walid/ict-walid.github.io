@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '388';
+  var BUILD = '389';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1665,6 +1665,12 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
   window.addEventListener('hashchange', apply);
 })();
 </script>
+<style>
+/* كارت كلمة مرور المعلم يتخفي بقاعدة CSS (مش style مباشر) عشان منطق البوابة
+   اللي بيعيد ضبط style كل 600ms مايقدرش يرجّعه — وده اللي كان بيظهره في المعاينة. */
+body.ict-no-teacher-card #form-teacher-login{display:none!important}
+body.ict-no-teacher-card #teacher-login-card{display:none!important}
+</style>
 <script>
 /* مفيش أي كنترول معلم في صفحة طالب/معاينة:
    زرار «حذف» الفيديو وأي أداة رفع أو كارت كلمة مرور المعلم بتتشال
@@ -1694,6 +1700,7 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
       var s2 = st();
       var hasSession = !!(s2 && s2.currentUser);
       var tl = document.getElementById('form-teacher-login');
+      try { document.body.classList.toggle('ict-no-teacher-card', !!(hasSession || isPreview())); } catch (eCls) { }
       if (tl && (hasSession || isPreview())) tl.style.setProperty('display', 'none', 'important');
       /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
       try { var pwf = document.getElementById('teacher-passcode'); if (pwf && (hasSession || isPreview())) pwf.value = ''; } catch (ePw) { }
