@@ -322,6 +322,9 @@ window.t1TermShowSubmitted = function () {
   if (left > 0) { var next = (info && info.attempt ? info.attempt + 1 : 2); t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3); }
 };
 
+/* تقريب الدرجات المعروضة لرقم واحد بعد العلامة (7.15 → 7.2) — العرض بس، الحساب زي ما هو */
+function t1FmtG(v) { var n = Number(v); if (!isFinite(n)) return v; return Math.round(n * 10) / 10; }
+
 /* إعادة عرض نتيجة امتحان شامل (وحدة) متسلَّم بعد ريفريش — من المحفوظ،
    من غير أي تسليم جديد للسيرفر (التسليم التاني كان بياخد محاولة ويمسح الدرجة من قدام الطالب). */
 window.t1UnitShowSubmitted = function (u) {
@@ -333,9 +336,9 @@ window.t1UnitShowSubmitted = function (u) {
     if (!box) return false;
     box.classList.remove('hidden');
     box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
-    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + m.total + ' / ' + (m.max || 50) + '</div>'
-      + '<div class="text-sm font-bold">الموضوعي: ' + m.mcq + ' / ' + (m.mcqMax || 25) + (m.nm ? ' (' + m.right + ' من ' + m.nm + ' سؤالًا)' : '') + '</div>'
-      + '<div class="text-sm font-bold">المقالي: ' + m.essay + ' / ' + (m.essayMax || 25) + '</div>'
+    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(m.total) + ' / ' + (m.max || 50) + '</div>'
+      + '<div class="text-sm font-bold">الموضوعي: ' + t1FmtG(m.mcq) + ' / ' + (m.mcqMax || 25) + (m.nm ? ' (' + m.right + ' من ' + m.nm + ' سؤالًا)' : '') + '</div>'
+      + '<div class="text-sm font-bold">المقالي: ' + t1FmtG(m.essay) + ' / ' + (m.essayMax || 25) + '</div>'
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
     var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
     var fb = document.getElementById('ex-finish-' + u);
@@ -453,9 +456,9 @@ async function examFinish(u, force) {
   if (box) {
     box.classList.remove('hidden');
     box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
-    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + d.total + ' / ' + (d.max || 50) + '</div>'
-      + '<div class="text-sm font-bold">الموضوعي: ' + d.mcq + ' / ' + (d.mcqMax || 25) + ' (' + d.right + ' من ' + d.nm + ' سؤالًا)</div>'
-      + '<div class="text-sm font-bold">المقالي: ' + d.essay + ' / ' + (d.essayMax || 25) + '</div>'
+    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(d.total) + ' / ' + (d.max || 50) + '</div>'
+      + '<div class="text-sm font-bold">الموضوعي: ' + t1FmtG(d.mcq) + ' / ' + (d.mcqMax || 25) + ' (' + d.right + ' من ' + d.nm + ' سؤالًا)</div>'
+      + '<div class="text-sm font-bold">المقالي: ' + t1FmtG(d.essay) + ' / ' + (d.essayMax || 25) + '</div>'
       + (u === 'term' && d.attempt ? '<div class="text-sm font-extrabold">محاولة ' + d.attempt + ' من ' + (d.attempts || 3) + ' — متوسطك الحالي: ' + d.avg + ' من ' + (d.max || 80) + '</div>' : '')
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
