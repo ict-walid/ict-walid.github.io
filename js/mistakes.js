@@ -413,9 +413,14 @@
     var a = e.target && e.target.closest ? e.target.closest('#mst a[href^="#"]') : null;
     if (a) setTimeout(function () { try { if (OVER) close(); } catch (er) { } }, 60);
   }, true);
-  /* كليك بره الصفحة نفسها (على الخلفية) يقفلها بدل ما يضيع */
+  /* كليك على الخلفية (أي حاجة مش كارت/هيدر/زرار) يقفل البانل.
+     البانل بيغطي شريط التنقّل السفلي، فكان أي كليك عليه بيتشفط والبانل يفضل مفتوح. */
   document.addEventListener('click', function (e) {
-    if (OVER && e.target === OVER) { try { close(); } catch (er) { } }
+    if (!OVER) return;
+    var t = e.target;
+    if (!t || t === OVER) { try { close(); } catch (er) { } return; }
+    if (t.closest && (t.closest('.mst-c') || t.closest('.mst-h') || t.closest('button') || t.closest('a'))) return;
+    try { close(); } catch (er2) { }
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
