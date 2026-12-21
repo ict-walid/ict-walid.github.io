@@ -315,7 +315,12 @@
   /* الفورم بيتبني مرة واحدة، والقائمة بس اللي بتترسم تاني — عشان الاختيار
      اللي المعلم بيعمله في القائمة ما يتمسحش وهو بيعمل select */
   function rowsHTML() {
-    if (!D.tlist.length) return '<div style="margin-top:12px;font-size:12px;color:#64748b;font-weight:700">لسه مفيش واجبات.</div>';
+    if (!D.tlist.length) {
+      /* البند 9: قبل ما البيانات توصل، «لسه مفيش واجبات» مش صح — بنقول بنجيب */
+      if (D.tbusy || !D.tat) return '<div style="margin-top:12px;font-size:12px;color:#64748b;font-weight:700">' +
+        (D.terr ? 'مش قادر أجيب الواجبات دلوقتي — اضغط «تحديث».' : '⏳ بجيب الواجبات…') + '</div>';
+      return '<div style="margin-top:12px;font-size:12px;color:#64748b;font-weight:700">لسه مفيش واجبات.</div>';
+    }
     return '<div style="margin-top:12px">' + D.tlist.map(function (h) {
       return '<div class="hwr"><span>' + (h.sec === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا') + ' · ' + esc(h.title || h.lesson) +
         '<br><small>' + esc(h.lesson) + ' · ' + (h.due ? when(h.due) : 'من غير معاد') + (h.open ? '' : ' · مقفول') + '</small></span>' +
