@@ -136,6 +136,9 @@
             var nbR = document.getElementById('ex-new-' + u); if (nbR) nbR.classList.add('hidden');
             var fbR = document.getElementById('ex-finish-' + u); if (fbR) fbR.classList.add('hidden');
             var fR = window.__t1ex[u]; if (fR) fR.finished = true;
+            /* النتيجة المحفوظة اترجعت — مفيش داعي نعيد التسليم/الحساب (كان بيمسح الصندوق) */
+            if (typeof save === 'function') save(u);
+            return;
           } catch (eH) { }
         }
         if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR) {} }
