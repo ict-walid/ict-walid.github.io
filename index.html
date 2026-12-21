@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '386';
+  var BUILD = '387';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1672,7 +1672,14 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
 (function () {
   'use strict';
   function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  /* وضع معاينة المعلم: الجلسة معلم حقيقي + حساب معاينة — المعاينة تبان زي الطالب
+     بالظبط، فمفيش أي كنترول معلم فيها (كارت كلمة المرور / زرار الحذف). */
+  function isPreview() {
+    var s = st();
+    try { return !!(s && s.currentUser && String(s.currentUser.username) === 'mr_walid_preview'); } catch (e) { return false; }
+  }
   function isTeacher() {
+    if (isPreview()) return false;
     var s = st();
     if (s && s.isTeacherMode) return true;
     try { if (document.getElementById('section-teacher-dashboard') && !document.getElementById('section-teacher-dashboard').classList.contains('hidden')) return true; } catch (e) { }
@@ -1687,7 +1694,14 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
       var s2 = st();
       var hasSession = !!(s2 && s2.currentUser);
       var tl = document.getElementById('form-teacher-login');
-      if (tl && hasSession) tl.style.setProperty('display', 'none', 'important');
+      if (tl && (hasSession || isPreview())) tl.style.setProperty('display', 'none', 'important');
+      /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
+      if (isPreview()) {
+        try {
+          var f2 = document.getElementById('form-teacher-login');
+          if (f2) { var card = f2.closest('.rounded-2xl, .rounded-3xl, div'); if (card && card !== f2 && !card.querySelector('#form-student-login')) card.style.setProperty('display', 'none', 'important'); }
+        } catch (e4) { }
+      }
     } catch (e2) { }
     try { var up = document.getElementById('vs-upload-card'); if (up) up.remove(); } catch (e3) { }
   }
