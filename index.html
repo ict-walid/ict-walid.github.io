@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '389';
+  var BUILD = '390';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1670,6 +1670,9 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
    اللي بيعيد ضبط style كل 600ms مايقدرش يرجّعه — وده اللي كان بيظهره في المعاينة. */
 body.ict-no-teacher-card #form-teacher-login{display:none!important}
 body.ict-no-teacher-card #teacher-login-card{display:none!important}
+/* فهرس الدرس: العنوان كان بيتقطع («...والتحول الاجتما») — بنسمح بسطرين ونلفّ الكلام */
+#lesson-toc a,#lesson-toc li{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.65}
+#lesson-toc ul{list-style:none;padding-inline-start:0}
 </style>
 <script>
 /* مفيش أي كنترول معلم في صفحة طالب/معاينة:
