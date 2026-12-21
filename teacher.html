@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '301';
+  var BUILD = '302';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1198,7 +1198,31 @@
   <script src="js/essay-grader.js?v=3"></script>
   <script src="data/t1-questions.js?v=4"></script>
   <script src="data/t1-exams.v3.js?v=19"></script>
-  <script src="js/app.v7.js?v=84"></script>
+  
+<!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
+<style>html.auth-pending #auth-portal-section{display:none!important}</style>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('auth-pending');
+  var done = false;
+  function resolve() { if (done) return; done = true; d.classList.remove('auth-pending'); }
+  window.__authResolve = resolve;
+  function session() {
+    try { var s = window.appState; return !!(s && (s.isTeacherMode || s.currentUser)); } catch (e) { return false; }
+  }
+  var iv = setInterval(function () {
+    if (session()) { clearInterval(iv); resolve(); return; }
+    try {
+      var cs = window.cloudStore;
+      if (window.__cloudReadyDone && cs && cs.ready && cs.auth && !cs.auth.currentUser) { clearInterval(iv); resolve(); }
+    } catch (e) { }
+  }, 200);
+  setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
+})();
+</script>
+
+<script src="js/app.v7.js?v=84"></script>
 <script src="js/deleted-guard.js?v=4" defer></script>
     <script src="js/t2-exam.js?v=3"></script>
   <script src="js/nav-resume.js?v=21"></script>
