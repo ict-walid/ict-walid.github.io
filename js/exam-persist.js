@@ -86,7 +86,8 @@
       var rb = document.getElementById('exam-result');
       var resHtml = (rb && ex.finished && String(rb.innerHTML || '').trim()) ? rb.innerHTML : ((prev && prev.resultHtml) || '');
       all[u] = { t: Date.now(), finished: !!(ex.finished || (sameExam && prev.finished)), res: res, ans: ans, tm: tm,
-        resultHtml: resHtml, list: listOut };
+        resultHtml: resHtml, list: listOut,
+        marks: ex.marks || (prev && prev.marks) || null, items: ex.items || (prev && prev.items) || null };
       store(all);
       cloudPut(u, all[u]);
     } catch (e) {}
@@ -204,7 +205,27 @@
       var r = f.apply(this, args);
       if (replay) { applyReplay(u, replay, 12); if (replay.finished) { try { window.scrollTo(0, 0); } catch (eS) {} } }
       var sFin = !!((s && s.finished) || (replay && replay.finished));
-      if (sFin) restoreResultBox(u, ((s && s.resultHtml) || (replay && (replay.resultHtml || replay.html)) || ''), 24);
+      if (sFin) {
+        /* الدرجة المحفوظة بترجع للذاكرة، وبعدها بنرسم صندوق النتيجة من غير تسليم جديد */
+        try {
+          var exR = window.__t1ex && window.__t1ex[u];
+          if (exR && s && s.marks && !exR.marks) { exR.marks = s.marks; exR.items = s.items || {}; exR.finished = true; }
+        } catch (eM) { }
+        restoreResultBox(u, ((s && s.resultHtml) || (replay && (replay.resultHtml || replay.html)) || ''), 24);
+        (function (uu) {
+          var n = 0;
+          var iv = setInterval(function () {
+            n++;
+            try {
+              var ex2 = window.__t1ex && window.__t1ex[uu];
+              if (ex2 && ex2.marks && typeof window.t1UnitShowSubmitted === 'function') {
+                if (window.t1UnitShowSubmitted(uu)) { clearInterval(iv); return; }
+              }
+            } catch (e) { }
+            if (n > 24) clearInterval(iv);
+          }, 250);
+        })(u);
+      }
       save(u);
       /* أمان: لو الاختبار اتحمّل لكن الصفحة مارضيتش تعرضه، بنفتحه إحنا */
       (function (uu) {
