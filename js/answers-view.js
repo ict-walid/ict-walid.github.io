@@ -579,6 +579,34 @@
       '</div></details>';
   }
 
+  /* فتح إعادة التسليم للطالب في الدرس: بيمسح سجل التسليم من السيرفر (teacher.clearsub)
+     وبيتحقق الأول إن مفيش درجات مقالي محفوظة — عشان مفيش درجة تتكسر بالغلط. */
+  function unlockLesson() {
+    try {
+      if (!isTeacher()) { alert('إعادة التسليم للمعلم فقط.'); return; }
+      var lid = String(S.lesson || ''), uid = String(S.uid || '');
+      if (!lid || !uid) { alert('اختار طالب ودرس الأول.'); return; }
+      var st = studentByUid(uid);
+      var em = (st && st.essayMarks) || {};
+      var pre = 'L:' + lid + ':';
+      var left = Object.keys(em).filter(function (k) { return k.indexOf(pre) === 0; });
+      if (left.length) {
+        alert('الدرس ده عليه ' + left.length + ' درجة مقالي محفوظة.\nامسح درجات المقالي بتاعته الأول (زرار «مسح التعديل» جوه كل سؤال)، وبعدها اضغط «إعادة تسليم الدرس» تاني.');
+        return;
+      }
+      if (!confirm('فتح إعادة التسليم للطالب في الدرس ده؟\nهيقدر يسلّم تاني والتصحيح هيحصل من جديد، ودرجات المعلم المحفوظة مش هتتأثر.')) return;
+      var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+      tokP().then(function (tk) {
+        if (!url || !tk) { alert('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'); return; }
+        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ action: 'teacher.clearsub', token: tk, uid: uid, lesson: lid }), redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { alert(j && j.ok ? 'تم ✓ الطالب يقدر يسلّم الدرس ده من جديد.' : 'السيرفر رفض الطلب — جرّب تاني.'); })
+          .catch(function () { alert('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'); });
+      }).catch(function () { alert('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'); });
+    } catch (e) { alert('تعذر فتح إعادة التسليم.'); }
+  }
+
   function bodyLessons() {
     var L = lessonById(S.lesson);
     if (!L) return '<div class="text-xs font-bold text-slate-500">اختار درسًا.</div>';
@@ -618,6 +646,7 @@
       (graded ? chip('متوسط التغطية: ' + pct(sumScore / graded), 'bg-teal-100 text-teal-900') : '') +
       (mkCnt ? chip('📝 المصحح: ' + mkCnt + ' من ' + mkAll + ' سؤال — ' + (Math.round(mkSum * 100) / 100) + ' من ' + (mkAll * 100), 'bg-indigo-100 text-indigo-900') : '') +
       '<button type="button" data-av-toggle="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">' + (S.onlyAnswered ? 'إظهار كل الأسئلة' : 'إظهار المُجابة فقط') + '</button>' +
+      '<button type="button" data-av-unlock="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">🔓 إعادة تسليم الدرس</button>' +
       expandBtn() +
       (students().length > 1 ? '<button type="button" data-av-loadall="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">🔍 قارن مع كل الطلاب</button>' : '') +
       '</div>';
@@ -1084,6 +1113,7 @@
         else if (t.getAttribute('data-av-expand')) { var open = anyOpen(); cardKeys().forEach(function (k) { S.open[k] = !open; }); render(); }
         else if (t.getAttribute('data-av-save')) { saveMark(t.getAttribute('data-av-save'), false); }
         else if (t.getAttribute('data-av-clear')) { saveMark(t.getAttribute('data-av-clear'), true); }
+        else if (t.getAttribute('data-av-unlock')) { unlockLesson(); }
       });
       host.addEventListener('change', function (ev) {
         var t = ev.target; if (!t) return;
