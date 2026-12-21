@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '397';
+  var BUILD = '398';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1261,7 +1261,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     <script src="js/t2-exam.js?v=3" defer></script>
   <script src="js/nav-resume.js?v=23" defer></script>
   <script src="js/exam-persist.js?v=24" defer></script>
-  <script src="js/answer-lock.js?v=12" defer></script>
+  <script src="js/answer-lock.js?v=13" defer></script>
   <script src="js/score-guard.js?v=26"></script>
   <script src="js/exam-export.js?v=5"></script>
   <script src="js/term2-state.js?v=2" defer></script>
@@ -2179,6 +2179,74 @@ body.ict-preview #mark-notice{display:none!important}
   setInterval(mount, 1500);
   window.addEventListener('hashchange', function () { setTimeout(mount, 500); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>
+<script>
+/* تصحيح التدريبات (gq) من غير طابور aSrv: كان بيرجّع null لو نفس الطلب اتكرر في 20 ثانية،
+   فالطالب كان بيشوف «مش قادر أوصل للسيرفر» والإجابة بتتقفل من غير تصحيح.
+   هنا بننادي السيرفر مباشرة بمحاولة إعادة واحدة، ولو فشل بنسيب الإجابة مفتوحة. */
+(function () {
+  'use strict';
+  if (window.__gqDirect) return;
+  window.__gqDirect = true;
+  var busy = {};
+  function esc(t) { return String(t == null ? '' : t); }
+  function paint(qId, idx, it) {
+    var correct = Number(it.correctIndex);
+    for (var i = 0; ; i++) {
+      var b = document.getElementById('gq-' + qId + '-opt-' + i);
+      if (!b) break;
+      if (i === correct) b.className = 'w-full p-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50 dark:bg-teal-950/50 text-teal-950 dark:text-teal-200 text-right text-xs sm:text-sm font-extrabold';
+      else if (i === idx) b.className = 'w-full p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-right text-xs sm:text-sm font-bold';
+      else b.className = 'w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 text-right text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300';
+    }
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (fb) {
+      var why = it.right === true ? String(it.why || '') : String((it.whyWrong && it.whyWrong[String(idx)]) || it.why || '');
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed ' +
+        (it.right === true ? 'bg-teal-50 dark:bg-teal-950/60 border border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-200'
+                           : 'bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200');
+      fb.textContent = (it.right === true ? '✓ إجابة صحيحة! ' : '✘ إجابة غير صحيحة. ') + why;
+      fb.classList.remove('hidden');
+    }
+  }
+  function fail(qId) {
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (!fb) return;
+    fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+    fb.textContent = 'مش قادر أوصل للسيرفر للتصحيح دلوقتي — الإجابة لسه مفتوحة، اضغط على اختيار تاني للمحاولة.';
+    fb.classList.remove('hidden');
+  }
+  function call(qId, idx) {
+    var cs = window.cloudStore;
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var tkP = Promise.resolve('');
+    try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
+    return tkP.then(function (tk) {
+      var answers = {}; answers[qId] = idx;
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'graded', answers: answers, token: tk, dev: dev }), redirect: 'follow' });
+    }).then(function (r) { return r.json(); });
+  }
+  window.answerGradedQuestion = function (qId, idx) {
+    if (busy[qId]) return;
+    busy[qId] = true;
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (fb) {
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+      fb.textContent = '⏳ جاري التصحيح...';
+      fb.classList.remove('hidden');
+    }
+    call(qId, idx).catch(function () {
+      return new Promise(function (r) { setTimeout(r, 1300); }).then(function () { return call(qId, idx); });
+    }).then(function (j) {
+      busy[qId] = false;
+      var it = j && j.ok && j.items ? j.items[qId] : null;
+      if (!it || typeof it.correctIndex !== 'number') { fail(qId); return; }
+      paint(qId, idx, it);
+    }).catch(function () { busy[qId] = false; fail(qId); });
+  };
 })();
 </script>
 </body>
