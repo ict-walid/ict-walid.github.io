@@ -186,7 +186,9 @@
       var args = Array.prototype.slice.call(arguments);
       var mem = window.__t1ex[u], restoring = !!window.__ictRestoring;
       var s = null;
-      if (!fresh && !mem) { var all = load(); s = all && all[u]; if (s && (Date.now() - s.t > MAX_AGE || !s.list || !s.list.length)) s = null; }
+      /* بنقرا المحفوظ دايمًا (مش بس لما الذاكرة فاضية): الذاكرة بعد الريفريش بتتعمل
+         جديدة ومابتعرفش إن الاختبار متسلَّم، فالمحفوظ هو اللي بيقول. */
+      if (!fresh) { var all = load(); s = all && all[u]; if (s && (Date.now() - s.t > MAX_AGE || !s.list || !s.list.length)) s = null; }
       /* الامتحان المتسلَّم يفضل متسلَّم: إعادة الفتح تعرض النتيجة، ولا إعادة إلا بعد تصفير المعلم (السجل الفارغ بعد التصفير = اختبار جديد مختلف) */
       if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; mem = null; }
       var replay = null;
@@ -201,7 +203,8 @@
       }
       var r = f.apply(this, args);
       if (replay) { applyReplay(u, replay, 12); if (replay.finished) { try { window.scrollTo(0, 0); } catch (eS) {} } }
-      if (replay && replay.finished) { restoreResultBox(u, (replay.resultHtml || replay.html || ''), 24); }
+      var sFin = !!((s && s.finished) || (replay && replay.finished));
+      if (sFin) restoreResultBox(u, ((s && s.resultHtml) || (replay && (replay.resultHtml || replay.html)) || ''), 24);
       save(u);
       /* أمان: لو الاختبار اتحمّل لكن الصفحة مارضيتش تعرضه، بنفتحه إحنا */
       (function (uu) {
