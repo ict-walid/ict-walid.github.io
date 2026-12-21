@@ -322,6 +322,26 @@
       return '<option value="' + esc(s.uid) + '"' + (String(S.uid) === String(s.uid) ? ' selected' : '') + '>' + esc(s.fullName || s.username) + '</option>';
     }).join('');
   }
+  /*
+     البند 8: القايمة كانت بتترسم قبل ما سجل الطلاب يوصل، فتفضل «مفيش طلاب مسجلين»
+     لحد ما الصفحة تتعمل لها reload. بنعيد ملي القايمة أول ما السجل يبقى فيه طلاب.
+  */
+  function refreshStudentOptions() {
+    var sel = document.getElementById('sp-student');
+    if (!sel) return;
+    var list = students();
+    if (!list.length) return;
+    var sig = list.map(function (s) { return String(s.uid) + ':' + (s.fullName || s.username || ''); }).join('|');
+    if (sel.getAttribute('data-sig') === sig) return;
+    sel.setAttribute('data-sig', sig);
+    var keep = sel.value || String(S.uid || '');
+    sel.innerHTML = studentOptions();
+    if (keep) { sel.value = keep; }
+    if (sel.value !== keep && keep) sel.value = '';
+  }
+  setInterval(refreshStudentOptions, 1500);
+  document.addEventListener('click', function () { setTimeout(refreshStudentOptions, 60); }, true);
+
   function lessonOptions() {
     return '<option value="">— اختار الدرس —</option>' + lessons().map(function (l) {
       return '<option value="' + esc(l.id) + '"' + (String(S.lesson) === String(l.id) ? ' selected' : '') + '>' + esc(l.id + (l.title ? ' • ' + l.title : '')) + '</option>';
