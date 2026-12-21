@@ -30,7 +30,7 @@
   var TCARD = 'ict-hw-teacher';
   var LIST_MS = 5 * 60 * 1000;   /* مش بنسأل السيرفر عن الواجبات أكتر من كل ٥ دقايق */
 
-  var D = { list: [], at: 0, busy: false, err: '', tlist: [], tat: 0, terr: '', tbusy: false };
+  var D = { list: [], at: 0, lastTry: 0, busy: false, err: '', tlist: [], tat: 0, terr: '', tbusy: false };
 
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -145,7 +145,12 @@
         '<h3>سجّل دخول عشان تشوف واجبك</h3>' +
         '<div class="hw-note">واجب الأسبوع بيظهر هنا بعد تسجيل الدخول، ومعاه معاده.</div>';
     }
-    if (!mine.length) return '';
+    /* مفيش واجب: بعد ما التحميل يخلص بنقول للطالب كده بصراحة بدل كارت فاضي ارتفاعه صفر */
+    if (!mine.length) {
+      if (!D.at) return '';
+      return '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>' +
+        '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
+    }
     var h = mine[0], extra = mine.length - 1;
     var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) +
       (h.due ? (' · <span class="hw-dt" dir="ltr">' + esc(when(h.due)) + '</span>') : '') + '</span></div>';
@@ -186,6 +191,9 @@
   function load(force) {
     if (D.busy) return;
     if (!force && D.at && Date.now() - D.at < LIST_MS) { paintCard(); return; }
+    /* لو آخر محاولة فشلت: مش بنضرب السيرفر كل ثانيتين */
+    if (!force && D.lastTry && Date.now() - D.lastTry < 20000) { paintCard(); return; }
+    D.lastTry = Date.now();
     D.busy = true;
     var sec = section();
     tokenP().then(function (tk) {
@@ -230,11 +238,10 @@
     var slot = document.getElementById('p3-prog-slot');
     if (slot && slot.parentNode && vis(slot)) {
       if (!el) { el = document.createElement('div'); el.id = CARD; }
-      /* بعد كارت الستريك لو موجود (عشان الكارتين ما يتزحلقوش ورا بعض كل شوية) */
-      var anchor = slot, stk = document.getElementById('ict-stk-card');
-      if (stk && stk.parentNode === slot.parentNode) anchor = stk;
-      if (el.parentNode !== slot.parentNode || el.previousSibling !== anchor) slot.parentNode.insertBefore(el, anchor.nextSibling);
+      /* فوق «تقدمي»: أول حاجة الطالب يشوفها في القسم */
+      if (el.parentNode !== slot.parentNode || el.nextSibling !== slot) slot.parentNode.insertBefore(el, slot);
       paintCard();
+      if (!D.at) load(false);
       return;
     }
     var home = document.getElementById('section-home');
@@ -242,6 +249,7 @@
       if (!el) { el = document.createElement('div'); el.id = CARD; }
       if (el.parentNode !== home || home.firstChild !== el) home.insertBefore(el, home.firstChild);
       paintCard();
+      if (!D.at) load(false);
       return;
     }
     if (el) paintCard();
@@ -318,15 +326,17 @@
       return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due });
     }).then(function (j) {
       if (j && j.ok) {
-        D.tat = 0;
-        /* نحدّث القائمة الأول، وبعد ما ترجع بنقول «تم» — عشان الرسالة ما تسبقش القائمة */
-        return tLoad(true).then(function () {
-          var m = document.getElementById('hw-msg');
-          if (m) m.textContent = 'تم إضافة الواجب ✓';
-          ['hw-lesson', 'hw-title', 'hw-note', 'hw-due'].forEach(function (id) {
-            var e = document.getElementById(id); if (e) e.value = '';
-          });
+        /* الصف بيظهر فورًا من رد السيرفر، والقايمة بتتحدث في الخلفية بعد كده */
+        D.tlist = [{ id: j.id || ('h' + Date.now()), sec: sec, lesson: lesson, title: title, note: note, due: due, open: true }].concat(D.tlist);
+        paintRows();
+        var m = document.getElementById('hw-msg');
+        if (m) m.textContent = 'تم إضافة الواجب ✓';
+        ['hw-lesson', 'hw-title', 'hw-note', 'hw-due'].forEach(function (id) {
+          var e = document.getElementById(id); if (e) e.value = '';
         });
+        D.tat = 0;
+        tLoad(true);
+        return;
       }
       var m2 = document.getElementById('hw-msg');
       if (m2) m2.textContent = (j && j.error === 'not_teacher') ? 'مش قادر أتأكد إنك معلم.' : 'مقدرتش أحفظ — جرّب تاني.';
@@ -378,7 +388,11 @@
     setInterval(function () { load(false); if (isTeacher()) tLoad(false); }, 120000);
     /* وضع المعلم بيتفعّل بعد ما Firebase يرد (من غير أي تغيير في الصفحة)، فبنعيد
        الفحص كل شوية بدل ما نستنى MutationObserver */
-    setInterval(function () { mountCard(); mountTeacher(); }, 2000);
+    setInterval(function () {
+      mountCard(); mountTeacher();
+      var c = document.getElementById(CARD);
+      if (c && !D.at && vis(c) && !D.busy) load(false);
+    }, 2000);
     window.addEventListener('hashchange', function () { setTimeout(function () { load(true); }, 400); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
