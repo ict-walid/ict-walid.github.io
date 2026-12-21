@@ -1,0 +1,342 @@
+/* =====================================================================
+   الواجب الأسبوعي بموعد — كارت الطالب + كارت المعلم
+   ---------------------------------------------------------------------
+   إيه اللي بيعمله الملف ده؟
+     • كارت للطالب في أول رئيسية تانية بكالوريا وفي أول رئيسية تالتة إعدادي:
+       عنوان الواجب، الدرس، المعاد (عدّ تنازلي)، وحالة التسليم.
+     • كارت للمعلم في اللوحة: يضيف واجب (قسم + درس + عنوان + ملاحظة + معاد)،
+       ويشوف الواجبات ويقفل/يفتح أو يحذف.
+   • الطالب بيسلّم لما يخلّص الدرس بتاع الواجب: الكارت بيلاحظ إن الدرس
+     اتسلّم (تالتة إعدادي من سجله المحلي) ويسجل التسليم على السيرفر، أو
+     بيضغط زرار «سلّمت الواجب» لو الدرس مش بيتعلّم لوحده.
+   • السيرفر (z-homework.gs) هو اللي بيحدد الوقت: في المعاد ولا متأخر،
+     وبيتأكد بنفسه من سجل تالتة إعدادي.
+
+   الطلبات بتروح على نفس لينك السيرفر بـ action='progress' مع hw:
+     hw:'list'  /  hw:'done'  /  hw:'teacher.hw.list' | 'teacher.hw.save' |
+     'teacher.hw.toggle' | 'teacher.hw.del'
+
+   إمتى بيتغيّر؟
+     • مدة إخفاء الواجب بعد المعاد متحددة على السيرفر (HW_GRACE = أسبوع).
+     • أي تعديل هنا: زوّد ?v= بتاع js/homework.js في index.html وteacher.html.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__ictHwLoaded) return;
+  window.__ictHwLoaded = true;
+
+  var S = String(window.SERVER_URL || '').replace(/\/+$/, '');
+  var CARD = 'ict-hw-card';
+  var TCARD = 'ict-hw-teacher';
+  var LIST_MS = 5 * 60 * 1000;   /* مش بنسأل السيرفر عن الواجبات أكتر من كل ٥ دقايق */
+
+  var D = { list: [], at: 0, busy: false, err: '', tlist: [], tat: 0, terr: '' };
+
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function n2a(n) { return String(Number(n) || 0).replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.charAt(Number(d)); }); }
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } try { return window.appState || null; } catch (e) { return null; } }
+  function devId() {
+    try { var v = localStorage.getItem('ict_assess_dev'); if (v) return String(v).slice(0, 40); } catch (e) { }
+    return '';
+  }
+  function p3code() { try { return String(localStorage.getItem('p3code') || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); } catch (e) { return ''; } }
+  function isTeacher() { try { var s = st(); return !!(s && s.isTeacherMode); } catch (e) { return false; } }
+  function user() {
+    var s = st(), u = s && s.currentUser;
+    if (u && u.uid && !s.isTeacherMode && u.username !== 'mr_walid_preview') return u;
+    return null;
+  }
+  function tokenP() {
+    try {
+      var cs = window.cloudStore, cu = cs && cs.auth && cs.auth.currentUser;
+      if (!cu) return Promise.resolve('');
+      return cu.getIdToken().then(function (t) { return t || ''; }).catch(function () { return ''; });
+    } catch (e) { return Promise.resolve(''); }
+  }
+  function post(body) {
+    if (!S) return Promise.reject(new Error('no_server'));
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' };
+    var ctrl = null;
+    try { if (window.AbortController) { ctrl = new AbortController(); opts.signal = ctrl.signal; setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 12000); } } catch (e) { }
+    return fetch(S, opts).then(function (r) { return r.json(); });
+  }
+  /* التاريخ بالعربي المفهوم: ٢١/١٢ و١٠:٣٠ م */
+  function when(ts) {
+    var d = new Date(Number(ts) || 0);
+    if (!d.getTime()) return '';
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+      var p = {}; f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return n2a(p.day) + '/' + n2a(p.month) + ' — ' + n2a(p.hour) + ':' + n2a(p.minute) + ' ' + (String(p.dayPeriod || '').toLowerCase().indexOf('p') >= 0 ? 'م' : 'ص');
+    } catch (e) { return d.toLocaleString('ar-EG'); }
+  }
+  function left(ts) {
+    var ms = Number(ts) - Date.now();
+    if (!(Number(ts) > 0)) return '';
+    if (ms <= 0) return 'فات المعاد';
+    var h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
+    if (d >= 1) return 'فاضل ' + n2a(d) + ' يوم';
+    if (h >= 1) return 'فاضل ' + n2a(h) + ' ساعة';
+    return 'فاضل ' + n2a(Math.max(1, Math.floor(ms / 60000))) + ' دقيقة';
+  }
+
+  /* ===== القسم الحالي: تالتة إعدادي ولا تانية بكالوريا ===== */
+  function section() {
+    try { if (location.hash.indexOf('#prep3') === 0) return 'p3'; } catch (e) { }
+    try { if (document.getElementById('p3-prog-slot') && !document.getElementById('section-home')) return 'p3'; } catch (e) { }
+    return 't2';
+  }
+
+  /* ===== كارت الطالب ===== */
+  var CSS = '' +
+    '#ict-hw-card{background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 18px rgba(13,148,136,.18);margin:0 0 14px}' +
+    '#ict-hw-card .hw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}' +
+    '#ict-hw-card .hw-tag{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:99px}' +
+    '#ict-hw-card .hw-when{font-size:11px;font-weight:800;opacity:.95}' +
+    '#ict-hw-card h3{font-size:16px;font-weight:900;margin:8px 0 2px}' +
+    '#ict-hw-card .hw-note{font-size:12px;font-weight:600;opacity:.92;line-height:1.8}' +
+    '#ict-hw-card .hw-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}' +
+    '#ict-hw-card a.hw-go,#ict-hw-card button.hw-done{font-size:12px;font-weight:900;padding:8px 14px;border-radius:12px;border:0;cursor:pointer;text-decoration:none}' +
+    '#ict-hw-card a.hw-go{background:#fff;color:#0f766e}' +
+    '#ict-hw-card button.hw-done{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}' +
+    '#ict-hw-card .hw-ok{font-size:12px;font-weight:900;background:#dcfce7;color:#166534;padding:6px 12px;border-radius:99px;display:inline-block}' +
+    '#ict-hw-card .hw-late{font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:99px;display:inline-block}' +
+    '#ict-hw-card .hw-more{font-size:11px;font-weight:800;opacity:.9;margin-top:8px}' +
+    '#ict-hw-teacher{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:16px}' +
+    '#ict-hw-teacher h3{font-size:17px;font-weight:800;color:#0f172a;margin:0 0 6px}' +
+    '#ict-hw-teacher .hwf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}' +
+    '#ict-hw-teacher input,#ict-hw-teacher select,#ict-hw-teacher textarea{width:100%;font-size:12px;font-weight:700;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;color:#0f172a;background:#f8fafc}' +
+    '#ict-hw-teacher button{font-size:12px;font-weight:900;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;background:#0f766e;color:#fff}' +
+    '#ict-hw-teacher .hwr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed #cbd5e1;padding:8px 0;font-size:12px;font-weight:700;color:#334155;flex-wrap:wrap}' +
+    '#ict-hw-teacher .hwr small{color:#64748b;font-weight:700}' +
+    '#ict-hw-teacher .hwb{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155}' +
+    '#ict-hw-teacher .hwd{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}' +
+    'html.dark #ict-hw-teacher{background:#1e293b;border-color:#334155}' +
+    'html.dark #ict-hw-teacher h3{color:#f1f5f9}' +
+    'html.dark #ict-hw-teacher input,html.dark #ict-hw-teacher select,html.dark #ict-hw-teacher textarea{background:#0f172a;border-color:#334155;color:#f1f5f9}' +
+    'html.dark #ict-hw-teacher .hwr{color:#e2e8f0;border-color:#334155}' +
+    '@media(max-width:420px){#ict-hw-card h3{font-size:15px}#ict-hw-card .hw-acts a.hw-go,#ict-hw-card .hw-acts button.hw-done{flex:1;text-align:center}}';
+
+  function style() {
+    if (document.getElementById('ict-hw-style')) return;
+    var s = document.createElement('style');
+    s.id = 'ict-hw-style'; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  function cardHTML(list) {
+    var sec = section();
+    var mine = list.filter(function (h) { return !h.sec || h.sec === sec; });
+    var u = user(), code = p3code();
+    /* غير المسجل في تانية بكالوريا: بنقوله يسجل دخول (بس لما يبقى فيه واجب فعلاً) */
+    if (sec === 't2' && !u && list.length) {
+      return '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>' +
+        '<h3>سجّل دخول عشان تشوف واجبك</h3>' +
+        '<div class="hw-note">واجب الأسبوع بيظهر هنا بعد تسجيل الدخول، ومعاه معاده.</div>';
+    }
+    if (!mine.length) return '';
+    var h = mine[0], extra = mine.length - 1;
+    var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) + (h.due ? (' · ' + when(h.due)) : '') + '</span></div>';
+    out += '<h3>' + esc(h.title || h.lesson) + '</h3>';
+    if (h.note) out += '<div class="hw-note">' + esc(h.note) + '</div>';
+    out += '<div class="hw-acts">';
+    if (h.done) {
+      out += '<span class="hw-ok">✓ سلّمت الواجب' + (h.doneAt ? (' — ' + when(h.doneAt)) : '') + '</span>';
+      if (h.late) out += '<span class="hw-late">اتسلّم بعد المعاد</span>';
+    } else {
+      out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
+      out += '<button type="button" class="hw-done" data-hw="' + esc(h.id) + '">سلّمت الواجب ✓</button>';
+    }
+    out += '</div>';
+    if (extra > 0) out += '<div class="hw-more">فيه ' + n2a(extra) + ' واجب كمان — هتلاقيهم هنا بعد ما تخلّص ده.</div>';
+    return out;
+  }
+
+  function lessonHref(sec, lesson) {
+    if (sec === 'p3') return '#prep3/' + String(lesson || '').replace(/[^0-9A-Za-z]/g, '');
+    return '#lessons';
+  }
+
+  function paintCard() {
+    var el = document.getElementById(CARD);
+    if (!el) return;
+    var html = cardHTML(D.list);
+    if (!html) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = '';
+    el.innerHTML = html;
+  }
+
+  function load(force) {
+    if (D.busy) return;
+    if (!force && D.at && Date.now() - D.at < LIST_MS) { paintCard(); return; }
+    D.busy = true;
+    var sec = section();
+    tokenP().then(function (tk) {
+      var body = { action: 'progress', hw: 'list', sec: sec, dev: devId(), code: p3code() };
+      if (tk) body.token = tk;
+      return post(body);
+    }).then(function (j) {
+      if (j && j.ok) { D.list = j.list || []; D.at = Date.now(); D.err = ''; }
+      else D.err = (j && j.error) || 'bad';
+    }).catch(function () { D.err = 'net'; }).then(function () { D.busy = false; paintCard(); autoDone(); });
+  }
+
+  /* لو الدرس بتاع الواجب اتسلّم فعلًا (تالتة إعدادي بيتحفظ في p3_fin_) بنسجل التسليم لوحده */
+  function autoDone() {
+    var sec = section();
+    if (sec !== 'p3') return;
+    var mine = D.list.filter(function (h) { return (!h.sec || h.sec === 'p3') && !h.done; });
+    mine.forEach(function (h) {
+      try {
+        var fin = localStorage.getItem('p3_fin_' + h.lesson);
+        if (!fin) return;
+        markDone(h.id, true);
+      } catch (e) { }
+    });
+  }
+
+  function markDone(id, quiet) {
+    var body = { action: 'progress', hw: 'done', id: id, dev: devId(), code: p3code() };
+    tokenP().then(function (tk) {
+      if (tk) body.token = tk;
+      return post(body);
+    }).then(function (j) {
+      if (j && j.ok) { D.at = 0; load(true); }
+      else if (!quiet) { alert('لسه مسجلتش إن الدرس اتسلّم. خلّص الدرس الأول وبعدين اضغط «سلّمت الواجب».'); }
+    }).catch(function () { if (!quiet) alert('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني بعد شوية.'); });
+  }
+
+  /* مكان الكارت: أول الصفحة (مش مدفون) */
+  function mountCard() {
+    style();
+    var el = document.getElementById(CARD);
+    if (el) return;
+    el = document.createElement('div');
+    el.id = CARD;
+    var p3slot = document.querySelector('#p3-root .p3-wrap, .p3-wrap');
+    if (p3slot && p3slot.parentNode) {
+      p3slot.parentNode.insertBefore(el, p3slot);
+      paintCard();
+      return;
+    }
+    var home = document.getElementById('section-home');
+    if (home) { home.insertBefore(el, home.firstChild); paintCard(); }
+  }
+
+  /* ===== كارت المعلم ===== */
+  function teacherHTML() {
+    var rows = D.tlist.map(function (h) {
+      return '<div class="hwr"><span>' + (h.sec === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا') + ' · ' + esc(h.title || h.lesson) +
+        '<br><small>' + esc(h.lesson) + ' · ' + (h.due ? when(h.due) : 'من غير معاد') + (h.open ? '' : ' · مقفول') + '</small></span>' +
+        '<span style="display:flex;gap:6px"><button type="button" class="hwb" data-hw-toggle="' + esc(h.id) + '">' + (h.open ? 'اقفل' : 'افتح') + '</button>' +
+        '<button type="button" class="hwd" data-hw-del="' + esc(h.id) + '">حذف</button></span></div>';
+    }).join('');
+    return '<h3>📌 الواجب الأسبوعي</h3>' +
+      '<div style="font-size:12px;color:#64748b;font-weight:700">اختار القسم والدرس والمعاد، والواجب يظهر للطلاب في أول صفحتهم.</div>' +
+      '<div class="hwf">' +
+      '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
+      '<input id="hw-lesson" placeholder="كود الدرس (1-1 أو u1l1)">' +
+      '<input id="hw-title" placeholder="عنوان الواجب (اختياري)">' +
+      '<input id="hw-due" type="datetime-local">' +
+      '</div>' +
+      '<textarea id="hw-note" rows="2" placeholder="ملاحظة للطلاب (اختياري)"></textarea>' +
+      '<div style="margin-top:10px"><button type="button" id="hw-save">أضف الواجب</button> <span id="hw-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>' +
+      (rows ? ('<div style="margin-top:12px">' + rows + '</div>') : '<div style="margin-top:12px;font-size:12px;color:#64748b;font-weight:700">لسه مفيش واجبات.</div>');
+  }
+
+  function paintTeacher() {
+    var el = document.getElementById(TCARD);
+    if (!el) return;
+    if (!isTeacher()) { el.remove(); return; }
+    el.innerHTML = teacherHTML();
+  }
+
+  function tLoad(force) {
+    if (!isTeacher()) return;
+    if (!force && D.tat && Date.now() - D.tat < 60000) { paintTeacher(); return; }
+    tokenP().then(function (tk) {
+      return post({ action: 'progress', hw: 'teacher.hw.list', token: tk });
+    }).then(function (j) {
+      if (j && j.ok) { D.tlist = j.list || []; D.tat = Date.now(); D.terr = ''; }
+      else D.terr = (j && j.error) || 'bad';
+    }).catch(function () { D.terr = 'net'; }).then(paintTeacher);
+  }
+
+  function tSave() {
+    var sec = (document.getElementById('hw-sec') || {}).value || 't2';
+    var lesson = ((document.getElementById('hw-lesson') || {}).value || '').trim();
+    var title = ((document.getElementById('hw-title') || {}).value || '').trim();
+    var note = ((document.getElementById('hw-note') || {}).value || '').trim();
+    var dueRaw = (document.getElementById('hw-due') || {}).value || '';
+    var msg = document.getElementById('hw-msg');
+    if (!lesson) { if (msg) msg.textContent = 'اكتب كود الدرس.'; return; }
+    if (!dueRaw) { if (msg) msg.textContent = 'حدد المعاد.'; return; }
+    var due = new Date(dueRaw).getTime();
+    if (!due) { if (msg) msg.textContent = 'المعاد مش مفهوم.'; return; }
+    if (msg) msg.textContent = 'بنحفظ…';
+    tokenP().then(function (tk) {
+      return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due });
+    }).then(function (j) {
+      if (j && j.ok) { if (msg) msg.textContent = 'تم إضافة الواجب ✓'; D.tat = 0; tLoad(true); }
+      else if (msg) msg.textContent = (j && j.error === 'not_teacher') ? 'مش قادر أتأكد إنك معلم.' : 'مقدرتش أحفظ — جرّب تاني.';
+    }).catch(function () { if (msg) msg.textContent = 'مش قادر أوصل للسيرفر.'; });
+  }
+
+  function mountTeacher() {
+    if (!isTeacher()) return;
+    var host = document.getElementById('section-teacher-dashboard') || document.getElementById('td-students-list');
+    if (!host) return;
+    var el = document.getElementById(TCARD);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = TCARD;
+      var wrap = host.closest ? host.closest('.space-y-4,.space-y-6,section') : null;
+      if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(el, wrap);
+      else if (host.parentNode) host.parentNode.insertBefore(el, host);
+      style();
+      paintTeacher();
+      tLoad(false);
+    }
+  }
+
+  /* ===== ربط الأزرار (تفويض واحد على الصفحة) ===== */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var done = t.closest('#ict-hw-card .hw-done');
+    if (done) { e.preventDefault(); markDone(done.getAttribute('data-hw'), false); return; }
+    if (t.closest('#hw-save')) { e.preventDefault(); tSave(); return; }
+    var tg = t.closest('[data-hw-toggle]');
+    if (tg) {
+      e.preventDefault();
+      tokenP().then(function (tk) { return post({ action: 'progress', hw: 'teacher.hw.toggle', token: tk, id: tg.getAttribute('data-hw-toggle') }); })
+        .then(function () { D.tat = 0; tLoad(true); }).catch(function () { });
+      return;
+    }
+    var dl = t.closest('[data-hw-del]');
+    if (dl) {
+      e.preventDefault();
+      if (!confirm('تحذف الواجب ده؟')) return;
+      tokenP().then(function (tk) { return post({ action: 'progress', hw: 'teacher.hw.del', token: tk, id: dl.getAttribute('data-hw-del') }); })
+        .then(function () { D.tat = 0; tLoad(true); }).catch(function () { });
+    }
+  }, true);
+
+  var tmr = null;
+  function poke() { clearTimeout(tmr); tmr = setTimeout(function () { mountCard(); paintCard(); mountTeacher(); }, 250); }
+
+  function boot() {
+    mountCard(); mountTeacher();
+    load(false);
+    try { var mo = new MutationObserver(poke); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    setInterval(function () { load(false); if (isTeacher()) tLoad(false); }, 120000);
+    window.addEventListener('hashchange', function () { setTimeout(function () { load(true); }, 400); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.ictHomework = { load: load, list: function () { return D.list; } };
+})();
