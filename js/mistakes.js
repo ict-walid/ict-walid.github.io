@@ -198,7 +198,9 @@
   };
 
   /* ---------- الشكل ---------- */
-  var CSS = '#mst{position:fixed;inset:0;z-index:99990;background:#f8fafc;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl}' +
+  /* على الموبايل البانل بيسيب مسافة تحت عشان شريط التنقّل السفلي يفضل ظاهر وقابل للضغط */
+  var CSS = '#mst{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:#f8fafc;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl}' +
+    '@media(max-width:767px){#mst{bottom:62px}}' +
     '#mst *{box-sizing:border-box}' +
     '#mst .mst-h{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 16px;display:flex;align-items:center;gap:10px;z-index:2}' +
     '#mst .mst-h h2{font-size:17px;font-weight:900;margin:0;color:#0f172a;flex:1}' +
@@ -419,7 +421,7 @@
     if (!OVER) return;
     var t = e.target;
     if (!t || t === OVER) { try { close(); } catch (er) { } return; }
-    if (t.closest && (t.closest('.mst-c') || t.closest('.mst-h') || t.closest('button') || t.closest('a'))) return;
+    if (t.closest && (t.closest('.mst-c') || t.closest('.mst-h'))) return;
     try { close(); } catch (er2) { }
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
