@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '379';
+  var BUILD = '380';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -392,10 +392,7 @@
         <div id="auth-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
 
         <!-- نموذج 1: تسجيل دخول الطالب -->
-                <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-3.5 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
-          🔒 <strong>القسم ده لطلاب مسجلين بكود.</strong> سجّل بكود التسجيل بتاعك أو ادخل بحسابك.
-          <span class="block mt-1">مش معاك كود؟ كلّم المستر على واتساب <a href="https://wa.me/201225632200" target="_blank" rel="noopener" dir="ltr" class="font-extrabold underline">01225632200</a>.</span>
-        </div>
+                <!-- البند 2: الرسالة دي موجّهة للطالب، ومكانها index.html بس — مش صفحة المعلم -->
 <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
           <div>
             <label for="login-username" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
@@ -1261,7 +1258,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     } catch (e) { }
     /* أوضح دليل على جلسة المعلم: لوحة متابعة الطلاب نفسها ظاهرة */
     var td = document.getElementById('section-teacher-dashboard');
-    if (td && !td.classList.contains('hidden') && td.offsetParent !== null) return 'teacher';
+    if (td && !td.classList.contains('hidden')) return 'teacher';
+    try { if (document.body && document.body.getAttribute('data-ict-teacher') === '1') return 'teacher'; } catch (eT) { }
     return 'student'; /* أي جلسة مسجلة مش معلم = طالب */
   }
   function ictSyncPortal() {
@@ -1570,6 +1568,12 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   setInterval(keep, 800);
 })();
 </script>
+<style>
+/* أدوات الطالب في الهيدر (إنجازك + أخطائي) بتختفي في وضع المعلم — بقاعدة CSS
+   واحدة عشان الكارت ميتنطش بين مواضع كل ما الهيدر يتعاد رسمه. */
+body.ict-hide-student-tools #header-progress-pill,
+body.ict-hide-student-tools #mst-btn{display:none!important}
+</style>
 <script>
 /* وضع المعلم: أدوات الطالب (إنجازك + أخطائي) بتتشال من الهيدر — مش شغله */
 (function () {
@@ -1584,13 +1588,10 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     if (!__st || !__st.currentUser) t = true;
     /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
     if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
-    var ids = ['header-progress-pill', 'mst-btn'];
-    for (var i = 0; i < ids.length; i++) {
-      var el = document.getElementById(ids[i]);
-      if (!el) continue;
-      if (t) { el.style.display = 'none'; el.setAttribute('data-tmode-hidden', '1'); }
-      else if (el.getAttribute('data-tmode-hidden') === '1') { el.style.display = ''; el.removeAttribute('data-tmode-hidden'); }
-    }
+    /* قاعدة CSS واحدة بدل تغيير display كل شوية — ده اللي كان بيخلي «أخطائي» يتنط */
+    try { document.body.classList.toggle('ict-hide-student-tools', !!t); } catch (e0) { }
+    if (t) { try { document.body.setAttribute('data-ict-teacher', '1'); } catch (e1) { } }
+    else { try { document.body.removeAttribute('data-ict-teacher'); } catch (e2) { } }
   }
   /* مراقبة فورية: أول ما لوحة المعلم تفتح أو الهيدر يتعاد رسمه، بنطبّق على طول.
      (الـinterval لوحده بيتأخر في التابات اللي مش في المقدمة) */
