@@ -142,8 +142,10 @@
             return;
           } catch (eH) { }
         }
+        /* ممنوع إعادة التسليم عند الاستعادة: إعادة التصحيح كانت بتغيّر درجة المقالي
+           بعد الريفريش (7.15 بقت 5.7 في نفس التسليم). بنعرض المخزّن بس. */
         if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR) {} }
-        else examFinish(u, true);
+        else if (typeof window.t1UnitShowStored === 'function') { try { window.t1UnitShowStored(u); } catch (eU) {} }
         var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
         var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden');
         try { var f2 = window.__t1ex[u]; if (f2) f2.finished = true; } catch (eF) {}
@@ -218,8 +220,9 @@
             n++;
             try {
               var ex2 = window.__t1ex && window.__t1ex[uu];
-              if (ex2 && ex2.marks && typeof window.t1UnitShowSubmitted === 'function') {
-                if (window.t1UnitShowSubmitted(uu)) { clearInterval(iv); return; }
+              if (ex2 && typeof window.t1UnitShowSubmitted === 'function') {
+                if (ex2.marks) { if (window.t1UnitShowSubmitted(uu)) { clearInterval(iv); return; } }
+                else if (typeof window.t1UnitShowStored === 'function') { if (window.t1UnitShowStored(uu)) { clearInterval(iv); return; } }
               }
             } catch (e) { }
             if (n > 24) clearInterval(iv);
