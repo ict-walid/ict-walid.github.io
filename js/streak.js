@@ -298,7 +298,7 @@
   }
 
   /* إرسال الحالة للسيرفر: مرة كل دقيقة بالكتير، وفورًا لو force */
-  var lastSync = 0;
+  var lastSync = 0, lastN = -1;
   function sync(force) {
     var t = tick(), w = t.w;
     if (busy) return;
@@ -317,6 +317,7 @@
       return post(body);
     }).then(function (j) {
       if (j && j.ok) {
+        lastN = num(t.n);
         var rec = loadRec(w.id);
         rec.srv = {
           streak: num(j.streak), best: num(j.best), week: num(j.week), points: num(j.points),
@@ -326,7 +327,10 @@
         saveRec(w.id, rec);
         net = '';
       } else {
-        net = (j && j.error) || 'bad';
+        /* السيرفر بيرد «rate» لما الإرسال يتكرر بسرعة: ده مش عطل نت —
+           بنسيب آخر أرقام معروفة ونعيد المحاولة بعد 5 دقايق بدل ما نستسلم */
+        if (j && j.error === 'rate') { lastSync = Date.now() + 210000; net = ''; }
+        else net = (j && j.error) || 'bad';
       }
     }).catch(function () { net = 'net'; }).then(function () {
       busy = false; lastSync = Date.now(); paint();
@@ -360,6 +364,8 @@
     setTimeout(function () { sync(false); }, 2500);
     setInterval(function () { poke(); }, 30000);
     setInterval(function () { sync(false); }, 90000);
+    /* الرقم اتغيّر (الطالب حل سؤال) → بنبعت فورًا، مش مستنيين الدقيقة والنص */
+    setInterval(function () { try { if (num(tick().n) !== lastN) sync(true); } catch (e) { } }, 20000);
     try {
       var mo = new MutationObserver(poke);
       mo.observe(document.body, { childList: true, subtree: true });
