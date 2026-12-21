@@ -7,6 +7,10 @@
   if (window.__markNoticeLoaded) return;
   window.__markNoticeLoaded = true;
 
+  /*
+     SEEN = مفتاح localStorage لآخر تنبيه الطالب شافه (عشان مايتكررش)،
+     lastCheck = آخر مرة سألنا قاعدة البيانات، el = شريط التنبيه نفسه.
+   */
   var SEEN = 'ict_mark_notice_seen', lastCheck = 0, el = null;
 
   function inPrep3() { try { return /^#prep3/.test(location.hash || ''); } catch (e) { return false; } }
@@ -43,6 +47,10 @@
 
   function hide() { if (el) el.style.display = 'none'; }
 
+  /*
+     بتعرض التنبيه من حقل markNotice في وثيقة الطالب: نوعه L (تصحيح سؤال في درس)
+     أو حاجة تانية (تعديل درجة في الشامل). التنبيه الأقدم من أسبوع بيتجاهل بصمت.
+   */
   function show(n) {
     if (!n || !n.t || n.t <= seenAt()) return;
     if (Date.now() - Number(n.t) > 7 * 24 * 3600 * 1000) return; /* أقدم من أسبوع: بيتجاهل بصمت */
@@ -76,6 +84,10 @@
     if (b) b.onclick = function () { try { localStorage.setItem(SEEN, String(n.t)); } catch (e) {} hide(); };
   }
 
+  /*
+     بتقرا وثيقة الطالب مرة كل دقيقة (أو فورًا لما force) وبتشوف فيه تنبيه جديد ولا لأ.
+     حساب المعلم وحساب المعاينة مستثنيين.
+   */
   function check(force) {
     var u = me(); if (!u) return;
     var now = Date.now();

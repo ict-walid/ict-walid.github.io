@@ -10,9 +10,17 @@
    الملف ده مش بيبعت أي بيانات طالب: السؤال والإجابة بس.
    ===================================================================== */
 (function () {
+  /*
+     أقصى وقت نستنى فيه رد موديل التصحيح: 25000 = 25 ثانية.
+     لو عدّى، بنكمل بالتصحيح المحلي من غير ما الطالب يشوف خطأ.
+   */
   var TIMEOUT_MS = 25000;
   var busy = {};
 
+  /*
+     بيجمع إجابات الطالب المقالية من الصفحة (أو من المحفوظ لو الخانة مش موجودة).
+     أي إجابة أقل من 3 حروف بتتجاهل، والنص بيتبعت أول 1500 حرف بس.
+   */
   function essayItems(u) {
     var ex = window.__t1ex && window.__t1ex[u];
     if (!ex || !ex.list) return [];
@@ -37,6 +45,10 @@
     return Promise.resolve('');
   }
 
+  /*
+     بتبعت الإجابات للسيرفر action='essayai' مع توكن الطالب.
+     محتاجة الطالب يكون داخل بحساب (التوكن هو اللي بيحمي الطلب).
+   */
   function askAI(items) {
     var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
     if (!url || !items.length) return Promise.resolve(null);
@@ -54,6 +66,10 @@
     }).catch(function () { return null; });
   }
 
+  /*
+     درجات الموديل بتتحفظ في window.__AI_ESSAY وبتستخدمها شاشة النتيجة ولوحة المعلم.
+     لو الحساب مش عايز يعتمد على الموديل، سيبها فاضية والتصحيح المحلي هو اللي هيشتغل.
+   */
   function merge(scores) {
     if (!scores) return;
     window.__AI_ESSAY = window.__AI_ESSAY || {};
@@ -61,6 +77,10 @@
   }
 
   /* نمسك ضغطة التسليم قبل ما onclick بتاعها يشتغل، نجيب الدرجات، وبعدين نكمل التسليم */
+  /*
+     بنمسك ضغطة «تسليم» قبل ما تشتغل، بنجيب درجات الموديل، وبعدها بنكمل التسليم.
+     لو الطلب فشل أو اتأخر، التسليم بيكمل عادي — الطالب مايتعلقش أبدًا.
+   */
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('button[onclick*="examFinish("]') : null;
     if (!el) return;

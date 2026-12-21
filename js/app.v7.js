@@ -624,6 +624,10 @@
 
     const TEACHER_EMAIL = 'teacher@ict-walid.app';
     const STUDENT_EMAIL_DOMAIN = '@ict-walid.app';
+    /*
+       اسم المستخدم بيتحوّل لبريد داخلي عند Firebase (لأن التسجيل بالإيميل).
+       الطالب بيدخل باسمه، والتحويل ده بيحصل في الخلفية — متغيّرش شكله.
+     */
     function studentEmailFor(key) {
       return key + STUDENT_EMAIL_DOMAIN;
     }
@@ -631,6 +635,10 @@
 
     const DEFAULT_STUDENTS = {};
 
+    /*
+       سجل الطلاب المحفوظ على جهاز المعلم كنسخة احتياطية (لو السحابة وقعت).
+       السجل ده للقراءة والطوارئ، والمصدر الرسمي هو Firestore.
+     */
     function loadLocalRegistry() {
       try {
         const raw = window.localStorage.getItem(LOCAL_REGISTRY_KEY);
@@ -678,6 +686,9 @@
       activeSim: 'sim1'
     };
 
+    /*
+       توحيد اسم المستخدم: حروف صغيرة وبدون مسافات، عشان Ahmed و ahmed يبقوا نفس الحساب.
+     */
     function normalizeUsername(raw) {
       return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_\u0600-\u06FF-]/g, '');
     }
@@ -686,6 +697,9 @@
     function fixGlyphs(v) {
       return String(v == null ? '' : v).replace(/[\uF0B7\uF0A7\uF0A8\uF0B0\uF0D8\uF0FC\uF0A1]/g, '•');
     }
+    /*
+       تنضيف أي نص قبل ما يتحط في الصفحة (يمنع أي كود يتنفّذ من اسم طالب).
+     */
     function escapeHtml(str) {
       return fixGlyphs(str || '')
         .replace(/&/g, '&amp;')
@@ -697,6 +711,10 @@
 
     // الاستماع الفوري لتحديثات الطلاب من السحابة (للمعلم فقط بعد تسجيل دخوله)
     let teacherUnsubscribe = null;
+    /*
+       مستمع جلسة المعلم: أول ما يتأكد إن اللي داخل هو المعلم، بيفتح لوحة التحكم.
+       مابيشتغلش لأي حساب تاني.
+     */
     function startTeacherListener() {
       const cs = window.cloudStore;
       if (!cs || !cs.ready || !cs.db || teacherUnsubscribe) return;
@@ -725,6 +743,9 @@
       } catch (e) {}
     }
 
+    /*
+       تفعيل وضع المعلم في الصفحة: إظهار اللوحة وأزرار الإدارة وإخفاء شاشات الطالب.
+     */
     function applyTeacherSession() {
       appState.currentUser = null;
       appState.isTeacherMode = true;
@@ -793,6 +814,10 @@
       document.body.appendChild(el);
       return el;
     }
+    /*
+       شريط الحفظ أسفل الصفحة: برتقالي لما الحفظ فشل وبيحاول تاني، وأخضر لما نجح.
+       ده اللي بيمنع «حفظ فاشل في صمت».
+     */
     function showSaveBanner(msg, ok) {
       const el = saveBanner();
       el.textContent = msg;
@@ -803,6 +828,9 @@
       const el = document.getElementById(SAVE_BANNER_ID);
       if (el) el.style.display = 'none';
     }
+    /*
+       كتابة وثيقة الطالب في Firestore. لو فشلت، بيتسجل طلب إعادة محاولة (scheduleSaveRetry).
+     */
     async function writeStudentDoc(payload, key) {
       const cs = window.cloudStore;
       if (!cs || !cs.ready || !cs.db || !cs.auth || !cs.auth.currentUser) throw new Error('cloud-not-ready');
@@ -837,6 +865,10 @@
     function markCodePending(uid, regCode) {
       try { localStorage.setItem('ict_code_pending', JSON.stringify({ uid: uid, code: regCode, t: Date.now() })); } catch (e) {}
     }
+    /*
+       استهلاك كود التسجيل مع تأكيد: بنقرا الكود وبنتأكد إنه اتعلّم مستخدم،
+       ولو مش اتعلّم بنحاول تاني. من غير ده كان ممكن الكود يتحرق من غير حساب.
+     */
     async function consumeRegCodeWithRetry(cs, codeRef, regCode) {
       const waits = [0, 800, 2000, 4000];
       for (let i = 0; i < waits.length; i++) {
@@ -880,6 +912,9 @@
     }
     try { setTimeout(function () { retryPendingCode(); }, 6000); } catch (e0) {}
 
+    /*
+       حفظ ملف الطالب كامل: الاسم، الكود، القسم، وحالة الحساب.
+     */
     async function persistStudentRecord(record) {
       if (!record || !record.username) return;
       const cs0 = window.cloudStore;
@@ -927,6 +962,9 @@
       updateStudentNameUI();
     }
 
+    /*
+       بعد دخول الطالب: بتحمّل بياناته، بتفتح شاشته، وبتشغّل استعادة مكانه (nav-resume).
+     */
     function applyStudentSession(studentRecord) {
       appState.currentUser = { ...studentRecord };
       appState.isTeacherMode = false;
@@ -967,6 +1005,9 @@
       switchTab('home');
     }
 
+    /*
+       بتحدد بوابة الدخول تظهر ولا لأ: الزائر يشوفها، الطالب المسجل لأ.
+     */
     function updateAuthLayoutVisibility() {
       const authPortal = document.getElementById('auth-portal-section');
       const teacherSection = document.getElementById('section-teacher-dashboard');
@@ -1044,6 +1085,9 @@
       }
     }
 
+    /*
+       تبديل بوابة الدخول بين «دخول» و«تسجيل حساب جديد».
+     */
     function switchAuthMode(mode) {
       const modes = ['login', 'register', 'teacher'];
       modes.forEach(m => {
@@ -1062,6 +1106,10 @@
       hideAuthFeedback();
     }
 
+    /*
+       رسالة تحت فورم الدخول/التسجيل. نصوص الأخطاء اللي الطالب بيشوفها بتتكتب هنا.
+       مثال: «الكود غلط» أو «البريد مستخدم قبل كده».
+     */
     function showAuthFeedback(msg, isError = true) {
       /* الطالب واقف في فورم التسجيل؟ الرسالة تظهر تحته على الطول، مش فوق الكارت */
       const regForm = document.getElementById('form-student-register');
@@ -1092,6 +1140,10 @@
       });
     }
 
+    /*
+       بنستنى Firebase يجهز قبل أي محاولة دخول. لو اتأخر، بنطلع رسالة واضحة
+       بدل ما الفورم يعلّق من غير سبب.
+     */
     function waitCloudReady(ms) {
       return new Promise(function (resolve) {
         const t0 = Date.now();
@@ -1128,6 +1180,9 @@
       el.type = el.type === 'password' ? 'text' : 'password';
     }
 
+    /*
+       قاعدة التحقق من شكل البريد. سيبها بسيطة: أي بريد فيه @ ونقطة بعدها.
+     */
     function isValidEmail(v) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
     }
@@ -1229,6 +1284,9 @@
       }
     }
 
+    /*
+       شاشة استكمال التسجيل: للطالب اللي اتعمل له حساب بس من غير كود/بيانات كاملة.
+     */
     async function completeMissingProfile(uid, email, btn) {
       const inp = document.getElementById('fix-code');
       const code = normalizeRegCode(inp ? inp.value : '');
@@ -1292,6 +1350,9 @@
       }
     }
 
+    /*
+       «نسيت الباسورد»: بيبعت رابط استعادة على بريد الطالب المسجل.
+     */
     async function handleForgotPassword() {
       hideAuthFeedback();
       const email = String(document.getElementById('login-username').value || '').trim().toLowerCase();
@@ -1329,6 +1390,10 @@
        القاعدة بتتطبق على التسجيل الجديد بس. */
 
     const PASSWORD_RULE_MSG = 'كلمة المرور يجب ألا تقل عن 8 أحرف وتحتوي على حرف إنجليزي كبير (A-Z) وحرف إنجليزي صغير (a-z) ورقم (0-9) ورمز واحد على الأقل (مثل @ # $ !).';
+    /*
+       أقل شروط الباسورد. لو شدّدتها، الطلاب القدام مايتأثروش — الشرط بيتطبق
+       على التسجيل الجديد بس.
+     */
     function isStrongPassword(p) {
       p = String(p || '');
       return p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
@@ -1362,6 +1427,10 @@
       const s = codeLockState();
       return !!(s && s.until && Date.now() < s.until);
     }
+    /*
+       بتزود عدّاد المحاولات الغلط للكود. بعد 7 محاولات بيتقفل ساعة.
+       العدّاد ده على الجهاز، والسيرفر عنده عدّاد تاني مربوط بالإيميل.
+     */
     function codeFail() {
       const s = codeLockState();
       if (s && s.until && Date.now() < s.until) return;
@@ -1575,6 +1644,9 @@
       applyTeacherSession();
     }
 
+    /*
+       معاينة المنصة كطالب من حساب المعلم — بتفتح الشاشات من غير ما تسجّل خروج.
+     */
     function enterStudentPreviewFromTeacher() {
       appState.isTeacherMode = false;
       applyStudentSession({
@@ -1589,6 +1661,9 @@
       });
     }
 
+    /*
+       تسجيل الخروج: بينضّف الجلسة والحالة المحلية ويرجّع بوابة الدخول.
+     */
     function logoutUser() {
       const cs = window.cloudStore;
       if (cs && cs.auth) { try { cs.signOut(cs.auth); } catch (e) {} }
@@ -1634,6 +1709,9 @@
       }
     }
 
+    /*
+       إنشاء حساب طالب من لوحة المعلم (اسم + كود تسجيل) من غير ما الطالب يسجل بنفسه.
+     */
     async function teacherCreateStudent(e) {
       e.preventDefault();
       const fb = document.getElementById('td-add-feedback');
@@ -1710,10 +1788,17 @@
     let regCodesUnsubscribe = null;
     let regCodesError = '';
 
+    /*
+       توحيد شكل الكود اللي الطالب بيكتبه (مسافات/حروف صغيرة) قبل المقارنة.
+     */
     function normalizeRegCode(raw) {
       return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     }
 
+    /*
+       توليد كود جديد: 8 خانات من حروف وأرقام كبيرة، بدون الحروف المتشابهة
+       (0/O و1/I) عشان الطالب مايغلطش وهو بينقل الكود.
+     */
     function generateRegCodeString() {
       const a = new Uint32Array(8);
       crypto.getRandomValues(a);
@@ -1722,6 +1807,9 @@
       return out;
     }
 
+    /*
+       مستمع جدول الأكواد في لوحة المعلم — بيعيد الرسم أول ما كود يتغيّر.
+     */
     function startRegCodesListener() {
       const cs = window.cloudStore;
       if (!cs || !cs.ready || !cs.db || regCodesUnsubscribe) return;
@@ -1751,6 +1839,9 @@
       fb.classList.remove('hidden');
     }
 
+    /*
+       زرار «توليد أكواد»: بيعمل مجموعة جديدة ويسمّي كل كود باسم الطالب لو كتبه.
+     */
     async function teacherGenerateCodes(e) {
       if (e) e.preventDefault();
       const cs = window.cloudStore;
@@ -1776,6 +1867,9 @@
       }
     }
 
+    /*
+       تسمية الكود باسم الطالب (بتظهر في الجدول وفي التصدير).
+     */
     async function teacherSetCodeLabel(code, value) {
       const cs = window.cloudStore;
       try {
@@ -1801,6 +1895,9 @@
       } catch (e) {}
     }
 
+    /*
+       تعطيل/تفعيل كود من غير ما يتمسح — الطالب اللي معاه كود ملغي مايقدرش يسجل.
+     */
     async function teacherToggleCode(code) {
       const cs = window.cloudStore;
       const cur = regCodesRegistry[code];
@@ -1810,6 +1907,9 @@
       } catch (err) { regCodeFeedback('تعذر تغيير حالة الكود.', false); }
     }
 
+    /*
+       حذف كود نهائيًا. لو الكود مستخدم، حساب الطالب مايتأثرش بالحذف.
+     */
     async function teacherDeleteCode(code) {
       if (!window.confirm('حذف الكود ' + code + ' نهائيًا؟ لن يعمل بعد الآن.')) return;
       const cs = window.cloudStore;
@@ -1845,6 +1945,9 @@
       return Object.values(regCodesRegistry).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.code).localeCompare(String(b.code)));
     }
 
+    /*
+       تصدير كل الأكواد CSV (بما فيها المستخدمة والملغية) — بيفتح في Excel عربي.
+     */
     function exportRegCodesCsv() {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const lines = [['الكود', 'اسم الطالب', 'الاستخدامات', 'الحد الأقصى', 'الحالة'].map(q).join(',')];
@@ -1860,6 +1963,9 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    /*
+       رسم جدول الأكواد: الكود، الاسم، الحالة (متاح/مستخدم/ملغي)، وزرار نسخ وتعطيل وحذف.
+     */
     function renderRegCodes() {
       const el = document.getElementById('rc-list');
       if (!el) return;
@@ -1922,6 +2028,10 @@
         }).join('') + '</div>';
     }
 
+    /*
+       حذف حساب طالب: بيعلّم عليه محذوف الأول (عشان مايرجعش يدخل)، وبعدها بيمسح بياناته.
+       ممنوع الحذف الجماعي — واحد واحد بقرار من المعلم.
+     */
     async function deleteStudentAccount(usernameKey) {
       if (!usernameKey) return;
       delete studentsRegistry[usernameKey];
@@ -2016,6 +2126,9 @@
       modal.classList.remove('flex');
     }
 
+    /*
+       حفظ اسم الطالب بعد تعديله من المعلم — بيظهر في الشهادة واللوحة فورًا.
+     */
     function saveStudentName() {
       const input = document.getElementById('student-name-input');
       appState.studentName = (input.value || '').trim();
@@ -2069,6 +2182,9 @@
       }
     }
 
+    /*
+       الوضع الغامق/الفاتح، والاختيار بيتحفظ على جهاز الطالب.
+     */
     function toggleDarkMode() {
       const root = document.documentElement;
       root.classList.toggle('dark');
@@ -2101,6 +2217,9 @@
       if (termUnsubscribe) { try { termUnsubscribe(); } catch (e) {} termUnsubscribe = null; }
       appState.term2Open = false;
     }
+    /*
+       فتح/قفل الترم التاني للطلاب. القفل بيمنع فتح محتواه حتى لو الطالب عرف اللينك.
+     */
     async function toggleTerm2() {
       const cs = window.cloudStore;
       if (!appState.isTeacherMode || !cs || !cs.ready) return;
@@ -2926,6 +3045,9 @@
     /*************************************************************************
      * 7. خريطة المنهج والشرح التفاعلي للدروس
      *************************************************************************/
+    /*
+       رسم خريطة المنهج (الوحدات والدروس) من CURRICULUM_DATA في أول الملف.
+     */
     function renderCurriculumGrid() {
       const grid = document.getElementById('curriculum-grid');
       if (!grid) return;
@@ -2965,6 +3087,9 @@
       }).join('');
     }
 
+    /*
+       فتح درس: بيحمّل محتواه وأسئلته وبيغيّر اللينك (راوتر 2b-route).
+     */
     async function openLesson(chapterId, lessonId) {
       /* اللينك المباشر بيفتح على قسم الدروس فورًا، وتحميل منهج السحابة يكمل بعده:
          الشبكة البطيئة كانت بتسيب الطالب على خريطة المنهج لحد ما التحميل يخلص. */
@@ -2994,6 +3119,10 @@
       renderLessonExplorer();
     }
 
+    /*
+       تعليم الدرس مكتمل/غير مكتمل. الاكتمال التلقائي بقى من lesson-gate.js
+       لما الطالب يحل كل الأسئلة — الزرار ده للتعديل اليدوي.
+     */
     function toggleLessonComplete(lessonId) {
       const idx = appState.completedLessons.indexOf(lessonId);
       if (idx === -1) {
@@ -3006,6 +3135,9 @@
       renderLessonExplorer();
     }
 
+    /*
+       رسم شاشة الدرس: التابات (شرح، أسئلة، فيديو، ملفات) وحالة الإجابات.
+     */
     function renderLessonExplorer() {
       const sidebar = document.getElementById('lessons-sidebar');
       const contentArea = document.getElementById('lesson-content-area');
@@ -3200,13 +3332,22 @@
         return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
       } catch (e) { return {}; }
     }
+    /*
+       مفتاح حفظ إجابات الطالب على الجهاز (لكل حساب مفتاح لوحده).
+     */
     function assessStorageKey() {
       const u = appState.currentUser;
       return (u && (u.uid || u.username)) || 'guest';
     }
+    /*
+       حفظ الإجابات على الجهاز فورًا (بيشتغل أوفلاين).
+     */
     function persistAssessLocal() {
       try { localStorage.setItem('ict_assess_v1_' + assessStorageKey(), JSON.stringify(appState.solvedAssess || {})); } catch (e) {}
     }
+    /*
+       رفع الإجابات لحساب الطالب على Firestore (بيتنادى بعد الحفظ المحلي).
+     */
     function persistAssessCloud() {
       try {
         const cs = window.cloudStore;
@@ -3234,6 +3375,9 @@
         } catch (e2) {}
       } catch (e) {}
     }
+    /*
+       دمج إجابات السحابة مع المحلية عند الدخول — الأحدث بيكسب، فمفيش إجابة بتضيع.
+     */
     function mergeCloudAssess(uid) {
       try {
         const cs = window.cloudStore;
@@ -3322,6 +3466,10 @@
       const b = document.getElementById(SAVE_BANNER_ID);
       if (b && /جاري تصحيح/.test(b.textContent || '')) hideSaveBanner();
     }
+    /*
+       أي طلب تصحيح للسيرفر (Apps Script) بيروح من هنا: تصحيح درس، تسليم امتحان،
+       درجات. فيه طابور بحد أقصى 3 طلبات ومهلة 10 ثواني مع محاولة تانية.
+     */
     function aSrv(action, payload) {
       const url = String(window.SERVER_URL || '').replace(/\/+$/, '');
       if (!url) return Promise.resolve(null);
@@ -3553,6 +3701,9 @@
       }
       attempt();
     }
+    /*
+       تصحيح درس كامل بعد التسليم: السيرفر بيرجّع صح/غلط + الشرح + رقم الصفحة.
+     */
     function aGradeLesson(lid, prefix) {
       const cur = aStore().lesson[prefix];
       if (cur && cur.graded) return Promise.resolve(cur);
@@ -3581,6 +3732,9 @@
     const A_BLUE = ['bg-blue-100', 'dark:bg-blue-900/40', 'border-blue-500', 'text-blue-900', 'dark:text-blue-100'];
     const A_GREEN = ['bg-emerald-100', 'dark:bg-emerald-900/50', 'border-emerald-500', 'text-emerald-900', 'dark:text-emerald-100'];
     const A_RED = ['bg-red-100', 'dark:bg-red-900/40', 'border-red-500', 'text-red-900', 'dark:text-red-100'];
+    /*
+       اختيار الطالب في سؤال موضوعي. بيتحفظ ومش بيتغيّر بعد التسليم.
+     */
     function assessPick(id, picked) {
       const box = document.getElementById(id + '-mc');
       const p0 = aIds(id);
@@ -4680,6 +4834,10 @@
       if (box) box.classList.add('hidden');
     }
 
+    /*
+       تصحيح الاختبار النهائي التشخيصي (20 سؤال) وحساب النتيجة والشهادة.
+       answer-lock.js بيلفّ الدالة دي عشان يمنع التسليم قبل الإجابة على الكل.
+     */
     async function gradeFinalExam(forceSubmit) {
       if (finalExamSubmitting) return;
       const picks = { ...appState.examAnswers };

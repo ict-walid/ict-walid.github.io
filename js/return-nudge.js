@@ -15,6 +15,9 @@
 
   var KEY = 'ict_last_seen_v1';
   var SHOWN = 'ict_nudge_shown_v1';
+  /*
+     أقل مدة غياب تخلّي التنبيه يظهر: 3 أيام. لو عايزه يظهر بعد أسبوع، خليه 7.
+   */
   var MIN_DAYS = 3;          /* أقل مدة غياب تطلع التنبيه */
   var DAY = 86400000;
 
@@ -46,6 +49,9 @@
   function latn(s) { return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); }); }
 
   /* عدد الدروس الفاضلة في الترم الأول (لو الطالب مسجل ومحمّل تقدمه) */
+  /*
+     بيحسب كام درس لسه فاضل للطالب عشان التنبيه يقول رقم حقيقي مش كلام عام.
+   */
   function remainingLessons() {
     try {
       var done = (appState.completedLessons || []).length;

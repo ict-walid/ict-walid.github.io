@@ -13,6 +13,10 @@
   'use strict';
   if (window.__noticesLoaded) return; window.__noticesLoaded = true;
 
+  /*
+     SEEN_KEY = آخر تنبيه الطالب شافه، OFF_KEY = لو الطالب قفل الجرس.
+     الاتنين على جهازه، فكل جهاز بيفضل فاكر اختياره.
+   */
   var SEEN_KEY = 'ict_notice_seen_v1';
   var OFF_KEY = 'ict_notice_off_v1';
   var open = false, panel = null, btn = null, badge = null, timer = null;
@@ -33,6 +37,10 @@
     try { return (typeof window.ictServerUnitsOf === 'function') ? (window.ictServerUnitsOf(u) || {}) : {}; } catch (e) { return {}; }
   }
 
+  /*
+     بتجمّع التنبيهات من بيانات الطالب نفسه: أسئلة ناقصة، درجات جديدة،
+     ومهام مفتوحة. مفيش إشعارات جاية من السيرفر.
+   */
   function alerts() {
     var u = me(), s = st(), out = [];
     if (!u || !s) return out;

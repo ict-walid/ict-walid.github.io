@@ -1,4 +1,16 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    /*
+       تهيئة Firebase — حسابات الطلاب ودرجاتهم
+       ======================================================================
+       • المشروع: ict-walid (حساب وليد على جوجل). apiKey هنا مش سر: ده مفتاح
+         المتصفح العادي، والحماية الحقيقية في قواعد Firestore على السيرفر.
+       • appId = 'ict-mr-walid-app' وده اللي بيحدد مسار البيانات:
+         artifacts/ict-mr-walid-app/public/data/...
+       • متغيّرش appId ولا شكل المسار: معناه إن المنصة تبدأ من الصفر ومتشوفش
+         حسابات الطلاب القديمة.
+       • لو المشروع اتغيّر يوم من الأيام، بدّل القيم دي كلها من Firebase Console
+         (Project settings ← Your apps ← SDK setup).
+     */
     import { getAuth, initializeAuth, browserSessionPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch, updateDoc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 

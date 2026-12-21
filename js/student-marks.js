@@ -9,6 +9,9 @@
   'use strict';
   if (window.__smLoaded) return; window.__smLoaded = true;
 
+  /*
+     أقل عدد كلمات لإجابة مقالي (10) — نفس الرقم في lesson-gate.js وessay-words.js وعلى السيرفر.
+   */
   var MIN_WORDS = 10;
   /* نفس قاعدة السيرفر: كلمات حقيقية مختلفة بس (مش رموز ولا أرقام ولا كلمة مكررة) */
   function wc(v) {
@@ -35,6 +38,10 @@
   /* ---------- 1) درجة الاختياري في الدرس ---------- */
   /* الدرجة بقت من السيرفر: بعد تسليم الدرس كله السيرفر بيرجّع الصح والغلط والمفتاح.
      مفيش حساب محلي للمفتاح في الصفحة. */
+  /*
+     بتجيب درجة الاختيار من السيرفر بعد التسليم. مفيش تصحيح في المتصفح،
+     عشان الطالب مايشوفش الإجابات الصح قبل ما يسلّم.
+   */
   function srvScore(prefix) {
     try { return window.aLessonSummary ? window.aLessonSummary(prefix) : null; } catch (e) { return null; }
   }

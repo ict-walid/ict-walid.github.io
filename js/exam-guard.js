@@ -7,8 +7,15 @@
   if (window.__egLoaded) return;
   window.__egLoaded = true;
 
-  /* זמני: משנים רק את הדגל הזה כדי לסגור שוב העתקה/הדבקה בשאלונים המקיפים. */
+  /* المفتاح ده هو اللي بيسمح بالنسخ في الشامل. لو رجعت لمنع النسخ خليه false. */
+  /*
+     مفتاح منع النسخ في الامتحانات الشاملة (شامل 1-4 وشامل الترم).
+     حاليًا مفتوح (true) يعني النسخ مسموح. لو عايز ترجّع المنع خليها false.
+   */
   window.__ICT_COMPREHENSIVE_COPY_ALLOWED = true;
+  /*
+     بتقول هل الشاشة الحالية امتحان شامل؟ (اللينك بيكتب t1-exam-1 … t1-exam-4 أو t1-exam-term).
+   */
   function isComprehensiveExam() {
     if (!window.__ICT_COMPREHENSIVE_COPY_ALLOWED) return false;
     try { return /^t1-exam-(?:[1-4]|term)$/.test(String(appState && appState.selectedLessonId || '')); } catch (e) { return false; }
@@ -25,6 +32,10 @@
   function isTeacher() { try { return !!(appState && appState.isTeacherMode); } catch (e) { return false; } }
   var TEACHER_EMAIL = 'teacher@ict-walid.app';
   /* المعلم = الجلسة الحقيقية بحساب المعلم، مش علم محلي على الجهاز */
+  /*
+     المعلم الحقيقي = الجلسة المسجلة بحساب teacher@ict-walid.app،
+     مش أي علم محلي على الجهاز (عشان طالب مايفتحش الحماية من الكونسول).
+   */
   function teacherAuth() {
     try {
       var c = window.cloudStore;
@@ -34,9 +45,16 @@
     } catch (e) { return false; }
   }
   /* قسم تالتة إعدادي له حمايته الخاصة: طبقة المنصة (منع النسخ + العلامة المائية) متشتغلش جواه */
+  /*
+     قسم تالتة إعدادي له حمايته الخاصة جوه prep3.js، فالملف ده بيسيب القسم ده لحاله
+     عشان مايتعارضوش (منع النسخ والعلامة المائية بيتعملوا هناك).
+   */
   function inPrep3() {
     try { return /^#prep3/.test(location.hash || ''); } catch (e) { return false; }
   }
+  /*
+     نص العلامة المائية: اسم الطالب • حسابه. لو مفيش اسم، مفيش علامة مائية.
+   */
   function label() {
     var u = user();
     if (!u) return '';
@@ -47,6 +65,10 @@
   }
 
   /* ---------- ١) منع التحديد والنسخ خارج خانة الإجابة ---------- */
+  /*
+     ستايل منع التحديد + ستايل العلامة المائية. خانات الإجابة مستثناة (بتقدر تحدد وتكتب فيها).
+     وفي كلاس eg-teacher بيفتح التحديد للمعلم.
+   */
   function injectCss() {
     if (document.getElementById('eg-style')) return;
     var st = document.createElement('style');
@@ -73,6 +95,10 @@
     return false;
   }
 
+  /*
+     بيمنع النسخ والقص والقائمة اليمين وبداية التحديد خارج خانات الإجابة.
+     الامتحانات الشاملة والمعلم وقسم تالتة إعدادي مستثنيين.
+   */
   function guardCopy() {
     ['copy', 'cut', 'contextmenu'].forEach(function (ev) {
       document.addEventListener(ev, function (e) {
@@ -107,6 +133,10 @@
   }
 
   var wmEl = null, wmText = '';
+  /*
+     بيرسم العلامة المائية المتكررة على الصفحة باسم الطالب، وبيرجّعها لو الاسم اتغيّر.
+     لو اللي فاتح معلم، العلامة بتتشال خالص.
+   */
   function paintWm() {
     if (isTeacher() || teacherAuth()) { if (wmEl) wmEl.remove(); wmEl = null; return; }
     var t = label();
@@ -123,6 +153,10 @@
     }
   }
 
+  /*
+     بتظبّط الحالة كلها: هل نمنع النسخ، هل نظهر العلامة، وهل المستخدم معلم.
+     بتتنادى مع كل تغيير دخول/خروج ومع كل تنقّل.
+   */
   function applyMode() {
     if (inPrep3()) {
       var st = document.getElementById('eg-style');

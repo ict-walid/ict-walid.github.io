@@ -109,6 +109,10 @@
   }
 
   /* بناء الورقة: { name, sections:[{ title, items:[...] }], key:[{n, type, answer}] } */
+  /*
+     بتبني ورقة امتحان تانية بكالوريا من بنك الأسئلة، ومفتاح الإجابة من السيرفر.
+     عدد الأسئلة ودرجاتها جايين من إعدادات الامتحان نفسه (data/t1-exams.v3.js + السيرفر).
+   */
   function buildT1(u, withKey) {
     return srv('examstart2', { u: String(u) }).then(function (paper) {
       if (!paper || !paper.ok || !paper.list || !paper.list.length) throw new Error('paper_failed');
@@ -157,6 +161,9 @@
     });
   }
 
+  /*
+     نفس الحكاية لتالتة إعدادي: بتجمع أسئلة الوحدة من بيانات القسم، والمفاتيح من السيرفر.
+   */
   function buildP3(withKey) {
     return loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function (ok) {
       if (!ok || !window.PREP3 || !window.PREP3.lessons) throw new Error('p3_data');
@@ -221,6 +228,10 @@
     for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
     return (c ^ 0xFFFFFFFF) >>> 0;
   }
+  /*
+     ملف Word (.docx) هو زيب فيه XML — الدالة دي بتجمّع الزيب من غير أي مكتبة خارجية.
+     لو الملف طلع «تالف» في Word، العيب هنا غالبًا (ترتيب الملفات أو crc32).
+   */
   function makeZip(files) {
     var enc = new TextEncoder();
     var parts = [], central = [], offset = 0;
@@ -342,6 +353,10 @@
       '<w:tr>' + cell('الاسم: ....................................') + cell('الصف: ....................') + cell('الدرجة: ........ / ........') + '</w:tr></w:tbl>';
   }
 
+  /*
+     محتوى ورقة الامتحان بصيغة Word (العنوان، بيانات المدرسة، الأسئلة، الترويسة).
+     أي تعديل في شكل الورقة المطبوعة بيتعمل هنا وفي printHtml.
+   */
   function docXml(paper, opt) {
     var h = '';
     if (opt.logoCx) h += logoXml('rIdImg1', opt.logoCx, opt.logoCy);

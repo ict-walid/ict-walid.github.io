@@ -3,6 +3,10 @@
   if (window.__p3lblLoaded) return;
   window.__p3lblLoaded = true;
 
+  /*
+     ستايل السطر اللي بيعرض اسم الدرس كامل فوق ليستة اختيار الدرس.
+     لو عايز تغيّر لون الاسم أو حجمه، ده المكان (والوضع الغامق في السطر اللي بعده).
+   */
   function style() {
     if (document.getElementById('p3lbl-style')) return;
     var s = document.createElement('style');
@@ -12,6 +16,10 @@
     document.head.appendChild(s);
   }
 
+  /*
+     بيرسم/بيحدّث سطر اسم الدرس من الاختيار الحالي في الليستة.
+     الاسم بياخده من data-title لو موجود، وإلا من نص الاختيار نفسه.
+   */
   function upd() {
     var t = document.getElementById('p3t-tools');
     if (!t) return;
@@ -31,6 +39,10 @@
     if (host.textContent !== txt) host.textContent = txt;
   }
 
+  /*
+     أي تغيير في الصفحة بيستنى 120 مللي ثانية قبل ما نحدّث، عشان مايتكررش
+     مئات المرات مع كل رسمة (ده اللي كان بيبطّأ القسم).
+   */
   var tmr = null;
   function poke() { clearTimeout(tmr); tmr = setTimeout(upd, 120); }
 

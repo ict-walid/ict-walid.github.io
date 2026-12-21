@@ -16,6 +16,13 @@
   if (window.__p3TermExamLoaded) return;
   window.__p3TermExamLoaded = true;
 
+  /*
+     إعدادات الورقة — عدّل من هنا:
+     MCQ_N = عدد أسئلة الاختيار (20)، ESSAY_N = عدد المقالي (10).
+     MCQ_MARK وESSAY_MARK = درجة كل سؤال (1 و1) ⇒ الدرجة الكلية 30.
+     لو عايز الامتحان من 40 مثلًا: خلي MCQ_MARK = 1.5 (20×1.5 + 10×1 = 40).
+     بعد التعديل زوّد ?v= بتاع الملف في index.html و teacher.html.
+   */
   var MCQ_N = 20, ESSAY_N = 10, MCQ_MARK = 1, ESSAY_MARK = 1;
   var S = { items: [], picks: {}, texts: {}, busy: false, graded: null, open: false };
 
@@ -63,6 +70,10 @@
     }
     return a;
   }
+  /*
+     بتولّد ورقة جديدة عشوائيًا من بنك أسئلة تالتة إعدادي: 20 اختياري + 10 مقالي،
+     بترتيب مختلف كل محاولة عشان الطالب مايحفظش الإجابات.
+   */
   function buildPaper() {
     var mcq = [], ess = [];
     (window.PREP3.lessons || []).forEach(function (l) {
@@ -189,6 +200,10 @@
       render();
     });
   }
+  /*
+     التسليم: بتسأل السيرفر عن الإجابة الصح لكل اختياري، وبتصحح المقالي بالتغطية
+     (covered/total) وترجّع الإجابة النموذجية بعد المحاولة. الدرجة بتتحسب هنا.
+   */
   function submit() {
     if (S.busy || S.graded) return;
     var mcq = S.items.filter(function (x) { return x.kind === 'mcq'; });
@@ -280,6 +295,10 @@
     try { var c = window.cloudStore; return (c && c.ready && c.auth && c.auth.currentUser) || null; } catch (e) { return null; }
   }
   function localKey(uid) { return 'ict_p3term_' + uid; }
+  /*
+     بتحفظ نتيجة المحاولة في حساب الطالب (cx.p3term) عشان تظهر في لوحة المعلم
+     في كارت «شامل الترم التدريبي». الزائر من غير حساب بتتحفظ عنده على الجهاز بس.
+   */
   function saveResult(g) {
     var u = cloudUser();
     if (!u || !u.uid) return;

@@ -22,7 +22,14 @@
 
   var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
   var ROW = 'rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 p-3';
+  /*
+     مفتاح حفظ «آخر إشعار شافه المعلم» على جهازه، عشان الجرس مايعدّش نفس الإشعارات
+     كل مرة يفتح اللوحة.
+   */
   var SEEN_KEY = 'ict_tnotify_seen_v1';
+  /*
+     أقل عدد كلمات تتحسب بيه الإجابة المقالية: 10 (نفس قاعدة المنصة والسيرفر).
+   */
   var MIN_WORDS = 10;
   var TEST_RE = /اختبار|تجرب|instinct|preview|walid\.test|qa0/i;
 
@@ -64,6 +71,10 @@
   }
 
   /* بداية الأسبوع = السبت ١٢ بالليل بتوقيت القاهرة */
+  /*
+     بداية الأسبوع: السبت 12 بالليل بتوقيت القاهرة. لو عايز الأسبوع يبدأ من يوم تاني،
+     ده المكان الوحيد اللي بيتغيّر.
+   */
   function weekStart() {
     var now = new Date();
     var dow = now.getDay();                 /* 0=الأحد … 6=السبت */
@@ -200,6 +211,10 @@
     return r && r.ok !== false ? r : null;
   }
 
+  /*
+     بيحسب التقرير: مين سلّم الشامل، مين حلّ الدروس، مين مافتحش المنصة، ومتوسط
+     كل درس. قراءة بس من البيانات المحفوظة — مفيش أي كتابة.
+   */
   function compute() {
     var list = students(), ws = weekStart(), now = Date.now();
     var names = {};
@@ -401,6 +416,9 @@
   }
 
   /* ---------- جرس إشعارات المعلم ---------- */
+  /*
+     بيجمّع الإشعارات الجديدة بالعدد (مش إشعار لكل طالب) عشان الجرس مايبقاش مزعج.
+   */
   function groups() {
     var C = compute();
     var seen = lsGet(SEEN_KEY, { at: 0 });

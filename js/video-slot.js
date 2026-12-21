@@ -3,6 +3,10 @@
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
   'use strict';
+  /*
+     اسم المستند اللي فيه فهرس الفيديوهات (أي درس له فيديو وأي نوع).
+     لو غيّرته، الفيديوهات القديمة مش هتظهر.
+   */
   var MANIFEST_ID = 'vmanifest';
   var MAX_MB = 40;
   var manifest = null, manifestBusy = false, tick = null;
@@ -273,6 +277,10 @@
     });
   }
 
+  /*
+     رفع الفيديو للمعلم بس: الملف بيتقسم قطع صغيرة (نفس طريقة PDF) وبيتحفظ في قاعدة
+     البيانات. الحد الأقصى للحجم محدد بالكود اللي تحت — الفيديوهات بتاخد من مساحة Firebase.
+   */
   function upload() {
     var msg = document.getElementById('vs-msg'), btn = document.getElementById('vs-go');
     var sel = document.getElementById('vs-sel'), inp = document.getElementById('vs-file');
@@ -322,6 +330,10 @@
     if (!b || !o) return;
     b.style.display = (manifest && manifest[o.value]) ? '' : 'none';
   }
+  /*
+     زرار 🗑: بيمسح الفيديو من الفهرس ومن قاعدة البيانات. مفيش رجوع بعد المسح،
+     فلو الفيديو مهم، نزّله على جهازك الأول.
+   */
   function del(lid) {
     if (!isTeacherOrPreview()) return;
     var info = (manifest && manifest[lid]) || null;

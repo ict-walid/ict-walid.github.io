@@ -1,6 +1,10 @@
 /* عرض فقط: الملفات (PDF وصور) بتتعرض جوه الصفحة بدون زر تحميل أو طباعة */
 (function () {
   'use strict';
+  /*
+     إصدار مكتبة عرض PDF (pdf.js) اللي بيتم تحميلها من CDN. لو الموقع اللي بيستضيفها
+     وقف، بدّل الرقم أو غيّر BASE لمكان تاني فيه نفس الإصدار.
+   */
   var PDFJS_VER = '3.11.174';
   var BASE = window.__VO_BASE || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
   var st = document.createElement('style');
@@ -56,6 +60,9 @@
   }
 
   var WM = 'م/وليد محمود';
+  /*
+     بتحط العلامة المائية (اسم المعلم) على صفحات الـ PDF وقت العرض.
+   */
   function stamp(c) {
     var x = c.getContext('2d'), w = c.width, h = c.height, fs = Math.max(18, w / 22);
     x.save();
@@ -97,6 +104,9 @@
       wmOverlays.forEach(function (o) { o.style.backgroundImage = wmUrl; o.style.backgroundSize = '640px 400px'; });
     }).catch(function () {});
   })();
+  /*
+     بتمنع تحميل الفيديو (بدون زرار تحميل ولا قائمة يمين) وبتضيف العلامة عليه.
+   */
   function wrapVideo(v) {
     if (v.dataset.voWrapped) return;
     v.dataset.voWrapped = '1';
@@ -174,6 +184,10 @@
     return o.querySelector('.vo-body');
   }
 
+  /*
+     بتفتح الملف جوه الصفحة في عارض فوق المحتوى، وبتمنع زراير التحميل والطباعة
+     (شوف القيود في أول الملف: ده بيمنع التحميل السهل، مش تصوير الشاشة).
+   */
   async function show(file, title) {
     var body = openOv(title), my = token, failed = false;
     /* حارس زمني: لو الملف أو مكتبة العرض ما وصلوش في 20 ثانية، بنقول للطالب ونعطيه زرار محاولة تانية

@@ -5,6 +5,10 @@
   'use strict';
   function cs() { return window.cloudStore; }
   function termsRef() { var c = cs(); return c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'settings', 'terms'); }
+  /*
+     بيقرا علامة الحذف من مستند settings/terms: del_<uid> = true أو deleted[uid] = true.
+     الطلاب بيقدروا يقرّوا المستند ده بس مش يكتبوه، فمحدش يقدر يشيل علامة الحذف بنفسه.
+   */
   async function isDeleted(uid) {
     try {
       var c = cs();
@@ -17,6 +21,10 @@
       return false;
     } catch (e) { return false; }
   }
+  /*
+     بتتكتب وقت الحذف من لوحة المعلم: بنسجّل العلامة الأول وبعدها الحذف الأصلي بيكمل.
+     كده الحساب المحذوف مايقدرش يرجع يدخل لو الطالب لسه معاه الباسورد.
+   */
   async function markDeleted(uid) {
     try { await cs().updateDoc(termsRef(), { ['del_' + String(uid)]: true }); return true; }
     catch (e) { return false; }
@@ -47,6 +55,10 @@
     } catch (e) {}
     /* زر «حذف الحساب» في لوحة المعلم: نسجّل العلامة الأول، وبعدين نكمل الحذف الأصلي */
     try {
+      /*
+         بنلفّ دالة الحذف الأصلية بدل ما نعدّلها: نسجّل العلامة ثم ننادي الأصلية.
+         لو دوّرت على سبب حذف حساب ومفيش أثر، شوف هنا.
+       */
       var orig = window.deleteStudentAccount;
       if (typeof orig === 'function' && !orig.__dgWrapped) {
         var wrapped = async function (uid) {

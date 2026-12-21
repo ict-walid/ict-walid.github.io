@@ -1,5 +1,9 @@
 /* يحفظ مكان الطالب (التبويب/الدرس/الاختبار) ويرجّعه بعد تحديث الصفحة */
 (function () {
+  /*
+     KEY = مفتاح الحفظ في sessionStorage، MAX_AGE = أقصى عمر للحفظ: 12 ساعة.
+     بعد 12 ساعة الحفظ بيترمي والصفحة بتبدأ من الرئيسية.
+   */
   var KEY = 'ict_nav_v1', MAX_AGE = 12 * 3600 * 1000, restoring = false, booted = Date.now();
   function uid() {
     try {
@@ -9,6 +13,10 @@
       return String(u.uid || u.username || '');
     } catch (e) { return null; }
   }
+  /*
+     بتحفظ التاب والدرس والوحدة المفتوحة وحالة الترم التاني بعد أي تنقّل.
+     الحساب هو المفتاح، فكل طالب بيرجع لمكانه هو مش مكان زميله.
+   */
   function save() {
     if (restoring) return;
     var id = uid(); if (!id) return;
@@ -19,6 +27,10 @@
       sessionStorage.setItem(KEY, JSON.stringify(s));
     } catch (e) {}
   }
+  /*
+     بتلفّ دوال التنقّل عشان أي حركة تتسجّل. لو ضفت زرار تنقّل جديد، ضيف اسم دالته
+     في الليستة اللي تحت عشان يتحفظ.
+   */
   function wrap(name) {
     var f = window[name]; if (typeof f !== 'function') return;
     window[name] = function () {
@@ -31,7 +43,11 @@
   ['switchTab', 'renderLessonExplorer', 'switchPracticeSubTab', 't2Go', 'showT1Exam', 'showT1TermExam'].forEach(wrap);
   var origLogout = window.logoutUser;
   if (typeof origLogout === 'function') window.logoutUser = function () {
-    try { sessionStorage.removeItem(KEY); } catch (e) {} /* PKEY (preview progress) survives logout so Ctrl+F5 never loses it */
+    /*
+       تسجيل الخروج بيمسح مكان الطالب، لكن تقدّم حساب المعاينة بيفضل (PKEY)
+       عشان Ctrl+F5 في وضع المعاينة مايضيّعش شغل وليد.
+     */
+    try { sessionStorage.removeItem(KEY); } catch (e) {} /* تقدّم حساب المعاينة (PKEY) بيفضل بعد الخروج عشان Ctrl+F5 مايضيّعوش */
     return origLogout.apply(this, arguments);
   };
   /* معاينة المعلم: حفظ التقدم المحلي واستعادته */

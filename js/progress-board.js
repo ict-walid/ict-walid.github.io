@@ -63,6 +63,10 @@
     });
     return T1;
   }
+  /*
+     صف الطالب في متابعة تانية بكالوريا: لكل درس مكتمل ولا لأ، وكام سؤال اتحل.
+     بيقرا نفس بيانات الطالب (picks/drafts) — قراءة بس.
+   */
   function t1Row(st, L, picks, picksOk) {
     var legacy = (st.completedLessons || []).indexOf(L.id) !== -1;
     var sp = st.solvedPractice || [];
@@ -129,6 +133,9 @@
     if (!cs || !cs.auth || !cs.auth.currentUser) return Promise.resolve('');
     try { return cs.auth.currentUser.getIdToken(); } catch (e) { return Promise.resolve(''); }
   }
+  /*
+     مفاتيح التصحيح من السيرفر. من غيرها الأرقام بتظهر «—» بدل نسب غلط.
+   */
   function loadKeys() {
     if (S.keys || S.keysState === 'loading') return;
     S.keysState = 'loading';
@@ -287,6 +294,9 @@
     return n;
   }
 
+  /*
+     بترسم كارت «متابعة حل الدروس لكل طالب» وبتحدّثه كل دقيقة.
+   */
   function render() {
     try {
       var host = ensure(); if (!host) return;

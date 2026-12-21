@@ -2,10 +2,18 @@
    عشان الصفحة الرئيسية تفضل خفيفة ومتحمّلش حاجة مش محتاجاها */
 (function () {
   'use strict';
-  var SRC = 'js/prep3/prep3.js?v=113';
+  /*
+     مسار سكربت قسم تالتة إعدادي ورقم إصداره (v=113).
+     لما تعدّل prep3.js، زوّد الرقم ده هنا وفي index.html و teacher.html لنفس الرقم.
+   */
+  var SRC = 'js/prep3/prep3.js?v=115';
   var loaded = false, loading = false, failed = false;
   /* لو القسم اتفتح بنجاح في نفس الجلسة، منعرضش شريط التحميل تاني عند إعادة التحميل،
      إلا لو التحميل اتأخر أكتر من 700 مللي (ساعتها بيظهر كشبكة أمان) */
+  /*
+     علامة إن القسم اتفتح قبل كده في نفس الجلسة، عشان مايتكررش شريط «بيفتح قسم تالتة إعدادي…»
+     كل مرة الطالب يتنقل. لو التحميل اتأخر أكتر من 700 مللي بيظهر برضه.
+   */
   var WARM_KEY = 'p3warm', warmT = null;
   function isWarm() { try { return sessionStorage.getItem(WARM_KEY) === '1'; } catch (e) { return false; } }
   function markWarm() { try { sessionStorage.setItem(WARM_KEY, '1'); } catch (e) { } }
@@ -17,6 +25,9 @@
     return document.documentElement.classList.contains('dark');
   }
 
+  /*
+     شاشة التحميل اللي بتغطي الصفحة لحد ما القسم يرسم محتواه.
+   */
   function showLoading() {
     if (document.getElementById('p3-loading')) return;
     try { performance.mark('p3-strip'); } catch (e) {}
@@ -48,6 +59,10 @@
     if (p3.querySelector('.p3-load')) return false;
     return !!(p3.querySelector('.p3-wrap') || p3.querySelector('.p3-cover') || p3.querySelector('.p3-box'));
   }
+  /*
+     بتراقب القسم كل 100 مللي لحد ما يرسم. بعد 200 محاولة (20 ثانية) بتظهر رسالة
+     «القسم مش بيتحمّل دلوقتي»، وبتفضل تراقب لحد دقيقتين عشان لو رسم بعدها الشاشة تتشال لوحدها.
+   */
   function waitReady(n) {
     if (p3Ready()) {
       markWarm();
@@ -81,6 +96,10 @@
       '<div style="margin-top:14px"><a href="./" style="color:#0d9488;font-weight:800;text-decoration:none">‹ رجوع للمنصة</a></div></div>';
   }
 
+  /*
+     بتحمّل سكربت القسم مرة واحدة. لو ماردّش في 12 ثانية بتحاول تاني بنسخة ?r=2.
+     صورة الغلاف بتتحمّل بعد السكربت عن قصد — قبل كده كانت بتعطّله على النت الضعيف.
+   */
   function load() {
     if (loaded || loading) return;
     loading = true;
@@ -110,11 +129,14 @@
       document.head.appendChild(s2);
     }, 12000);
     var cover = document.createElement('script');
-    cover.src = 'js/prep3-cover.js?v=2';
+    cover.src = 'js/prep3-cover.js?v=3';
     cover.async = true;
     document.head.appendChild(cover);
   }
 
+  /*
+     بتشتغل مع كل تنقّل: لو اللينك #prep3 يبقى نحمّل، ولو مش #prep3 ولسه محمّلناش بنشيل شاشة التحميل.
+   */
   function check() {
     if (!wantP3()) { if (!loaded) hideLoading(); return; }
     if (failed) { showError(); return; }

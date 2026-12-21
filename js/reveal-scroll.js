@@ -10,6 +10,10 @@
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (!('IntersectionObserver' in window) || (mq && mq.matches)) return;
 
+  /*
+     قايمة العناصر اللي بتظهر بالتدريج مع السكرول (كروت المنهج، القاموس، البطاقات، تالتة إعدادي).
+     لو ضفت كارت جديد وعايزه يظهر بالحركة دي، ضيف الـ id بتاعه هنا.
+   */
   var SEL = '#auth-portal-section .rounded-2xl,' +
     '#section-home .rounded-2xl,' +
     '#section-lessons .rounded-2xl,' +
@@ -40,6 +44,10 @@
     el.classList.add('rv');
     io.observe(el);
   }
+  /*
+     أول رسم: اللي ظاهر في الشاشة بيظهر فورًا من غير وميض، واللي تحت الشاشة بيتسجّل
+     عشان يظهر لما الطالب ينزل عليه. العناصر الأصغر من 24 بكسل بتتساب زي ما هي.
+   */
   function scan() {
     var list;
     try { list = doc.querySelectorAll(SEL); } catch (e) { return; }
@@ -67,6 +75,10 @@
       try { new MutationObserver(later).observe(doc.body, { childList: true, subtree: true }); } catch (e) {}
     }
     /* شبكة أمان: أي بطاقة لسه مخفية وبقت في الشاشة تتفتح مهما حصل */
+    /*
+       شبكة أمان: كل ثانية بنشوف لو فيه كارت لسه مخفي وبقى في الشاشة فنظهره.
+       بتقف لوحدها بعد 40 ثانية أو لما ميبقاش فيه حاجة مخفية، عشان ما تسحبش على الجهاز.
+     */
     var guard = 0;
     var iv = setInterval(function () {
       guard++;

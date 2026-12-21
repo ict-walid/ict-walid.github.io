@@ -97,6 +97,10 @@
     return c;
   }
 
+  /*
+     بترسم الكارت في لوحة المعلم وتعرض آخر المحاولات. لو مفيش محاولات بتقول كده بصراحة،
+     ولو السيرفر رفض بتظهر رسالة الخطأ بدل جدول فاضي.
+   */
   function paint() {
     if (!isTeacher()) { var old = document.getElementById('p3a-card'); if (old) old.remove(); return; }
     var c = card(); if (!c) return;
@@ -124,6 +128,10 @@
     if (b) b.onclick = function () { load(true); };
   }
 
+  /*
+     بتجيب سجل المحاولات من السيرفر (teacher.p3attempts). بتحمّل مرة واحدة،
+     وبتحدّث نفسها كل شوية (force = تحديث فوري).
+   */
   function load(force) {
     if (!isTeacher()) return;
     if (busy) return;

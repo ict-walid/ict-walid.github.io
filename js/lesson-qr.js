@@ -17,6 +17,9 @@
   window.__lessonQrLoaded = true;
 
   var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
+  /*
+     أساس لينك الـ QR. متغيّرش الدومين — الأكواد المطبوعة عند الطلاب بتستخدمه.
+   */
   var BASE = 'https://ict-walid.github.io/';
   var T1_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية', 3: 'الوحدة الثالثة', 4: 'الوحدة الرابعة' };
   var P3_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية' };
@@ -87,6 +90,9 @@
   }
 
   /* ورقة طباعة: ٢ كود في السطر، اسم الدرس فوق كل كود */
+  /*
+     بتطبع ورقة فيها كل أكواد الدروس (المعلم بيقصها ويوزّعها).
+   */
   function printSheet() {
     var ls = shown();
     if (!ls.length) return;

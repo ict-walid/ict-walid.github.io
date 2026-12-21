@@ -22,6 +22,10 @@
     var t = String(st.textContent || '').trim();
     return t === '' || t === '...' || t === '…';
   }
+  /*
+     بتكتب نص الحالة في الكارت: «مفتوح للطلاب 🟢» أو «مقفول 🔒»، وبتغيّر نص الزر ولونه.
+     وبتحدّث appState.term2Open عشان باقي الصفحة تعرف الحالة.
+   */
   function apply(open) {
     var st = document.getElementById('td-term2-status');
     if (st) st.textContent = open ? 'مفتوح للطلاب 🟢' : 'مقفول 🔒';
@@ -33,6 +37,10 @@
     try { if (window.appState) appState.term2Open = open; } catch (e) { }
   }
   var busy = false, tries = 0;
+  /*
+     بتقرا settings/terms من Firestore مرة واحدة لحد ما النص يبقى صح (بحد أقصى 40 محاولة).
+     لو القاعدة رفضت القراءة، الكارت بيفضل زي ما هو من غير أي رسالة خطأ للطالب.
+   */
   function sync() {
     if (busy || tries > 40) return;
     if (!dashVisible() || !pending()) return;
@@ -47,5 +55,9 @@
       apply(open);
     }, function () { busy = false; });
   }
+  /*
+     كل 1.2 ثانية بنحاول نتأكد إن الحالة ظاهرة. الفاصل ده مضبوط عشان مايعملش
+     طلبات كتير على قاعدة البيانات، وفي نفس الوقت يلحق أول ثانيتين من فتح اللوحة.
+   */
   setInterval(sync, 1200);
 })();

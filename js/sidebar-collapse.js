@@ -7,6 +7,10 @@
   if (window.__sideCollapseLoaded) return;
   window.__sideCollapseLoaded = true;
 
+  /*
+     KEY = مكان حفظ اختيار الطالب على جهازه، MOBILE = أقل عرض شاشة يعتبر كمبيوتر (1024 بكسل).
+     لو غيّرت الرقم ده، الموبايل هيعتبر نفسه كمبيوتر والقائمة هتبقى مزعجة.
+   */
   var KEY = 'ict-side-collapsed-v1';
   var MOBILE = 1024;
 
@@ -17,8 +21,12 @@
     } catch (e) { return null; }
   }
 
+  /*
+     بتقفل/تفتح القائمة، وبتحدّث السهم وaria-expanded للقارئ الصوتي.
+     على الموبايل القائمة بتتساب مفتوحة دايمًا لأنها تحت المحتوى مش جانبه.
+   */
   function set(collapsed, remember) {
-    /* mobile keeps it open: the list sits under the content, so there is nothing to collapse */
+    /* على الموبايل القائمة بتفضل مفتوحة: هي تحت المحتوى مش جانبه، فمفيش حاجة تتقفل */
     if (collapsed && window.innerWidth < MOBILE) collapsed = false;
     document.body.classList.toggle('side-collapsed', !!collapsed);
     if (remember) { try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {} }
@@ -83,6 +91,10 @@
     set(document.body.classList.contains('side-collapsed'), false);
   }
 
+  /*
+     بتدوّر على القوائم الجانبية في الترم الأول والتاني وتالتة إعدادي وبتضيف لها السهم.
+     بتتنادى كل ما الصفحة ترسم حاجة جديدة (MutationObserver تحت).
+   */
   function scan() {
     tagSidebar(document.getElementById('lessons-sidebar'));
     var t2 = document.getElementById('section-term2');
@@ -110,6 +122,10 @@
     document.body.appendChild(b);
   }
 
+  /*
+     أول تشغيل: بتقرا الاختيار المحفوظ، وبتضيف زر «قائمة الدروس» العائم على الكمبيوتر.
+     الافتراضي مفتوحة لو مفيش اختيار محفوظ.
+   */
   function boot() {
     if (window.innerWidth >= MOBILE) ensureOpenButton();
     var s = saved();

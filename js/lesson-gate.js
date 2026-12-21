@@ -8,6 +8,10 @@
   'use strict';
   if (window.__lgLoaded) return; window.__lgLoaded = true;
 
+  /*
+     أقل عدد كلمات لإجابة مقالي تتحسب (10 كلمات حقيقية مختلفة).
+     نفس الرقم في js/essay-words.js وعلى السيرفر — لو غيّرته غيّره في التلاتة.
+   */
   var MIN_WORDS = 10;
   /* نفس قاعدة السيرفر: كلمات حقيقية مختلفة بس (مش رموز ولا أرقام ولا كلمة مكررة) */
   function words(v) {
@@ -26,6 +30,10 @@
     try { return (appState && appState.solvedAssess) || {}; } catch (e) { return {}; }
   }
 
+  /*
+     بتحسب حالة الدرس: كام سؤال اختياري متجاوب، وكام مقالي مكتوب فيه 10 كلمات.
+     منها بيتحدد هل الدرس اكتمل ولا لأ.
+   */
   function stats(lid) {
     var list = itemsOf(lid), mcq = [], ess = [];
     list.forEach(function (x, i) { if (x.qtype === 'موضوعي' && x.mcq) mcq.push(i); else ess.push(i); });
@@ -151,6 +159,10 @@
     }, 220);
   }
 
+  /*
+     بتتنادى بعد أي إجابة: لو آخر سؤال في الدرس اتحل، الدرس بيتعلّم مكتمل تلقائيًا
+     وبتظهر رسالة «اتعلم مكتمل». قبل كده مفيش اكتمال يدوي.
+   */
   function afterAnswer(id) {
     var lid = lidFromId(id);
     if (!lid) return;

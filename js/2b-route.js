@@ -1,8 +1,11 @@
-/* Hash routing for the 2bac app (term 1 / term 2, tab + lesson).
-   - The rendered view is a pure function of location.hash on load and on back/forward.
-   - Routes used here: #t1/<tab>, #t1/lessons/<lessonId>, #t2/<view>[/<lessonId>]
-   - Every other hash (#prep3, #p3/..., #teacher, #dashboard, #prep3-admin) is left alone.
-   - Scroll position is remembered per route and restored on back/forward. */
+/* =====================================================================
+   راوتر الترمين: بيخلّي اللينك في المتصفح يعبّر عن اللي على الشاشة
+   ---------------------------------------------------------------------
+   • الشكل اللي بيكتبه: #t1/home أو #t1/lessons/2-1 أو #t2/map أو #t2/explain/5-2
+   • أي لينك تاني (#prep3 و #teacher و #dashboard) الملف ده مابيلمسوش خالص.
+   • الريفريش والرجوع بـ back/forward بيرجّعوا نفس الدرس ونفس التاب.
+   • مكان السكرول بيتحفظ لكل لينك ويرجع زي ما كان.
+   لو غيّرت شكل اللينكات دي، الطلاب اللي معاهم لينكات قديمة هيقعوا على الرئيسية. */
 (function () {
   'use strict';
   if (window.__r2bLoaded) return;
@@ -35,6 +38,10 @@
     return 't2/' + r.view + (r.lesson ? '/' + r.lesson : '');
   }
 
+  /*
+     بتفك اللينك الحالي لمسار مفهوم: ترم + تاب + درس.
+     أي لينك مش من شكل #t1/... أو #t2/... بترجّع null (يعني سيبوه زي ما هو).
+   */
   function parseHash() {
     var h = String(location.hash || '').replace(/^#/, '');
     if (!h || RESERVED.test('#' + h)) return null;
@@ -60,9 +67,13 @@
     return /^#t[12](\/|$)/.test(String(location.hash || ''));
   }
 
+  /*
+     بتقول المكان اللي الصفحة واقفة فيه دلوقتي (عشان يتكتب في اللينك).
+     مابتشتغلش قبل تسجيل الدخول، ولوحة المعلم ليها لينكها لوحدها.
+   */
   function currentRoute() {
     if (!loggedIn()) return null;
-    /* the teacher dashboard keeps its own URL; never write a tab route over it */
+    /* لوحة المعلم ليها لينكها لوحدها (#teacher) — ممنوع نكتب فوقه لينك تاب */
     if (teacherMode() && !onRouteHash()) return null;
     try {
       if (appState.activeTab === 'term2') {
@@ -100,7 +111,7 @@
     } catch (e) {}
   }
 
-  /* ---------- thin top loader while a route is being applied ---------- */
+  /* ---------- شريط تحميل رفيع فوق الصفحة وقت ما اللينك بيتفتح ---------- */
   var bar = null;
   function loader(on) {
     if (!document.body) return;
@@ -124,6 +135,10 @@
     }
   }
 
+  /*
+     بتنفّذ المسار: بتفتح الترم والتاب والدرس، وبتشيل لوحة المعلم لو مفتوحة،
+     وبترجّع مكان السكرول لو الطالب راجع بـ back.
+   */
   function applyRoute(r, restoreScroll) {
     if (!r) return;
     var key = keyOf(r);
@@ -131,7 +146,8 @@
     loader(true);
     try {
       if (r.term === 1) {
-        /* a t1 link means term 1: clear term-2 state first, or switchTab() maps the tab back into term 2 */
+        /* لينك t1 معناه الترم الأول: بنفضّي حالة الترم التاني الأول، وإلا switchTab
+           هيرجّع التاب للترم التاني بالغلط */
         try { if (appState.activeTab === 'term2') appState.activeTab = 'home'; } catch (e) {}
         if (r.tab === 'lessons' && r.lesson) {
           var ch = chapterOf(r.lesson);
@@ -146,7 +162,7 @@
       }
     } catch (e) {}
     applying = false;
-    /* the routed section wins over the teacher dashboard */
+    /* القسم اللي اللينك بيطلبه بيكسب: لوحة المعلم بتتقفل عشان ماتغطّاهوش */
     var dash = document.getElementById('section-teacher-dashboard');
     if (dash) dash.classList.add('hidden');
     lastRoute = key;
@@ -160,7 +176,11 @@
     }
   }
 
-  /* ---------- record the route the app just moved to ---------- */
+  /* ---------- تسجيل المسار اللي الصفحة راحت له بعد أي تنقّل ---------- */
+  /*
+     بتستنى 60 مللي ثانية بعد أي تنقّل وبعدها بتكتب اللينك الجديد في المتصفح.
+     مابتكتبش فوق لينك محفوظ زي #prep3 أو #teacher.
+   */
   function schedule() {
     if (applying) return;
     /* مسار محفوظ (زي #prep3 أو #teacher) ما يتكتبش فوقه مسار تاب */
@@ -175,6 +195,10 @@
     }, 60);
   }
 
+  /*
+     بتلفّ دوال التنقّل (switchTab, openLesson, t2Go ...) عشان أي تنقّل يسجّل نفسه في اللينك.
+     لو ضفت شاشة جديدة بتتنقّل من غير اللينكات دي، ضيف اسمها في الليستة تحت.
+   */
   function wrap(name) {
     var f = window[name];
     if (typeof f !== 'function') return;
@@ -187,7 +211,7 @@
   ['switchTab', 'openLesson', 't2Go', 't2OpenLesson', 'renderLessonExplorer',
     'switchPracticeSubTab', 'showT1Exam', 'showT1TermExam'].forEach(wrap);
 
-  /* ---------- back / forward ---------- */
+  /* ---------- زراير الرجوع والتقدّم في المتصفح ---------- */
   function onPop() {
     userNav = true;
     var r = parseHash();
@@ -202,7 +226,7 @@
     if (r) onPop();
   });
 
-  /* ---------- first load / bfcache ---------- */
+  /* ---------- أول فتح للصفحة، والرجوع من الكاش (bfcache) ---------- */
   var pendingRoute = null;
   function boot() {
     var r = pendingRoute || parseHash();
@@ -214,7 +238,7 @@
         clearInterval(iv);
         pendingRoute = null;
         applyRoute(r, true);
-        /* nav-resume may restore its own snapshot right after login; the URL wins */
+        /* nav-resume ممكن يرجّع مكانه القديم بعد الدخول — اللينك هو اللي بيكسب */
         setTimeout(function () { if (!applying) applyRoute(r, false); }, 900);
         holdRoute(r);
       } else if (tries > 120) {
@@ -223,10 +247,15 @@
     }, 500);
   }
 
-  /* ---------- the URL keeps winning over a late session restore ----------
+  /* ---------- اللينك بيكسب حتى لو استعادة الجلسة اتأخرت ----------
      استعادة الجلسة بعد التحديث بترجّع التاب للرئيسية (خريطة المنهج)، ولو وصلت بعد ما
      مسار اللينك اتفتح بتلغي الدرس واللينك بيفضل بيقول الدرس. بنعيد تطبيق مسار اللينك
      لحد ما الصفحة تستقر أو الطالب نفسه يلمس الصفحة أو يغيّر اللينك. */
+  /*
+     شبكة أمان: استعادة الجلسة بعد التحديث ممكن ترجّع التاب للرئيسية وتلغي الدرس.
+     الملف ده بيعيد فتح مسار اللينك لحد ما الصفحة تستقر أو الطالب نفسه يلمس الصفحة
+     (بحد أقصى 8 محاولات أو 20 ثانية).
+   */
   function holdRoute(r) {
     var key = keyOf(r);
     var head = key.split('/').slice(0, 2).join('/');

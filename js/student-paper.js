@@ -127,6 +127,10 @@
   function isMcqQ(x) { return !!(x && x.qtype === 'موضوعي' && x.mcq && x.mcq.opts && x.mcq.opts.length); }
 
   /* ---------- بناء المحتوى ---------- */
+  /*
+     بتجمع كل حاجة عن الطالب المختار: الدرجات، الدروس المكتملة، وإجابات المقالي —
+     عشان تتطبع في ورقة واحدة أو تتحفظ PDF.
+   */
   function collect(uid, scope, lessonId) {
     var st = studentByUid(uid) || {};
     return Promise.all([loadAnswers(uid), loadGrades(uid), loadKeys()]).then(function (r) {
@@ -237,6 +241,10 @@
     return h;
   }
 
+  /*
+     نسخة الطباعة (A4) من ورقة الطالب. لو غيّرت شكل الملخص، غيّره هنا كمان
+     عشان الطباعة تطلع زي الشاشة.
+   */
   function printHtml(data) {
     var h = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>ورقة ' + esc(data.name) + '</title>' +
       '<style>@page{size:A4;margin:14mm}body{font-family:"Cairo","Segoe UI",Arial,sans-serif;color:#0f172a;margin:0}' +

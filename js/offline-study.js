@@ -19,6 +19,10 @@
 
   var CURR_KEY = 'ict_offline_curriculum_v1';
   var QUEUE_KEY = 'ict_offline_queue_v1';
+  /*
+     الأوامر اللي بتتراكم وقت انقطاع النت وتتبعت لما يرجع (حل درس، تسليم امتحان...).
+     لو ضفت أمر جديد بيتبعت للسيرفر، ضيفه هنا عشان مايضيعش أوفلاين.
+   */
   var QUEUE_ACTIONS = { lesson: 1, exam2: 1, examfinal: 1 };
   var bar = null, barTimer = null, replaying = false;
 
@@ -123,6 +127,10 @@
       });
     };
   }
+  /*
+     أول ما النت يرجع: بيبعت الطلبات المتراكمة بالترتيب. لو واحد فشل بيفضل في الطابور
+     ويحاول تاني بعد كده.
+   */
   function replay() {
     if (replaying || !navigator.onLine) return;
     var q = queue();

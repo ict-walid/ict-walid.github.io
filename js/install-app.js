@@ -17,6 +17,9 @@
   if (window.__installAppLoaded) return;
   window.__installAppLoaded = true;
 
+  /*
+     مفتاح «الطالب ثبّت المنصة خلاص» على جهازه — بعد كده مابنعرضش له الطلب تاني.
+   */
   var DONE_KEY = 'ict_install_done_v2';
   var OLD_HIDE = 'ict_install_hide_v1';
   var deferred = null;
@@ -47,6 +50,9 @@
   }
   /* وليد طلب إن الزرار يبان للزائر في الصفحة الرئيسية كمان، مش للطالب المسجل بس —
      ويفضل مخفي في وضع المعلم */
+  /*
+     شروط ظهور طلب التثبيت: مش مثبتة، مش متجاهلة، ومش وضع معلم.
+   */
   function shouldShow() {
     if (standalone() || done()) return false;
     return !teacherMode();

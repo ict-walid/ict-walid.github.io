@@ -3,6 +3,10 @@
    - الطالب يختار ويغيّر براحته، ويرجع لأي سؤال، لحد ما يسلّم.
    - التقدّم والإجابات والنتيجة محفوظة على الجهاز، فالنتيجة بتفضل بعد refresh. */
 (function () {
+  /*
+     مفتاح حفظ امتحان الترم التاني على جهاز الطالب. لو غيّرته، أي امتحان بدأ قبل كده
+     هيضيع — سيبه زي ما هو إلا لو فيه سبب.
+   */
   var KEY = 'ict_t2_exam_v1';
   var orig = window.t2Quiz;
   if (typeof orig !== 'function') return;
@@ -36,6 +40,10 @@
     var a = set[0] || {}, z = set[set.length - 1] || {};
     return set.length + '|' + String(a.q || '').slice(0, 60) + '|' + String(z.q || '').slice(0, 30);
   }
+  /*
+     بترجّع المحفوظ لو كان لنفس مجموعة الأسئلة (نفس البصمة sig)، وإلا بتبدأ من جديد.
+     كده الطالب مايشوفش إجابات امتحان تاني بالغلط.
+   */
   function load(set) {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
@@ -98,6 +106,9 @@
     );
   }
 
+  /*
+     شاشة النتيجة: الدرجة + الإجابات الصح والغلط. مفيش تصحيح قبل التسليم خالص.
+   */
   function resultHTML(set, title) {
     var s = load(set), n = set.length, right = 0, i, q, pick, ok;
     for (i = 0; i < n; i++) { if (s.picks[i] === set[i].correct) right++; }

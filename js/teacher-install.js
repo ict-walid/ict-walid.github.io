@@ -16,6 +16,10 @@
   if (window.__teacherInstallLoaded) return;
   window.__teacherInstallLoaded = true;
 
+  /*
+     مفتاح تثبيت لوحة المعلم على شاشته — منفصل عن تثبيت المنصة للطالب
+     عشان المعلم يبقى عنده اختصارين.
+   */
   var DONE_KEY = 'ict_install_teacher_done_v2';
   var deferred = null;
 

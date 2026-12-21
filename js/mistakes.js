@@ -75,6 +75,10 @@
   /* نقل أخطاء الجهاز لحساب الطالب مرة واحدة: بس اللي مسجلة بنفس
      الحساب، وبعدها بتتشال من الجهاز. أخطاء الزائر وأخطاء حساب تاني
      بتفضل على الجهاز زي ما هي. */
+  /*
+     بتنقل أخطاء النسخة القديمة (المحفوظة على الجهاز) لحساب الطالب، مرة واحدة.
+     لو الأخطاء القديمة اختفت بعد تحديث، شوف هنا الأول.
+   */
   function migrate() {
     var a = acct(); if (!a) return 0;
     var dev = readRaw(KEY); if (!dev.length) return 0;
@@ -88,6 +92,10 @@
   window.ictMistakeMigrate = migrate;
 
   /* إضافة سؤال غلط: مفتاح التكرار = الصف + الدرس + نص السؤال */
+  /*
+     بتضيف سؤال غلط لصفحة «أخطائي»: نص السؤال والإجابة الصح والشرح.
+     بتتنادى من التصحيح بعد التسليم — مفيش إضافة يدوية من الطالب.
+   */
   function add(list) {
     if (!list || !list.length) return 0;
     var all = read(), u = uid(), added = 0;
@@ -333,6 +341,9 @@
     try { fromT2Lesson((ev && ev.detail) || {}); } catch (e) { }
   });
   var hooked = 0;
+  /*
+     بتراقب التسليم عشان تسجّل الأخطاء الجديدة أول ما التصحيح يخلص.
+   */
   function hookExam() {
     if (typeof window.examFinish !== 'function') { if (hooked++ < 60) setTimeout(hookExam, 250); return; }
     if (window.examFinish.__mst) return;

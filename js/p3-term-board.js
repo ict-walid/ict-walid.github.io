@@ -13,6 +13,10 @@
   if (window.__p3termBoardLoaded) return;
   window.__p3termBoardLoaded = true;
 
+  /*
+     شكل الكارت (كلاسات Tailwind) — نفس شكل باقي كروت لوحة المعلم.
+     لو غيّرت ألوان اللوحة، غيّرها هنا كمان عشان الكارت مايبانش غريب.
+   */
   var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3';
 
   function esc(t) {
@@ -44,6 +48,10 @@
     }
     return false;
   }
+  /*
+     بتجمع صفوف الجدول من سجل الطلاب: الاسم، آخر درجة، أفضل درجة، عدد المحاولات، آخر محاولة.
+     الدرجة بتتقرا من cx.p3term (أو p3termExam في النسخ القديمة)، وحساب المعاينة وحسابات الاختبار بتتشال.
+   */
   function rows() {
     var r = reg(), out = [];
     Object.keys(r).forEach(function (k) {
@@ -87,6 +95,10 @@
       '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">نتيجة امتحان «شامل الترم الأول (20 اختياري + 10 مقالي)» اللي في قسم تالتة إعدادي — من 30 درجة. دي خانة منفصلة تمامًا عن درجة «شامل الترم» الرسمية.</div>' +
       '<div id="p3tb-body">' + tableHtml() + '</div>';
   }
+  /*
+     بترسم الكارت تحت كارت الأكواد في لوحة المعلم، وبتحدّث الجدول كل 3 ثواني.
+     لو الصفحة مش لوحة معلم (يعني طالب)، الكارت بيتشال خالص.
+   */
   function paint() {
     if (!isTeacher()) { var old = document.getElementById('p3tb-card'); if (old) old.remove(); return; }
     var host = document.getElementById('p3tb-card');

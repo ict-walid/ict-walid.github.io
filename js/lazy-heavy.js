@@ -14,6 +14,10 @@
   if (window.__lazyHeavy) return; window.__lazyHeavy = true;
 
   var loaded = {};
+  /*
+     بتحمّل ملف جافاسكريبت مرة واحدة بس، وبترجّع Promise عشان الترتيب يفضل مضمون.
+     كل الملفات اللي بتتحمّل من هنا لازم تكون متسجلة في نفس الترتيب اللي كانت بيه في الصفحة.
+   */
   function load(src) {
     if (loaded[src]) return loaded[src];
     loaded[src] = new Promise(function (resolve) {
@@ -33,16 +37,23 @@
   window.ictLoadScript = load;
 
   /* سكربتات لوحة المعلم — بالترتيب اللي كانت بيه في الصفحة */
+  /*
+     سكربتات لوحة المعلم: متابعة المحاولات، أصعب الأسئلة، متابعة التقدم، إجابات ودرجات الطلاب،
+     تصدير الدرجات، إدارة تالتة إعدادي، وتقرير المعلم. بتتحمّل أول ما المعلم يدخل بس.
+   */
   var TEACHER = [
-    'js/p3-attempts.js?v=5',
-    'js/hardest-questions.js?v=6',
-    'js/progress-board.js?v=19',
-    'js/answers-view.js?v=27',
-    'js/grades-export.js?v=5',
-    'js/prep3/p3-gate-admin.js?v=22',
-    'js/teacher-insights.js?v=5'
+    'js/p3-attempts.js?v=6',
+    'js/hardest-questions.js?v=7',
+    'js/progress-board.js?v=20',
+    'js/answers-view.js?v=28',
+    'js/grades-export.js?v=6',
+    'js/prep3/p3-gate-admin.js?v=23',
+    'js/teacher-insights.js?v=6'
   ];
   var teacherDone = false;
+  /*
+     بتحمّل سكربتات المعلم بالترتيب، وبعد ما تخلص بترسم اللوحة تاني عشان الكروت تظهر.
+   */
   function needTeacher() {
     if (teacherDone) return;
     teacherDone = true;
@@ -56,6 +67,10 @@
 
   /* بنك الأسئلة */
   var qDone = false;
+  /*
+     بتحمّل بنك الأسئلة (data/t1-questions.js) بعد الدخول. لو الطالب كان فاتح درس أو امتحان
+     قبل ما الملف يوصل، بنعمل hashchange عشان الصفحة ترسم الأسئلة.
+   */
   function needQuestions() {
     if (qDone) return;
     qDone = true;
@@ -79,6 +94,10 @@
 
   /* متابعة الحالة: أول ما يبان معلم أو طالب مسجل، نحمّل اللي يخصه */
   var tries = 0;
+  /*
+     كل 0.4 ثانية بنشوف: بقى فيه معلم؟ يبقى نحمّل كل حاجة. بقى فيه طالب مسجل؟ يبقى بنك الأسئلة.
+     بعد 600 محاولة (4 دقايق) بتبطّل المحاولة عشان مايفضلش شغال على الفاضي.
+   */
   var t = setInterval(function () {
     tries++;
     if (isTeacherOn()) { needTeacher(); needQuestions(); }

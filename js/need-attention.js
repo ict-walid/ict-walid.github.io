@@ -16,6 +16,11 @@
   var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
   var ROW = 'rounded-xl border p-3';
   var DAY = 86400000;
+  /*
+     ABSENT_DAYS = 14 يوم غياب يعتبر الطالب محتاج متابعة.
+     DROP_POINTS = 15 نقطة فرق بين امتحانين يعتبر هبوط مفاجئ.
+     الرقمين دول بس اللي بيحددوا مين يظهر في الكارت.
+   */
   var ABSENT_DAYS = 14;        /* أسبوعين من غير أي نشاط */
   var DROP_POINTS = 15;        /* فرق الدرجات اللي يتحسب «نزول» */
   var TEST_RE = /اختبار|تجرب|instinct|preview|walid\.test|qa0/i;
@@ -116,6 +121,10 @@
   }
 
   /* ---------- الحساب ---------- */
+  /*
+     بيحلل بيانات الطلاب ويطلّع اللي محتاج وقفة، بسببين بس: غياب طويل،
+     أو هبوط واضح في الدرجات. حسابات الاختبار مستثناة.
+   */
   function analyze() {
     var list = students(), now = Date.now();
     var out = [];

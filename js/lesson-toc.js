@@ -5,6 +5,10 @@
   if (window.__lessonTocLoaded) return;
   window.__lessonTocLoaded = true;
 
+  /*
+     AREA = الحاوية اللي فيها محتوى الدرس، CARD = الـ id بتاع كارت الفهرس.
+     لو غيّرت اسم الحاوية في صفحة الدرس، لازم يتغيّر هنا كمان.
+   */
   var AREA = '#lesson-content-area';
   var CARD = 'lesson-toc';
   var lastSig = '';
@@ -12,6 +16,10 @@
 
   function slug(t, i) { return 'ltoc-' + i; }
 
+  /*
+     بيلمّ عناوين الدرس (h2 وh3) اللي طولها 4 حروف على الأقل — العناوين الأقصر بتتجاهل
+     عشان ماتزحمش الفهرس بعناوين فرعية صغيرة.
+   */
   function collect(area) {
     var heads = [];
     Array.prototype.forEach.call(area.querySelectorAll('h2, h3'), function (h) {
@@ -28,6 +36,10 @@
     var heads = collect(area);
     var sig = heads.map(function (h) { return h.tag + h.txt; }).join('|');
     var existing = document.getElementById(CARD);
+    /*
+       لو الدرس فيه أقل من 3 عناوين، مفيش فهرس خالص — الدروس القصيرة ماتحتاجش.
+       الشرط ده اللي بيمنع كارت فاضي يظهر فوق الدروس القصيرة.
+     */
     if (heads.length < 3) { if (existing) existing.remove(); lastSig = sig; return; }
     if (existing && sig === lastSig) return;
     if (existing) existing.remove();
@@ -91,6 +103,10 @@
   }
 
   var tick = null;
+  /*
+     بتبني الفهرس وتراقب تغيّر محتوى الدرس، وبتعيد البناء كل 1.5 ثانية كشبكة أمان
+     (الدرس بيتغيّر من غير ما الصفحة تعمل reload لما الطالب ينقّل بين الدروس).
+   */
   function loop() {
     build();
     watch();

@@ -12,6 +12,10 @@
   'use strict';
   if (window.__gxLoaded) return; window.__gxLoaded = true;
 
+  /*
+     أعمدة الامتحانات في الملف المصدَّر. لو ضفت امتحان جديد، ضيفه هنا بنفس الشكل
+     ['المفتاح', 'الاسم اللي يظهر في الإكسل'].
+   */
   var EXAMS = [['1', 'شامل 1'], ['2', 'شامل 2'], ['3', 'شامل 3'], ['4', 'شامل 4'], ['term', 'شامل الترم'], ['final', 'النهائي']];
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -62,6 +66,10 @@
   }
 
   /* بيبني نص الملف كامل ويرجّعه (بنستخدمه في التنزيل وفي الاختبار) */
+  /*
+     بتبني الملف كله في الذاكرة: صف لكل طالب، وأعمدة الامتحانات والدروس الـ14.
+     الأرقام بتتاخد من نفس مصادر اللوحة، فالملف بيطابق الشاشة.
+   */
   function buildCsv() {
     var list = students();
     var les = (typeof window.ictLessonRows === 'function') ? (window.ictLessonRows() || []) : [];
@@ -120,6 +128,10 @@
     } catch (e) { }
     return false;
   }
+  /*
+     بتنزّل الملف باسم فيه التاريخ، بترميز UTF-8 مع BOM عشان يفتح في Excel عربي صح.
+     لو اللوحة لسه بتحمّل، بتعيد المحاولة (tries) بدل ما تنزّل ملف فاضي.
+   */
   function download(tries) {
     tries = tries || 0;
     if (!ready() && tries < 7) {

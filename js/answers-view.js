@@ -8,6 +8,10 @@
 
   function latn(s) { return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d); }); }
 
+  /*
+     الامتحانات اللي بتظهر في تاب «الامتحانات» في الكارت. لو ضفت امتحان جديد،
+     ضيف سطر هنا بالمفتاح اللي بيتحفظ في حساب الطالب (1/2/3/4/term/final).
+   */
   var EXAMS = [
     { k: '1', name: 'شامل 1' }, { k: '2', name: 'شامل 2' }, { k: '3', name: 'شامل 3' }, { k: '4', name: 'شامل 4' },
     { k: 'term', name: 'شامل الترم الأول' }, { k: 'final', name: 'الاختبار النهائي (موضوعي)' }
@@ -98,6 +102,10 @@
     });
     return out;
   }
+  /*
+     بتجيب مفاتيح التصحيح من السيرفر (teacher.answers). من غيرها الشاشة بتقول
+     «مفتاح التصحيح مش محمّل» بدل ما تعرض درجات غلط.
+   */
   function loadKeys() {
     if (ASSESS_ST !== 0) return;
     if (!isTeacher()) return;
@@ -137,6 +145,9 @@
     lessonStruct().forEach(function (L) { if (L.id === id) f = L; });
     return f;
   }
+  /*
+     بترجّع إجابة الطالب على سؤال معيّن من محفوظه (اختيار أو نص).
+   */
   function answerOf(picks, lid, i) {
     var a = picks['essay:assess-' + lid + '-' + i];
     if (a === undefined || a === null || String(a).trim() === '') a = picks['essay:comp-' + lid + '-' + i];
@@ -163,6 +174,10 @@
     try { return JSON.parse(localStorage.getItem('ict_av_marks_v1') || '{}') || {}; } catch (e) { return {}; }
   }
   function isLocalMark(key) { var m = localMarks(); return !!m[key]; }
+  /*
+     درجة المعلم اليدوية لسؤال مقالي معيّن. بتتحفظ في حساب الطالب في حقل منفصل
+     عن درجة السيرفر، وبتظهر للطالب في تنبيه (mark-notice).
+   */
   function setLocalMark(key, val) {
     try {
       var m = localMarks();
@@ -202,6 +217,10 @@
     if (sec < 60) return sec + 'ث';
     return Math.floor(sec / 60) + 'د ' + (sec % 60) + 'ث';
   }
+  /*
+     شرايط الوقت: كام ثانية الطالب كتب في السؤال، وهل لصق نص (paste).
+     المصدر هو js/qtime.js — أرقامها تقريبية ومؤشر للمعلم مش دليل قاطع.
+   */
   function timeChips(picks, tmKey) {
     var t = picks && picks[tmKey];
     if (!t || !t.ms) return '';

@@ -18,10 +18,18 @@
   window.__customExamLoaded = true;
 
   var CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
+  /*
+     حروف الاختيارات في ورقة الامتحان المطبوعة. لو زوّدت اختيارات لأكتر من 6،
+     لازم تضيف حروف هنا.
+   */
   var LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   var T1_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية', 3: 'الوحدة الثالثة', 4: 'الوحدة الرابعة' };
   var P3_UNITS = { 1: 'الوحدة الأولى', 2: 'الوحدة الثانية' };
 
+  /*
+     حالة الكارت: القسم المختار (t1 = تانية بكالوريا، p3 = تالتة إعدادي)، الوحدة،
+     الدروس المختارة، وعدد الأسئلة من كل نوع (counts)، وهل مفتاح الإجابة مطلوب (key).
+   */
   var S = { section: 't1', unit: '1', lessons: null, counts: { essay: 0, mcq: 0, tf: 0 }, key: true, busy: false };
 
   function X() { return window.ictExamExport || null; }
@@ -211,6 +219,10 @@
   function availText(av) {
     return 'المتاح في الدروس دي: ' + av.essay + ' مقالي، ' + av.mcq + ' اختياري، ' + av.tf + ' صح/خطأ.';
   }
+  /*
+     بتجمع الورقة: بتسحب الأسئلة من البنك الحقيقي حسب اختيار المعلم،
+     وبتاخد مفاتيح الإجابة من السيرفر (مفيش إجابات مكتوبة في الملف).
+   */
   function build() {
     readCountFromDom();
     var want = {
@@ -303,6 +315,10 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } }, 20000);
   }
+  /*
+     kind = 'docx' بينزّل ملف Word قابل للتعديل، وkind = 'print' بيفتح ورقة A4
+     جاهزة للطباعة/PDF. الاتنين بنفس الشكل واللوجو.
+   */
   function doExport(kind) {
     if (S.busy) return;
     var ids = selectedIds();

@@ -12,6 +12,7 @@
 
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button');if(!b)return;var m=(b.getAttribute('onclick')||'').match(/getElementById\('([^']+)'\)\.classList\.toggle\('hidden'\)/);if(!m)return;var t=document.getElementById(m[1]);if(!t)return;var x=b.textContent.trim();if(b.dataset.ictShow===undefined){if(x.indexOf('اعرض الإجابة')!==0)return;b.dataset.ictShow=x}b.textContent=t.classList.contains('hidden')?b.dataset.ictShow:'إخفاء الإجابة'});
 
+/* الترم التاني: زرار واضح «اعرض/إخفاء الإجابة» على بلوكات الإجابة القابلة للفتح */
 /* Term 2: visible show/hide label on expandable answer blocks */
 (function(){var S='display:inline-block;flex:none;margin-inline-start:.75rem;padding:.375rem .875rem;border-radius:.75rem;background:#f59e0b;color:#020617;font-size:.75rem;font-weight:800;white-space:nowrap';var SHOW='اعرض الإجابة النموذجية',HIDE='إخفاء الإجابة';function lab(d){var l=d.querySelector(':scope>summary>.ict-t2lbl');if(l)l.textContent=d.open?HIDE:SHOW}function dec(r){(r||document).querySelectorAll('details.border-amber-300:not([data-ictl])').forEach(function(d){var s=d.querySelector(':scope>summary');if(!s)return;d.dataset.ictl='1';s.style.cssText+=';display:flex;align-items:center;justify-content:space-between;gap:.5rem';var b=document.createElement('span');b.className='ict-t2lbl';b.style.cssText=S;s.appendChild(b);lab(d)})}document.addEventListener('toggle',function(e){if(e.target&&e.target.matches&&e.target.matches('details[data-ictl]'))lab(e.target)},true);new MutationObserver(function(){dec()}).observe(document.documentElement,{childList:true,subtree:true});dec()})();
 
@@ -37,6 +38,9 @@ document.addEventListener('click', function (ev) {
   } else { var w1 = document.getElementById(id + '-need'); if (w1) w1.remove(); }
 }, true);
 
+/* ===== بوابة تسليم الاختبار النهائي (بتلفّ gradeFinalExam) =====
+   - فيه سؤال مش متجاوب: مفيش تسليم خالص، وبتظهر رسالة بعدد اللي جاوبته.
+   - كله متجاوب: بيظهر «متأكد انك عايز تسلم؟» وبعد التأكيد بيتم التسليم. */
 /* ===== Final exam submit gate (wraps 3-app.v6.js gradeFinalExam) =====
    - Unanswered questions: hard block, no submit path shown.
    - All answered: show "متأكد انك عايز تسلم؟" confirm; confirm calls gradeFinalExam(true) -> original. */

@@ -22,6 +22,10 @@
   'use strict';
   if (window.__hqLoaded) return; window.__hqLoaded = true;
 
+  /*
+     حالة الكارت: المادة (t2 = تانية بكالوريا، p3 = تالتة إعدادي)، الوحدة المختارة،
+     الصفوف المحسوبة، وآخر تحديث. limit = كام سؤال يتعرض في المرة (40).
+   */
   var ST = { mat: 't2', unit: '', rows: null, err: '', busy: false, at: 0, limit: 40, note: '' };
   var KEYS = null;          /* مفاتيح تصحيح تانية بكالوريا (mcq لكل درس) */
   var P3 = null;            /* بيانات دروس تالتة إعدادي (نص الأسئلة) */
@@ -117,6 +121,10 @@
   function cur() { try { return window.ictCurriculum ? window.ictCurriculum() : []; } catch (e) { return []; } }
 
   /* ---------------- الحساب ---------------- */
+  /*
+     حساب تانية بكالوريا: لكل سؤال بنعد كام طالب جاوبه وكام واحد صح،
+     من إجابات الطلاب المحفوظة + مفتاح التصحيح من السيرفر. النسبة = صح ÷ اللي جاوبوا.
+   */
   function t2Stats() {
     var T = (typeof T1_QUESTIONS !== 'undefined') ? T1_QUESTIONS : null;
     if (!T || !KEYS || !PICKS) return [];
@@ -143,6 +151,10 @@
     });
     return out;
   }
+  /*
+     حساب تالتة إعدادي: من محاولات الامتحان الشامل على السيرفر (q = أسئلة الورقة،
+     w = اللي الطالب غلط فيها). المحاولات القديمة اللي ملهاش q/w مش بتتحسب.
+   */
   function p3Stats() {
     if (!ATT || !P3) return [];
     var byKey = {};
@@ -292,6 +304,10 @@
   }
 
   /* ---------------- التحميل ---------------- */
+  /*
+     بتحدّث الأرقام: بتحمّل مفاتيح التصحيح وإجابات الطلاب مرة واحدة، وبتعيد الرسم.
+     لو الضغط على تحديث (force) بتتجاهل الكاش.
+   */
   function refresh(force) {
     if (!isTeacher()) return;
     if (ST.busy) return;

@@ -15,6 +15,12 @@
   function ref(c, uid, name) {
     return c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', uid, 'assessData', name);
   }
+  /*
+     بنفصل إجابات الطالب لنوعين:
+     - أرقام (اختيار من متعدد) ⇒ تتحفظ في picks وممنوع تتغيّر بعد الحفظ.
+     - نصوص (مقالي وحالة الامتحانات) ⇒ تتحفظ في drafts ومسموح تتعدّل.
+     ده اللي بيخلي الطالب مايقدرش يغيّر اختياره بعد ما يتحفظ.
+   */
   function split(all) {
     var nums = {}, strs = {};
     Object.keys(all || {}).forEach(function (k) {
@@ -24,6 +30,10 @@
     return { nums: nums, strs: strs };
   }
 
+  /*
+     بيقرا إجابات الطالب الحالية، ويقسّمها، ويرفع الجزء اللي اتغيّر بس للسحابة.
+     بيتخطى حساب المعاينة mr_walid_preview وحساب المعلم عشان مايتكتبش عليهم حاجة.
+   */
   function run() {
     var c = cs(), u = (typeof appState !== 'undefined') ? appState.currentUser : null;
     if (!(c && u && u.uid) || u.username === 'mr_walid_preview' || appState.isTeacherMode) return Promise.resolve();
@@ -51,6 +61,10 @@
     }).catch(function (e) { window.__asErr = String(e && (e.message || e.code) || e); });
   }
 
+  /*
+     دي النسخة اللي التطبيق بينادي عليها بدل الحفظ القديم (window.persistAssessCloud).
+     فيها قفل بسيط: لو الحفظ شغال والطلب جاله تاني، بينفّذه مرة كمان بعد ما يخلص.
+   */
   function persistSplit() {
     if (busy) { again = true; return; }
     busy = true;
@@ -59,6 +73,11 @@
   window.persistAssessCloud = persistSplit;
 
   function jsonT(v) { try { var o = JSON.parse(v); return (o && typeof o === 'object' && o.t) ? o.t : null; } catch (e) { return null; } }
+  /*
+     بنلفّ دالة الدمج القديمة: نستدعيها زي ما هي، وبعدها نقرا picks و drafts من السحابة
+     وندمجهم في ذاكرة الصفحة. الأحدث بس هو اللي بيكسب، فالطالب اللي فتح من جهاز تاني
+     مش بيرجع لإجابة أقدم.
+   */
   var prevMerge = window.mergeCloudAssess;
   window.mergeCloudAssess = function (uid) {
     var r = typeof prevMerge === 'function' ? prevMerge.apply(this, arguments) : undefined;

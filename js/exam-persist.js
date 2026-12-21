@@ -1,5 +1,9 @@
 /* حفظ حالة الاختبارات (أسئلة + إجابات) عبر تحديث الصفحة حتى التسليم؛ بعد التسليم أي إعادة تعطي أسئلة جديدة */
 (function () {
+  /*
+     PFX = بادئة مفاتيح الحفظ على جهاز الطالب (كل حساب له مفتاح لوحده)،
+     MAX_AGE = أقصى عمر لحالة اختبار محفوظة: 48 ساعة، بعدها بتترمي وبيبدأ من جديد.
+   */
   var PFX = 'ict_exam_v1_', MAX_AGE = 48 * 3600 * 1000;
   function uid() {
     try {
@@ -17,6 +21,10 @@
       return (v && v.list && v.t) ? v : null;
     } catch (e) { return null; }
   }
+  /*
+     بتقرا حالة الاختبارات من جهاز الطالب، ولو فيه نسخة أحدث في حسابه على السحابة
+     بتاخد السحابة (عشان الطالب اللي بدّل جهاز يكمل من حيث ما وقف).
+   */
   function load() {
     var id = uid(); if (!id) return null;
     var all; try { all = JSON.parse(localStorage.getItem(PFX + id) || '{}') || {}; } catch (e) { all = {}; }
@@ -26,6 +34,10 @@
     });
     return all;
   }
+  /*
+     بتحفظ الحالة في حساب الطالب على Firestore، بتأخير 1.2 ثانية
+     عشان مايتبعتش طلب مع كل حرف الطالب بيكتبه.
+   */
   function cloudPut(u, entry) {
     try {
       if (uid() === 'preview' || !entry) return;
@@ -36,6 +48,10 @@
     } catch (e) {}
   }
   function store(all) { var id = uid(); if (!id) return; try { localStorage.setItem(PFX + id, JSON.stringify(all)); } catch (e) {} }
+  /*
+     بتحفظ الاختبار الحالي: الاختيارات، نصوص المقالي، وزمن كل سؤال.
+     لو الطالب فاتح تابين على نفس الاختبار، بتضم إجابات التاب التاني بدل ما تكتب عليها.
+   */
   function save(u) {
     try {
       var ex = window.__t1ex && window.__t1ex[u]; if (!ex) return;
@@ -81,6 +97,10 @@
     return { u: u, list: list, res: {}, finished: false };
   }
   var origShow = {};
+  /*
+     بتلفّ دالة عرض الاختبار: تستعيد المحفوظ قبل الرسم، وبعد الرسم ترجّع الإجابات مكانها.
+     الاختبار المتسلَّم بيفضل متسلَّم — مفيش إعادة فتح تمسح النتيجة.
+   */
   function wrapShow(name, key) {
     var f = window[name]; if (typeof f !== 'function') return; origShow[name] = f;
     window[name] = function (a, b) {
@@ -123,9 +143,17 @@
       return r;
     };
   }
+  /*
+     بنلفّ الدالتين: شامل الوحدات (showT1Exam) وشامل الترم الأول (showT1TermExam).
+     لو ضفت نوع امتحان جديد، ضيف سطر زي دول.
+   */
   wrapShow('showT1Exam'); wrapShow('showT1TermExam', 'term');
   /* عند إعادة رسم صفحة الاختبار مباشرة (استعادة الجلسة بعد تحديث الصفحة) بدون المرور بـ showT1Exam:
      renderT1Exam كان يبني اختبارًا جديدًا يمسح المحفوظ؛ الآن يستعيد المحفوظ أولًا ثم يعيد رسم الإجابات */
+  /*
+     لو الصفحة أعادت رسم الاختبار بعد تحديث (استعادة الجلسة)، بنستعيد المحفوظ الأول.
+     قبل الإصلاح ده كانت الصفحة بتبدأ اختبار جديد فاضي وتمسح إجابات الطالب.
+   */
   var origRenderT1 = window.renderT1Exam;
   if (typeof origRenderT1 === 'function') window.renderT1Exam = function (u) {
     var k = String(u), replay = null;
@@ -157,10 +185,16 @@
     }, 0);
     return html;
   };
+  /*
+     أي اختيار أو تسليم أو تصحيح مقالي بيحفظ فورًا — مش مستنيين الطالب يقفل الصفحة.
+   */
   ['examPick', 'examCheckEssay', 'examFinish'].forEach(function (n) {
     var f = window[n]; if (typeof f !== 'function') return;
     window[n] = function (u) { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') return r.then(function (v) { save(u); return v; }); save(u); return r; };
   });
+  /*
+     كل حرف بيتكتب في خانة مقالي بيتحفظ على طول (مفيش زرار حفظ في المنصة).
+   */
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || !t.id || !/-ta$/.test(t.id)) return;
     var m = /^(?:ex(\d)-|exterm-)\d+-ta$/.exec(t.id); if (!m) return;
@@ -189,6 +223,10 @@
     } catch (e) {}
     return r;
   };
+  /*
+     تسجيل الخروج بيمسح حالة الاختبار من الجهاز عشان الجهاز المشترك مايسرّبش إجابات،
+     ماعدا حساب المعاينة اللي بيفضل زي ما هو.
+   */
   var lo = window.logoutUser;
   if (typeof lo === 'function') window.logoutUser = function () {
     var id = uid(); try { if (id && id !== 'preview') localStorage.removeItem(PFX + id); } catch (e) {} /* preview exam state survives logout/refresh */
