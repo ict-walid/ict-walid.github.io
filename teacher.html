@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '308';
+  var BUILD = '310';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1201,7 +1201,11 @@
   <script src="data/t1-exams.v3.js?v=19"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
-<style>html.auth-pending #auth-portal-section{display:none!important}</style>
+<style>html.auth-pending #auth-portal-section{display:none!important}
+/* كروت الدخول معتمة 100% — مفيش نص بيبان من وراها */
+#auth-portal-section form{background:#ffffff!important;border-radius:1rem}
+html.dark #auth-portal-section form{background:#1e293b!important}
+</style>
 <script>
 (function () {
   var d = document.documentElement;
@@ -1222,11 +1226,19 @@
   setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
   /* جلسة موجودة (معلم أو معاينة)؟ كارت كلمة المرور يختفي فورًا ومهما حصل */
   function hidePortal() {
-    var s = null; try { s = window.appState; } catch (e) { }
-    if (!s) return;
-    if (!(s.currentUser || s.isTeacherMode)) return;
+    var s = null; try { s = window.appState || null; } catch (e) { }
+    var signed = !!(s && (s.currentUser || s.isTeacherMode));
+    if (!signed) {
+      /* أي جلسة مسجلة (طالب أو معلم): شارة الإنجاز أو زر الخروج ظاهرين */
+      var pill = document.getElementById('header-progress-pill');
+      var lo = document.getElementById('header-logout-btn');
+      signed = !!((pill && pill.offsetParent !== null) || (lo && !lo.classList.contains('hidden') && lo.offsetParent !== null));
+    }
+    if (!signed) return;
     var p = document.getElementById('auth-portal-section');
     if (p && !p.classList.contains('hidden')) p.classList.add('hidden');
+    var f = document.getElementById('form-teacher-login');
+    if (f) f.style.setProperty('display', 'none', 'important');
   }
   setInterval(hidePortal, 400);
   try { new MutationObserver(hidePortal).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true }); } catch (e) { }
