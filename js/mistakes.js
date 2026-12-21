@@ -312,7 +312,8 @@
     if (!b) return;
     var n = read().filter(mine).length;
     var s = b.querySelector('span.mst-n');
-    if (s) s.textContent = n ? String(n) : '';
+    /* الرقم لوحده كان مش مفهوم — بنكتب «3 أخطاء» بدل «3» */
+    if (s) s.textContent = n ? (n === 1 ? 'خطأ واحد' : (n === 2 ? 'خطأين' : n + ' أخطاء')) : '';
     var authPortal = document.getElementById('auth-portal-section');
     b.style.display = authPortal && !authPortal.classList.contains('hidden') ? 'none' : '';
   }
