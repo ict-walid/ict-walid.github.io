@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '303';
+  var BUILD = '304';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1272,7 +1272,6 @@
 <script src="js/homework.js?v=7" defer></script>
 <script src="js/mastery.js?v=1" defer></script>
 <script src="js/video-mcq.js?v=2" defer></script>
-<script src="js/header-fix.js?v=1" defer></script>
 <script src="js/review.js?v=4" defer></script>
   <script src="js/ai-essay.js?v=4" defer></script>
   <script src="js/student-marks.js?v=5" defer></script>
@@ -1390,5 +1389,152 @@
 <script src="js/lesson-toc.js?v=2" defer></script>
 
 
+
+<!-- إصلاح الهيدر + اتجاه أدوات الفيديو + ملء الشاشة + زر السرعة (BUILD 304) -->
+<script>
+/* =====================================================================
+   ترتيب الهيدر — اللوجو يمين، التنقل في النص، أدوات المستخدم على الشمال
+   ---------------------------------------------------------------------
+   المشكلة: أكتر من ملف بيحط أزرار في الهيدر (بحث/مشاركة/أخطائي/الجرس/ضيف
+   المنصة)، وكانت بتتزرع في أماكن مختلفة فيطلع الترتيب ملخبط والاسم بيتقطع
+   والجرس بيركب عليه.
+   الحل: الملف ده بيجمع أزرار المستخدم في مكان واحد (جوه مجموعة الأدوات)
+   وبيحدد ترتيبها ومسافاتها، وبيخفي الأقل أهمية على الشاشات الضيقة.
+   أي تعديل هنا: البلوك المضمّن في آخر index.html (BUILD 304).
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__ictHdrLoaded) return;
+  window.__ictHdrLoaded = true;
+
+  var CSS = '' +
+    /* الهيدر: ٣ مناطق ثابتة — اللوجو، التنقل، الأدوات */
+    'header > div > .flex.items-center.justify-between{flex-wrap:nowrap;gap:10px}' +
+    '#desktop-main-nav{flex:0 1 auto;min-width:0}' +
+    /* مجموعة الأدوات: على الطرف الشمال بفاصل واضح */
+    '#header-tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-inline-start:auto;padding-inline-start:10px;border-inline-start:1px solid #e2e8f0}' +
+    'html.dark #header-tools{border-color:#334155}' +
+    '#header-tools > *{flex:none}' +
+    /* الاسم: يبان كامل من غير ما الجرس يركب عليه */
+    '#header-student-name{max-width:150px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#header-account-btn{min-width:0;flex:0 1 auto}' +
+    '#ntc-btn{position:relative;flex:none}' +
+    '#ntc-btn .ntc-badge,#ntc-btn [class*="badge"]{pointer-events:none}' +
+    /* شاشات أضيق: نشيل الأقل أهمية بدل ما نزنق الكل */
+    '@media (max-width:1300px){#header-student-name{max-width:120px}}' +
+    '@media (max-width:1279px){#inst-nav-btn{display:none}}' +
+    '@media (max-width:1180px){#ti-btn{display:none}}' +
+    '@media (max-width:1120px){#header-progress-pill{display:none!important}}' +
+    '@media (max-width:1040px){#header-student-name{max-width:96px}}' +
+    /* الفيديو: أدوات كروم الأصلية تفضل LTR عشان التكبير يرجع للطرف الصح */
+    'video,#vs-video,.p3-video{direction:ltr!important}' +
+    'video::-webkit-media-controls-panel{direction:ltr}' +
+    /* ملء الشاشة: الفيديو ياخد الشاشة كلها والمحتوى متوسّط */
+    'video:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important;margin:0!important}' +
+    'video:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important;margin:0!important}' +
+    /* زر سرعة الفيديو */
+    '.ict-vsp{position:absolute;top:8px;left:8px;z-index:6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '.ict-vsp>button{font-size:11px;font-weight:900;padding:4px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.5);background:rgba(15,23,42,.72);color:#fff;cursor:pointer;direction:ltr}' +
+    '.ict-vsp-menu{position:absolute;top:28px;left:0;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:4px;display:none;min-width:64px}' +
+    '.ict-vsp-menu button{display:block;width:100%;text-align:center;font-size:11px;font-weight:900;padding:5px 8px;border:0;background:transparent;color:#fff;cursor:pointer;border-radius:6px;direction:ltr}' +
+    '.ict-vsp-menu button:hover{background:#1e293b}';
+
+  var ORDER = {
+    'header-account-btn': 1,
+    'header-progress-pill': 2,
+    'sch-btn': 3,
+    'ti-btn': 4,
+    'mst-btn': 5,
+    'inst-nav-btn': 6,
+    'ntc-btn': 7,
+    'header-logout-btn': 8
+  };
+
+  function style() {
+    if (document.getElementById('ict-hdr-style')) return;
+    var s = document.createElement('style');
+    s.id = 'ict-hdr-style';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  function apply() {
+    var acc = document.getElementById('header-account-btn');
+    if (!acc || !acc.parentElement) return;
+    var tools = acc.parentElement;
+    if (!tools.id) tools.id = 'header-tools';
+    style();
+    /* أي زر اتزرع في التنقل بالغلط بيتنقل لمجموعة الأدوات */
+    var nav = document.getElementById('desktop-main-nav');
+    ['inst-nav-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b && nav && b.parentElement === nav) tools.appendChild(b);
+    });
+    Object.keys(ORDER).forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && e.parentElement === tools) e.style.order = ORDER[id];
+    });
+    /* زرار الوضع الليلي (مالوش id) يبقى آخر واحد */
+    var dark = tools.querySelector('button[onclick*="toggleDarkMode"]');
+    if (dark) dark.style.order = 9;
+  }
+
+  /* ===== سرعة الفيديو ===== */
+  var RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  function savedRate() { var v = Number(localStorage.getItem('ict_vspeed')); return RATES.indexOf(v) >= 0 ? v : 1; }
+  function setRate(r) {
+    try { localStorage.setItem('ict_vspeed', String(r)); } catch (e) { }
+    document.querySelectorAll('video').forEach(function (v) {
+      try { v.playbackRate = r; } catch (e) { }
+      var b = v.parentElement && v.parentElement.querySelector('.ict-vsp>button');
+      if (b) b.textContent = r + '\u00d7';
+    });
+    document.querySelectorAll('.ict-vsp-menu').forEach(function (m) { m.style.display = 'none'; });
+  }
+  function addSpeed(v) {
+    if (!v || v.getAttribute('data-vsp') === '1') return;
+    v.setAttribute('data-vsp', '1');
+    var wrap = v.parentElement;
+    if (!wrap) return;
+    try { if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative'; } catch (e) { }
+    var box = document.createElement('div');
+    box.className = 'ict-vsp';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = savedRate() + '\u00d7'; btn.title = 'سرعة الفيديو';
+    var menu = document.createElement('div');
+    menu.className = 'ict-vsp-menu';
+    RATES.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = r + '\u00d7';
+      b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); setRate(r); });
+      menu.appendChild(b);
+    });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    });
+    box.appendChild(btn); box.appendChild(menu);
+    wrap.appendChild(box);
+    try { v.playbackRate = savedRate(); } catch (e) { }
+  }
+  function scanVideos() { document.querySelectorAll('video').forEach(addSpeed); }
+
+  function boot() {
+    apply();
+    scanVideos();
+    setInterval(scanVideos, 2500);
+    try {
+      new MutationObserver(function () { clearTimeout(window.__ictHdrT); window.__ictHdrT = setTimeout(apply, 200); })
+        .observe(document.body, { childList: true, subtree: true });
+    } catch (e) { }
+    setInterval(apply, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.ictHeader = { refresh: apply };
+})();
+
+</script>
 </body>
 </html>
