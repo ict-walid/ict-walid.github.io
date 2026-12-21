@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '332';
+  var BUILD = '333';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -403,7 +403,11 @@
         <div id="auth-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
 
         <!-- نموذج 1: تسجيل دخول الطالب -->
-        <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-3.5 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
+          🔒 <strong>القسم ده لطلاب مسجلين بكود.</strong> سجّل بكود التسجيل بتاعك أو ادخل بحسابك.
+          <span class="block mt-1">مش معاك كود؟ كلّم المستر على واتساب <a href="https://wa.me/201225632200" target="_blank" rel="noopener" dir="ltr" class="font-extrabold underline">01225632200</a>.</span>
+        </div>
+<form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
           <div>
             <label for="login-username" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
               البريد الإلكتروني (Gmail):
