@@ -52,6 +52,8 @@
      أو حاجة تانية (تعديل درجة في الشامل). التنبيه الأقدم من أسبوع بيتجاهل بصمت.
    */
   function show(n) {
+    /* وضع المعلم مش طالب: ممنوع تنبيه درجات طالب يظهر جوه جلسة المعلم */
+    try { if (window.appState && appState.isTeacherMode) return; } catch (e) {}
     if (!n || !n.t || n.t <= seenAt()) return;
     if (Date.now() - Number(n.t) > 7 * 24 * 3600 * 1000) return; /* أقدم من أسبوع: بيتجاهل بصمت */
     var p3 = inPrep3();
@@ -89,6 +91,7 @@
      حساب المعلم وحساب المعاينة مستثنيين.
    */
   function check(force) {
+    try { if (window.appState && appState.isTeacherMode) { hide(); return; } } catch (e) {}
     var u = me(); if (!u) return;
     var now = Date.now();
     if (!force && now - lastCheck < 60000) return;
