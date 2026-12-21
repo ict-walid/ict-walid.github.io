@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '377';
+  var BUILD = '378';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1577,8 +1577,11 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function apply() {
     var t = false;
     try { t = !!(window.appState && appState.isTeacherMode); } catch (e) {}
-    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم */
-    try { if (!(window.appState && appState.currentUser)) t = true; } catch (e2) { t = true; }
+    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم.
+       ملحوظة: appState معرّف بـconst فمش موجود على window — لازم نقراه بالاسم. */
+    var __st = null;
+    try { __st = (typeof appState !== 'undefined' && appState) ? appState : (window.appState || null); } catch (eS) { __st = window.appState || null; }
+    if (!__st || !__st.currentUser) t = true;
     /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
     if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
     var ids = ['header-progress-pill', 'mst-btn'];
@@ -1656,7 +1659,12 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   if (window.__tdQuizCard) return;
   window.__tdQuizCard = true;
 
-  function isTeacher() { try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; } }
+  /* appState معرّف بـconst فمش على window؛ بنقراه بالاسم، وبعدها بنشوف جلسة المعلم */
+  function isTeacher() {
+    try { if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true; } catch (e) { }
+    try { if (window.appState && window.appState.isTeacherMode) return true; } catch (e2) { }
+    try { return String(sessionStorage.getItem('ict_sess_kind') || '') === 'teacher'; } catch (e3) { return false; }
+  }
 
   function build() {
     var host = document.getElementById('section-teacher-dashboard');
