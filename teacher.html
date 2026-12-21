@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '376';
+  var BUILD = '377';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1644,6 +1644,50 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   }
   setInterval(fix, 2000);
   window.addEventListener('hashchange', function () { setTimeout(fix, 500); });
+})();
+</script>
+<script>
+/* البند 16: كارت «الاختبار الموقوت» في لوحة المعلم.
+   الإنشاء نفسه (كود 6 حروف + المدة + عدد الأسئلة) موجود وشغال في quiz.html
+   وبيتعمل بجلسة المعلم — الكارت ده بيوصّل المعلم ليه من اللوحة بدل ما الصفحة
+   تبقى موجودة ومحدش يعرفها. */
+(function () {
+  'use strict';
+  if (window.__tdQuizCard) return;
+  window.__tdQuizCard = true;
+
+  function isTeacher() { try { return !!(window.appState && appState.isTeacherMode); } catch (e) { return false; } }
+
+  function build() {
+    var host = document.getElementById('section-teacher-dashboard');
+    if (!host) return;
+    var el = document.getElementById('td-quiz-card');
+    if (!isTeacher()) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'td-quiz-card';
+      el.setAttribute('data-tdg', 'codes');
+      el.className = 'bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-2';
+      el.innerHTML =
+        '<h3 class="text-base font-extrabold text-slate-900 dark:text-white">⏱️ الاختبار الموقوت</h3>' +
+        '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">اعمل اختبار بكود 6 حروف ومدة محددة: تفتح اللوحة، تكتب العنوان والمدة والأسئلة، وتطلعلك كود ولينك تبعته للطلاب. الطالب بيدخل بالكود والمؤقّت بيشتغل، والإجابات بتتسلّم للسيرفر.</div>' +
+        '<div class="flex flex-wrap gap-2 pt-1">' +
+        '<button type="button" id="td-quiz-open" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">افتح لوحة الاختبار الموقوت</button>' +
+        '<a href="quiz.html" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold transition">افتح في تاب جديد</a>' +
+        '</div>' +
+        '<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">لو اللوحة قالت إن الجلسة مش مفتوحة، سجّل دخول المعلم من الموقع الأول وبعدها افتحها.</div>';
+      var bar = document.getElementById('td-tabs-bar');
+      if (bar && bar.parentNode === host) host.insertBefore(el, bar.nextSibling);
+      else host.insertBefore(el, host.firstChild);
+      var b = el.querySelector('#td-quiz-open');
+      if (b) b.onclick = function () { window.open('quiz.html', '_blank'); };
+    }
+    el.style.display = '';
+  }
+
+  setInterval(function () { try { build(); } catch (e) { } }, 2000);
+  window.addEventListener('hashchange', function () { setTimeout(build, 400); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
 </script>
 <script>
