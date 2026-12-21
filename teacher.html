@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '372';
+  var BUILD = '373';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1643,6 +1643,87 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   setInterval(fix, 2000);
   window.addEventListener('hashchange', function () { setTimeout(fix, 500); });
 })();
+</script>
+<script>
+/* فهرس لوحة المعلم: 21 كارت على 13 ألف بكسل — تابات فوق بتفلتر الكروت.
+   افتراضيًا «الكل» فمفيش أي تغيير في المحتوى لحد ما المعلم يختار. */
+(function () {
+  'use strict';
+  if (window.__tdTabsLoaded) return;
+  window.__tdTabsLoaded = true;
+
+  var GROUPS = [
+    { k: 'all', t: '📋 الكل', re: null },
+    { k: 'students', t: '👨‍🎓 الطلاب والدرجات', re: /طالب|طلاب|درجات|إجابات|متابعة|سجل/ },
+    { k: 'codes', t: '🔑 الأكواد', re: /كود|أكواد/ },
+    { k: 'hw', t: '📌 الواجب', re: /واجب/ },
+    { k: 'reports', t: '📊 تقارير', re: /تقرير|تصدير|طباعة|ولي الأمر/ }
+  ];
+  var cur = 'all';
+  var bar = null;
+
+  function dash() { return document.getElementById('section-teacher-dashboard'); }
+
+  function classify(el) {
+    var t = String(el.innerText || '').slice(0, 220);
+    for (var i = 1; i < GROUPS.length; i++) if (GROUPS[i].re.test(t)) return GROUPS[i].k;
+    return 'other';
+  }
+
+  function build() {
+    var d = dash();
+    if (!d || d.classList.contains('hidden')) return;
+    var kids = [].slice.call(d.children);
+    kids.forEach(function (el) {
+      if (el.id === 'td-tabs-bar') return;
+      if (!el.getAttribute('data-tdg')) el.setAttribute('data-tdg', classify(el));
+    });
+    if (bar && bar.parentNode === d) { place(); return; }
+    bar = document.createElement('div');
+    bar.id = 'td-tabs-bar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:8px;margin:0 0 4px;background:rgba(248,250,252,.96);border:1px solid #e2e8f0;border-radius:14px;backdrop-filter:blur(6px)';
+    bar.innerHTML = GROUPS.map(function (g) {
+      return '<button type="button" data-tdt="' + g.k + '" style="border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">' + g.t + '</button>';
+    }).join('');
+    d.insertBefore(bar, d.firstChild);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tdt]');
+      if (!b) return;
+      cur = b.getAttribute('data-tdt');
+      apply();
+    });
+    place();
+    apply();
+  }
+
+  function place() {
+    var d = dash();
+    if (!d || !bar) return;
+    if (d.firstChild !== bar) d.insertBefore(bar, d.firstChild);
+  }
+
+  function apply() {
+    var d = dash();
+    if (!d) return;
+    [].slice.call(d.children).forEach(function (el) {
+      if (el.id === 'td-tabs-bar') return;
+      var g = el.getAttribute('data-tdg') || 'other';
+      var show = (cur === 'all') || (g === cur);
+      el.style.display = show ? '' : 'none';
+    });
+    if (bar) [].slice.call(bar.querySelectorAll('[data-tdt]')).forEach(function (b) {
+      var on = b.getAttribute('data-tdt') === cur;
+      b.style.background = on ? '#0f766e' : '#fff';
+      b.style.color = on ? '#fff' : '#0f172a';
+      b.style.borderColor = on ? '#0f766e' : '#cbd5e1';
+    });
+  }
+
+  setInterval(function () { try { build(); } catch (e) { } }, 2500);
+  window.addEventListener('hashchange', function () { setTimeout(build, 400); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+
 </script>
 </body>
 </html>
