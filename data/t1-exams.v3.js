@@ -3,7 +3,14 @@
  * كل الأسئلة مسحوبة من أسئلة التقييمات الرسمية (T1_ASSESS) دون أي إضافة.
  * الموضوعي: فقط الأسئلة التي لها خيارات حقيقية.
  *************************************************************************/
+/*
+   دروس كل وحدة في امتحانها الشامل. لو ضفت درس جديد للوحدة، ضيفه هنا
+   عشان يدخل في اختيار أسئلة الشامل بتاعها.
+ */
 const T1_EXAM_UNITS = {1:['1-1','1-2','1-3','1-4'],2:['2-1','2-2','2-3'],3:['3-1','3-2','3-3'],4:['4-1','4-2','4-3','4-4']};
+/*
+   أسماء الوحدات اللي بتظهر في عنوان الامتحان وعلى ورقة الطباعة.
+ */
 const T1_EXAM_UNIT_NAME = {1:'الوحدة الأولى',2:'الوحدة الثانية',3:'الوحدة الثالثة',4:'الوحدة الرابعة','term':'الترم الأول كامل'};
 window.__t1ex = window.__t1ex || {};
 
@@ -25,6 +32,14 @@ function t1Stem(w) {
 function t1Terms(s) {
   return t1Norm(s).split(' ').filter(w => w.length > 1 && !T1_STOP.has(w)).map(t1Stem).filter(w => w.length > 1);
 }
+/*
+   تصحيح المقالي المحلي (بدون سيرفر): بيقارن كلمات إجابة الطالب بكلمات الإجابة النموذجية.
+   الأرقام دي هي حدود القبول:
+     matched >= 3  ⇒ لازم 3 كلمات مشتركة على الأقل
+     cover >= 0.6  ⇒ 60% من كلمات النموذج موجودة
+     mset.size <= 4 ⇒ لو النموذج قصير (4 كلمات أو أقل)، 90% كفاية.
+   لو شدّدت الأرقام، درجات الطلاب هتقل. التصحيح الرسمي على السيرفر — ده احتياطي.
+ */
 function t1Grade(student, model) {
   const st = t1Terms(student), md = t1Terms(model);
   if (!st.length || !md.length) return {ok: false, cover: 0, dice: 0, matched: 0};
@@ -129,6 +144,8 @@ function examPick(u, i, picked) {
   if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
 }
 
+/* قاعدة الكلمات: نفس قاعدة js/essay-words.js ونفس قاعدة السيرفر بالظبط.
+   أي تعديل هنا لازم يتعمل في التلاتة، وإلا الطالب هيشوف نتيجتين مختلفتين. */
 /* قاعدة الكلمات: نفس قاعدة js/essay-words.js ونفس قاعدة السيرفر بالظبط.
    الإجابة المقالية تتحسب بس لو فيها ١٠ كلمات حقيقية مختلفة على الأقل. */
 function t1Real(text) {
@@ -390,6 +407,10 @@ async function examFinish(u, force) {
      اللي بيتحفظ على الجهاز كاش للعرض، مش درجة على الحساب. */
   ex.finished = true; try { if (d && typeof d.total === 'number' && typeof window.ictCacheGrade === 'function') window.ictCacheGrade(String(u), { s: d.total, n: (d.max || (u === 'term' ? 80 : 50)), t: Date.now() }); } catch (eS) {}
   ex.items = d.items || {};
+  /*
+     شكل حفظ الدرجة: total = الدرجة، max = من كام (50 للشامل، 80 لشامل الترم)،
+     وmcq/essay درجات كل نوع. الأرقام الافتراضية (50 و25/25) بتيجي من السيرفر.
+   */
   ex.marks = { ver: 3, total: d.total, mcq: d.mcq, essay: d.essay, max: (d.max || 50), mcqMax: (d.mcqMax || 25), essayMax: (d.essayMax || 25), right: d.right, nm: d.nm, ne: d.ne };
   t1PaintCorrection(u, d);
   try {
