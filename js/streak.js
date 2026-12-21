@@ -214,9 +214,11 @@
     h += '<div class="stk-box"><div class="stk-lab">الستريك</div><div class="stk-big stk-fire">' +
       (streak ? (n2a(streak) + ' يوم') : '<span class="stk-soft">لسه ما بدأش</span>') + '</div>' +
       '<div class="stk-small">' + (streak ? ('أحسن ستريك ليك: ' + n2a(best) + ' يوم') : 'حل سؤال النهاردة والستريك يبدأ') + '</div></div>';
-    h += '<div class="stk-box"><div class="stk-lab">هدف النهاردة</div><div class="stk-big">' + n2a(n) + ' من ' + n2a(goal) + '</div>' +
+    /* لو الطالب عدّى الهدف مابنكتبش «20 من 10» — بنقفل الرقم عند الهدف والباقي في السطر الصغير */
+    var shown = Math.min(n, goal);
+    h += '<div class="stk-box"><div class="stk-lab">هدف النهاردة</div><div class="stk-big">' + n2a(shown) + ' من ' + n2a(goal) + (n >= goal ? ' ✅' : '') + '</div>' +
       '<div class="stk-bar"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="stk-small">' + (n >= goal ? 'خلصت هدف النهاردة 🎉' : ('فاضل ' + n2a(Math.max(0, goal - n)) + ' سؤال وتخلص هدف النهاردة')) + '</div>' +
+      '<div class="stk-small">' + (n >= goal ? ('خلصت هدف النهاردة 🎉 حليت ' + n2a(n) + ' سؤال') : ('فاضل ' + n2a(Math.max(0, goal - n)) + ' سؤال وتخلص هدف النهاردة')) + '</div>' +
       '<div class="stk-goals">' + GOALS.map(function (g) {
         return '<button type="button" class="stk-goal' + (g === goal ? ' on' : '') + '" data-goal="' + g + '">' + n2a(g) + '</button>';
       }).join('') + '</div></div>';
