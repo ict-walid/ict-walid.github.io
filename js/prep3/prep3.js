@@ -41,13 +41,11 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, ms || 10000);
     return fetch(SERVER, opts).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
   }
-/* بينادي السيرفر، ولو فشل بيجرّب تاني مرة واحدة بعد وقفة صغيرة */
   function srvTry(body) {
     return srvFetch(body, 10000).catch(function () {
       return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return srvFetch(body, 10000); });
     });
   }
-/* بينادي سكربت السيرفر (Apps Script) ويرجّع الرد JSON — ولو مفيش سيرفر بيرجّع null */
   function srv(action, payload) {
     if (!SERVER) return Promise.resolve(null);
     var body = { action: action };
@@ -69,7 +67,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }).catch(function () { return null; });
   }
   var P3K = null, P3K_P = null, DATA_P = null, DATA_FAIL = 0;
-/* بيلزّق الإجابات الصح اللي جاية من السيرفر على بيانات الدروس في الذاكرة، عشان التصحيح يشتغل من غير ما الإجابات تنزل للطالب */
   function hydrate() {
     if (!P3K || !window.PREP3) return;
     (window.PREP3.lessons || []).forEach(function (l) {
@@ -139,7 +136,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       .catch(function () { TERM2 = false; return false; });
     return TERM_P;
   }
-/* شريط اختيار الترم (الترم الأول / الترم التاني) في قسم تالتة إعدادي */
   function termBar(cur) {
     var on = 'background:#0d9488;border-color:#0d9488;color:#fff', off = 'background:transparent;border-color:currentColor;color:inherit';
     var b = 'flex:1 1 150px;height:48px;border-radius:14px;border:1px solid;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;';
@@ -147,7 +143,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<button type="button" data-term="1" style="' + b + (cur === 1 ? on : off) + '">الترم الأول</button>' +
       '<button type="button" data-term="2" style="' + b + (cur === 2 ? on : off) + '">' + (TERM2 ? 'الترم الثاني' : '🔒 الترم الثاني') + '</button></div>';
   }
-/* بيربط أزرار الترم: زرار الترم التاني بيفتح صفحته، وزرار الترم الأول بيرجّع للمنهج */
   function wireTerms(r) {
     r.querySelectorAll('[data-term]').forEach(function (x) {
       x.onclick = function () { if (x.getAttribute('data-term') === '2') term2(); else home(); };
@@ -179,7 +174,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       .then(function (r) { if (!r.ok) return null; return r.json().then(function (d) { if (!d || typeof d.open !== 'boolean') return null; gateLog('static', Date.now() - t0, 'open=' + d.open); return { open: d.open }; }); })
       .catch(function () { return null; });
   }
-/* بيقرا حالة فتح/غلق القسم من السيرفر بسرعة (مهلة ٢.٥ ثانية) عشان الصفحة ما تتعلقش لو النت بطيء */
   function gateFast2() {
     var t0 = Date.now(), ctrl = null, opts = { cache: 'no-store' };
     if (window.AbortController) { try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { } }
@@ -190,14 +184,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return r.json().then(function (d) { var f = d && d.fields && d.fields.open; if (!f || typeof f.booleanValue !== 'boolean') return null; gateLog('fs2', Date.now() - t0, 'open=' + f.booleanValue); return { open: f.booleanValue }; });
     }).catch(function (e) { clearTimeout(tm); gateLog('fs2-fail', Date.now() - t0, 'err=' + String((e && e.name) || e)); return null; });
   }
-/* بيطبّق حالة الفتح اللي رجعت من السيرفر، ولو اتغيّرت بيعيد رسم الصفحة */
   function applyGate2(g) {
     var was = GATE ? GATE.open : null;
     GATE = g; gateSave(g);
     if (was !== g.open) { try { route(); } catch (e) { } }
   }
   var GATE_R2 = null;
-/* بيحدّث حالة الفتح في الخلفية من غير ما يعطّل الصفحة */
   function gateRefresh2() {
     if (GATE_R2) return;
     GATE_R2 = gateFast2().then(function (g) {
@@ -206,7 +198,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return gateStatic().then(function (s) { if (s) applyGate2(s); });
     }).catch(function () { GATE_R2 = null; });
   }
-/* بيجيب حالة فتح القسم: من الكاش الأول عشان تفتح فورًا، وبعدين يحدّثها من السيرفر */
   function loadGate2() {
     if (GATE) { gateRefresh2(); return Promise.resolve(GATE); }
     var cached = gateCachedAny();
@@ -221,7 +212,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }, function () { if (screenT) { clearTimeout(screenT); screenT = null; } GATE_FAILED = true; return null; });
     return GATE_P;
   }
-/* لينك مستند في قاعدة البيانات (Firestore REST) — للقراءة المباشرة من غير مكتبة */
   function p3url(doc) { return 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/' + P3BASE + '/' + doc + '?key=' + P3API; }
   /* حالة القسم بتيجي من السيرفر وبتاخد ~3 ثواني، فبنحتفظ بيها في الذاكرة واللوكال ستوريج
      لمدة قصيرة، وبنستخدمها على طول عند التنقل، وبنحدّثها في الخلفية */
@@ -230,7 +220,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   var GATE_DOC = 'artifacts/ict-mr-walid-app/public/data/settings/p3gate';
   var TEACHER_EMAIL = 'teacher@ict-walid.app';
   var GATE_T0 = 0, GATE_FAILED = false;
-/* بيقرا حالة الفتح المحفوظة على جهاز الطالب، وبيرجّعها بس لو لسه جديدة */
   function gateCached() {
     try {
       var raw = localStorage.getItem(GATE_CK); if (!raw) return null;
@@ -240,19 +229,15 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return { open: o.open };
     } catch (e) { return null; }
   }
-/* بيحفظ حالة الفتح على الجهاز عشان الفتح يبقى سريع المرة الجاية */
   function gateSave(g) { try { localStorage.setItem(GATE_CK, JSON.stringify({ open: !!g.open, t: Date.now() })); } catch (e) { } }
-/* بيمسح حالة الفتح المحفوظة على الجهاز */
   function gateDrop() { try { localStorage.removeItem(GATE_CK); } catch (e) { } }
   /* قراءة مباشرة بـ fetch على Firestore REST: مستند صغير، قراءة عامة، مش محتاجة تسجيل دخول
      ومش محتاجة تحميل وحدة Firebase (اللي كانت بتضيف مئات الكيلوبايتات على المسار الحرج) */
   var FB_KEY = 'AIzaSyCWY9GlGjJ60fdpAYo7waUn5iORfR41t00';
   var GATE_REST = 'https://firestore.googleapis.com/v1/projects/ict-walid/databases/(default)/documents/artifacts/ict-mr-walid-app/public/data/settings/p3gate?key=' + FB_KEY;
-/* سطر في الكونسول بيقول حالة الفتح جت من فين وخدت كام مللي — للمتابعة وقت المشاكل */
   function gateLog(src, ms, extra) {
     try { console.info('[prep3] gate source=' + src + ' ms=' + ms + (extra ? ' ' + extra : '')); } catch (e) { }
   }
-/* طريقة سريعة لقراءة حالة الفتح من قاعدة البيانات مباشرة (من غير السيرفر) */
   function gateFast() {
     var t0 = Date.now();
     return fetch(GATE_REST, { cache: 'no-store' })
@@ -326,7 +311,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       cs.setDoc(cs.doc(cs.db, GATE_DOC), { open: !!g.open, ts: new Date() }, { merge: true }).catch(function () { });
     } catch (e) { }
   }
-/* بيحدّث حالة الفتح من السيرفر في الخلفية */
   function gateRefresh() {
     if (!SERVER || GATE_R) return;
     GATE_R = srv('state').then(function (d) {
@@ -337,7 +321,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (was !== null && was !== g.open && g.open === false && !codeOK()) { try { route(); } catch (e) { } }
     }, function () { GATE_R = null; });
   }
-/* بيحدّد حالة فتح القسم: كاش الجهاز، وبعده قراءة سريعة، وبعده السيرفر، وأول واحد ينجح بيكفي */
   function loadGate() {
     if (G2) return loadGate2();
     if (GATE) { gateRefresh(); return Promise.resolve(GATE); }
@@ -350,7 +333,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       screenT = null;
       if (!GATE && !p3HasContent()) { try { gatePendingScreen(); } catch (e) { } }
     }, 2000);
-/* بيقفل شاشة التحميل ويثبّت الحالة اللي وصلت */
     var finish = function (g) {
       if (screenT) { clearTimeout(screenT); screenT = null; }
       if (g) { GATE = g; gateSave(g); GATE_FAILED = false; }
@@ -379,7 +361,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     GATE_P = attempt(0).then(function (g) { finish(g); return g; }, function () { finish(null); GATE_FAILED = true; return null; });
     return GATE_P;
   }
-/* طريقة قديمة لقراءة حالة الفتح (بقت احتياطية بس) */
   function legacyGate() {
     return fetch(p3url('gate'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       var open = true;
@@ -387,7 +368,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       GATE = { open: open }; gateSave(GATE); return GATE;
     }).catch(function () { GATE = { open: true }; return GATE; });
   }
-/* هل الطالب معاه كود دخول محفوظ على جهازه */
   function codeOK() { try { return !!localStorage.getItem('p3code'); } catch (e) { return false; } }
   /* رسالة الهدوء: بتظهر لو السيرفر رفض الطلب بسبب الزحمة، ومش بتأثر على تصحيح أي سؤال */
   var RATE_T = null;
@@ -420,7 +400,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return DEV_MEM;
     }
   }
-/* شاشة «القسم مقفول»: خانة الكود وزرار الدخول، وبتظهر لما القسم يكون مقفول */
   function gateScreen() {
     var r = mount();
     r.innerHTML = top() + '<main class="p3-wrap"><div class="p3-bar2"><button class="p3-back" data-exit="">‹ رجوع للمنصة</button>' + themeBtn() + '</div>' +
@@ -432,7 +411,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<p style="margin-top:14px;font-size:13px;color:#64748b">لو معندكش كود، ابعت على واتساب: <a href="' + WA + '" target="_blank"><span dir="ltr">' + PHONE + '</span></a></p></div></main>';
     wire();
     var inp = r.querySelector('#p3codein'), msg = r.querySelector('#p3codemsg');
-/* لما الطالب يدوس دخول: بينضّف الكود ويبعته للسيرفر يتأكد منه */
     var go = function () {
       var c = (inp.value || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
       if (c.length < 4) { msg.textContent = 'اكتب الكود صح.'; return; }
@@ -464,19 +442,13 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   var FB = { apiKey: 'AIzaSyCWY9GlGjJ60fdpAYo7waUn5iORfR41t00', authDomain: 'ict-walid.firebaseapp.com', projectId: 'ict-walid', appId: '1:783826795702:web:4831b8394d623b1c06fa17' };
   var GOVS = ['الدقهلية','القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الغربية','المنوفية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','البحيرة','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','أخرى'];
-/* بيانات قسم تالتة إعدادي (الدروس والأسئلة) */
   var D = function () { return window.PREP3 || { lessons: [] }; };
   var root, cssDone = false;
-/* بيحوّل نص HTML لعنصر جاهز نضيفه في الصفحة */
   function $(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
-/* بيحوّل الأرقام العربي لإنجليزي عشان الحساب يبقى مظبوط */
   function ar2w(s) { return String(s == null ? '' : s).replace(/[٠-٩۰-۹]/g, function (d) { var c = d.charCodeAt(0); return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660); }); }
-/* تأمين النص قبل ما يتحط في HTML */
   function esc(s) { return ar2w(String(s == null ? '' : s)).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-/* بيعرض الأرقام بالأرقام العربي (شكل أنضف في الواجهة) */
   function n2a(n) { return String(n).replace(/\d/g, function (d) { return '0123456789'[d]; }); }
   var LET = ['أ', 'ب', 'ج', 'د'];
-/* بيحمّل ملف ستايل قسم تالتة إعدادي مرة واحدة بس */
   function ensureCss() {
     if (cssDone) return; cssDone = true;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + '../../css/prep3.css?v=23'; document.head.appendChild(l);
@@ -485,11 +457,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
      عشان المعلم يعرف مين حل. القسم فاضل مفتوح من غير تسجيل. */
   function p3name() { try { return String(localStorage.getItem('p3name') || '').slice(0, 40); } catch (e) { return ''; } }
   function p3setName(v) { try { var s = String(v || '').trim().slice(0, 40); if (s) localStorage.setItem('p3name', s); else localStorage.removeItem('p3name'); } catch (e) { } }
-/* حفظ وقراءة صغيرة على جهاز الطالب بمفتاح بادئته p3_ (من غير ما يلمس بيانات تانية) */
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p3_' + k)); localStorage.setItem('p3_' + k, JSON.stringify(v)); } catch (e) { } }
-/* مصدر الزيارة (من لينك فيه src=) — بيتسجل مع بيانات التسجيل */
   function srcTag() { try { return (new URLSearchParams(location.search).get('src') || 'direct').slice(0, 20); } catch (e) { return 'direct'; } }
-/* لينك الدرس اللي الطالب يقدر يبعته لصاحبه */
   function lessonUrl(id) { return SITE + '#prep3/' + id; }
 
   /* المسار في الهاش: الدرس والتبويب، عشان الريفريش وزرار الرجوع يفتكروا */
@@ -499,20 +468,15 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (main) { s += '/' + main; if (main === 'q' && tab) s += '/' + tab; }
     return s;
   }
-/* بيغيّر اللينك من غير ما الصفحة تعمل ريفريش */
   function setHash(h) { try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) { } }
   var curKey = '';
-/* بيحفظ مكان النزول في الصفحة عشان يرجعله */
   function saveScroll(k, v) { try { if (k) sessionStorage.setItem('p3sy_' + k, String(v)); } catch (e) { } }
-/* بيرجّع مكان النزول المحفوظ */
   function getScroll(k) { try { var v = sessionStorage.getItem('p3sy_' + k); return v === null ? null : +v; } catch (e) { return null; } }
-/* بيراقب نزول الصفحة ويحفظ المكان أول بأول */
   function trackScroll(r) {
     if (r.__p3sy) return;
     r.__p3sy = function () { if (curKey) saveScroll(curKey, r.scrollTop); };
     r.addEventListener('scroll', r.__p3sy, { passive: true });
   }
-/* شاشة «جاري التحميل» */
   function loading(note) {
     var r = mount();
     var msg = note || 'جاري تحميل الدرس...';
@@ -520,7 +484,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     r.scrollTop = 0;
   }
 
-/* بيطبّق الوضع الليلي أو النهاري على قسم تالتة إعدادي */
   function applyTheme() {
     var t = null; try { t = localStorage.getItem('ict-theme'); } catch (e) { }
     var dark;
@@ -529,23 +492,18 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     else dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
   }
-/* زرار تبديل الوضع الليلي */
   function themeBtn() {
     return '<button class="p3-theme" data-theme="" title="تبديل الوضع الليلي المريح للعين" aria-label="تبديل وضع الإضاءة"><svg class="p3-moon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg><svg class="p3-sun" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></button>';
   }
-/* شريط أعلى الصفحة فيه زرار الرجوع وزرار الوضع الليلي */
   function bar(back) { return '<div class="p3-bar2">' + (back ? '<button class="p3-back" data-go="">‹ خريطة المنهج</button>' : '<span></span>') + '<button class="p3-back" data-sch="">🔎 بحث</button>' + themeBtn() + '</div>'; }
-/* بيعمل حاوية قسم تالتة إعدادي في الصفحة ويرجّعها (مرة واحدة) */
   function mount() {
     ensureCss(); applyTheme();
     if (!root) { root = document.createElement('div'); root.id = 'p3'; document.body.appendChild(root); document.documentElement.style.overflow = 'hidden'; }
     return root;
   }
   var examTimer = null;
-/* بيقفل القسم وينضّف المؤقتات */
   function unmount() { if (examTimer) { clearInterval(examTimer); examTimer = null; } if (root) { root.remove(); root = null; document.documentElement.style.overflow = ''; } }
 
-/* الهيدر والشريط العلوي بتاع قسم تالتة إعدادي (اللوجو والتابات) */
   function top(active) {
     if (!active) return '<div class="p3-head"><a class="p3-head-b" href="' + SITE + '#login"><img src="' + IMG_LOGO + '" alt="" width="34" height="34"><span><b>م/ وليد محمود</b><small>تالتة إعدادي • تكنولوجيا المعلومات</small></span></a></div>';
     var tabs = [['home','المنهج',''],['lessons','الشرح','/lessons'],['gloss','المصطلحات','/tools/gloss'],['lab','المحاكاة','/tools/lab'],['cards','البطاقات','/tools/cards'],['exam','الاختبار','/exam']];
@@ -554,13 +512,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }).join('') + '</nav>';
     return '<header class="p3-nav-head"><div class="p3-nav-inner"><a class="p3-nav-brand" href="#prep3"><img src="/img/logo.png" alt="" width="40" height="40"><span>منصة مستر وليد محمود<small>تالتة إعدادي · تكنولوجيا المعلومات</small></span></a>' + n + themeBtn() + '</div></header>';
   }
-/* فوتر قسم تالتة إعدادي */
   function foot() { return '<footer class="p3-foot"><a href="' + SITE + '" data-exit="">المنصة كاملة: منصة م/ وليد محمود ›</a></footer>'; }
-/* زرار واتساب العائم للتواصل مع المعلم */
   function waFab() { return '<a class="p3-wa" href="' + WA + '" target="_blank" rel="noopener">واتساب</a>'; }
 
   var UNITS = [[1, 'الوحدة الأولى: الذكاء الاصطناعي ولغات البرمجة', '🤖'], [2, 'الوحدة الثانية: الذكاء الاصطناعي والأمن السيبراني', '🛡️']];
-/* هل الدرس اتحل كله (كل أسئلة الاختيار) */
   function isDone(l) { var t = l.tf.length + l.mcq.length, n = (store('done_' + l.id) || {}).n || 0; return t > 0 && n >= t; }
   /* ===== أدوات المراجعة: قاموس المصطلحات، البطاقات، المحاكاة =====
      كل المعاني هنا مأخوذة من شرح م/ وليد محمود لكل درس، مفيش حاجة مضافة من برة. */
@@ -637,7 +592,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     ['print("h" in text)', 'True', 'البحث في النص'],
     ['print(text.upper())', 'HELLO', 'حروف كبيرة']
   ];
-/* بيجمع كل مصطلحات الدروس في قائمة واحدة للقاموس والبطاقات */
   function p3tAll() {
     var out = [];
     (D().lessons || []).forEach(function (l) {
@@ -645,7 +599,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     });
     return out;
   }
-/* اسم الدرس بصيغة «الدرس ٢: ...» */
   function p3tLessonName(id) {
     var l = (D().lessons || []).filter(function (x) { return x.id === id; })[0];
     return l ? ('الدرس ' + n2a(l.no) + ': ' + l.title) : id;
@@ -760,13 +713,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     '.p3t-chip.on{background:var(--acc);border-color:var(--acc);color:#fff}' +
     '</style>';
   var p3tState = { tab: 'gloss', q: '', lesson: 'all', card: 0, flipped: false, lab: 'steps', steps: [], shape: null, codeIdx: 0 };
-/* المصطلحات اللي الطالب قال إنه أتقنها (محفوظة على جهازه) */
   function p3tMastery() { try { return JSON.parse(localStorage.getItem('p3tmaster') || '{}') || {}; } catch (e) { return {}; } }
-/* بيعلّم أو بيشيل تعليم «أتقنت» على مصطلح */
   function p3tSetMaster(k, v) { var m = p3tMastery(); if (v) m[k] = 1; else delete m[k]; try { localStorage.setItem('p3tmaster', JSON.stringify(m)); } catch (e) {} }
-/* مفتاح البطاقة (الدرس + المصطلح) */
   function p3tCardKey(e) { return e.l + '|' + e.t; }
-/* هيكل تبويبات أدوات المراجعة: القاموس، البطاقات، المختبر */
   function p3tToolsHTML(standalone) {
     if (standalone) return P3T_CSS + '<div class="p3t-shell"><div id="p3t-body"></div></div>';
     return P3T_CSS + '<div class="p3t-shell"><div class="p3t-tabs">' +
@@ -775,7 +724,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<button class="p3t-tab" data-p3t="lab">🧪 المحاكاة</button>' +
       '</div><div id="p3t-body"></div></div>';
   }
-/* بيرسم التبويب المفتوح حاليًا في أدوات المراجعة */
   function p3tRender(host) {
     var b = host.querySelector('#p3t-body'); if (!b) return;
     host.querySelectorAll('[data-p3t]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-p3t') === p3tState.tab); });
@@ -783,7 +731,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (p3tState.tab === 'cards') return p3tCards(b);
     return p3tLab(b);
   }
-/* قاموس المصطلحات: بحث وفلتر بالدرس */
   function p3tGloss(b) {
     var all = p3tAll(), q = p3tState.q.trim().toLowerCase();
     var rows = all.filter(function (e) {
@@ -805,7 +752,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (qi) qi.oninput = function () { p3tState.q = qi.value; p3tGloss(b); var n = b.querySelector('#p3t-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
     if (ls) ls.onchange = function () { p3tState.lesson = ls.value; p3tGloss(b); };
   }
-/* بطاقات المراجعة: بطاقة قدام وبطاقة ورا، وتنقّل بينها */
   function p3tCards(b) {
     var all = p3tAll().filter(function (e) { return p3tState.lesson === 'all' || e.l === p3tState.lesson; });
     if (!all.length) { b.innerHTML = '<p class="p3t-src">مفيش بطاقات في الدرس ده.</p>'; return; }
@@ -843,7 +789,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (ok) ok.onclick = function (ev) { ev.stopPropagation(); p3tSetMaster(p3tCardKey(e), true); p3tCards(b); };
     if (rv) rv.onclick = function (ev) { ev.stopPropagation(); p3tSetMaster(p3tCardKey(e), false); p3tCards(b); };
   }
-/* المختبر: تبويبات التمارين التفاعلية (خطوات التفكير، المخطط، السلاسل) */
   function p3tLab(b) {
     b.innerHTML = '<div class="p3t-tabs sub">' +
       '<button class="p3t-tab' + (p3tState.lab === 'steps' ? ' on' : '') + '" data-lab="steps">1. خطوات التفكير الحاسوبي</button>' +
@@ -855,11 +800,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (p3tState.lab === 'code') return p3tLabCode(body);
     return p3tLabSteps(body);
   }
-/* تمرين ترتيب خطوات التفكير الحاسوبي */
   function p3tLabSteps(body) {
     var order = ['تحليل المشكلة', 'التعرف على الأنماط', 'التجريد', 'تصميم الخوارزمية'];
     var pool = order.slice().sort(function () { return Math.random() - 0.5; });
-/* بيرسم تمرين ترتيب الخطوات ويحسب الإجابة */
     function draw() {
       var h = '<div class="p3t-card"><div class="p3t-term">خطوات التفكير الحاسوبي</div><div class="p3t-def">دوس على الخطوات بالترتيب الصح من الأول للرابع.</div>' +
         '<div class="p3t-opts">' + pool.map(function (s) {
@@ -898,7 +841,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     else s += '<polygon class="p3f-sh" points="60,9 112,30 60,51 8,30"/>';
     return s + '</svg>';
   }
-/* رسم المخطط الانسيابي (SVG) لبرنامج يقرأ رقم ويقول زوجي ولا فردي */
   function p3fChart() {
     return '<svg class="p3f-chart" viewBox="0 0 360 500" role="img" aria-label="مخطط انسيابي لبرنامج يقرأ رقم ويطبع هل هو زوجي أم فردي">' +
       '<defs><marker id="p3f-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" class="p3f-ah"/></marker></defs>' +
@@ -925,10 +867,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '</svg>';
   }
   var P3F_KEYS = [['oval', 'الشكل البيضاوي', 'البداية والنهاية'], ['rect', 'المستطيل', 'العمليات أو الخطوات الثابتة'], ['para', 'متوازي الأضلاع', 'الإدخال والإخراج'], ['diam', 'المعين', 'اتخاذ القرار (الشرط)']];
-/* تمرين المخطط الانسيابي: الطالب يختار شكل البلوك الصح */
   function p3tLabShapes(body) {
     var cur = P3T_SHAPE[Math.floor(Math.random() * P3T_SHAPE.length)];
-/* بيرسم سؤال شكل البلوك */
     function draw() {
       var kind = { 'البداية والنهاية': 'oval', 'العمليات الحسابية أو الخطوات الثابتة': 'rect', 'الإدخال والإخراج': 'para', 'اتخاذ القرار (الشرط)': 'diam' }[cur[0]] || 'rect';
       body.innerHTML =
@@ -961,7 +901,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }
     draw();
   }
-/* تجربة السلاسل والقوائم: الطالب يشوف ناتج العمليات */
   function p3tLabCode(body) {
     var row = P3T_CODE[p3tState.codeIdx] || P3T_CODE[0];
     body.innerHTML = '<div class="p3t-card"><div class="p3t-term">السلاسل والقوائم</div><div class="p3t-def">جرّب العمليات اللي في الدرس وشوف الناتج.</div>' +
@@ -973,7 +912,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<div class="p3t-out">الناتج: <span class="p3t-en">' + esc(row[1]) + '</span></div></div>';
     body.querySelectorAll('[data-cidx]').forEach(function (x) { x.onclick = function () { p3tState.codeIdx = +x.getAttribute('data-cidx'); p3tLabCode(body); }; });
   }
-/* بيربط أزرار تبويبات أدوات المراجعة */
   function p3tWire(r, standalone) {
     var host = r.querySelector('#p3t-tools'); if (!host) return;
     host.innerHTML = p3tToolsHTML(standalone);
@@ -1027,7 +965,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (location.hash === '#prep3/' + last) return;
     location.hash = '#prep3/' + last;
   }
-/* صفحة أدوات المراجعة المستقلة (قاموس أو بطاقات أو مختبر) */
   function reviewPage(tab) {
     curKey = '';
     var r = mount(), titles = {gloss:'قاموس المصطلحات', lab:'المختبر التفاعلي والمحاكاة العملية', cards:'بطاقات المراجعة'};
@@ -1054,12 +991,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     });
     return P3SRV_P;
   }
-/* درجة الطالب في الدرس زي ما السيرفر رجّعها (صح من كام) */
   function p3SrvLesson(id) {
     var r = P3SRV && P3SRV.lessons ? P3SRV.lessons[id] : null;
     return (r && typeof r.right === 'number' && typeof r.total === 'number') ? r : null;
   }
-/* درجة الطالب في امتحان القسم من السيرفر */
   function p3SrvExam() {
     var e = P3SRV && P3SRV.exam ? P3SRV.exam : null;
     return (e && typeof e.right === 'number' && typeof e.total === 'number') ? e : null;
@@ -1073,7 +1008,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     for (var k in L) { if (Object.prototype.hasOwnProperty.call(L, k)) return true; }
     return false;
   }
-/* بيحسب تقدّم الطالب: دروس خلصت، أسئلة اتحلت، ودرجات */
   function p3Prog() {
     var L = D().lessons || [];
     var o = { lessons: L.length, done: 0, answered: 0, graded: 0, right: 0, bank: 0, per: [] };
@@ -1116,7 +1050,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }
     return total ? { right: right, total: total } : null;
   }
-/* كارت «إنجازك» في صفحة المنهج */
   function progSection() {
     var P = p3Prog();
     var pctDone = P.lessons ? Math.round(P.done / P.lessons * 100) : 0;
@@ -1138,7 +1071,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     h += '</div>';
     return h + '</section>';
   }
-/* الصفحة الرئيسية لقسم تالتة إعدادي: شريط الترم، الإنجاز، وكروت الدروس */
   function home() {
     curKey = '';
     var r = mount(), L = D().lessons, h = top('home') + '<main class="p3-wrap">';
@@ -1193,7 +1125,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         store('ex', { refs: refs, ans: out, left: left, done: done, res: exRes, right: exRight, total: exTotal, st: st });
       } catch (e) { }
     }
-/* بيرجّع امتحان محفوظ (لو الطالب كان وسط امتحان وقفل الصفحة) */
     function loadEx() {
       var sv = store('ex');
       if (!sv || !sv.refs || !sv.refs.length) return false;
@@ -1217,9 +1148,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!done && left <= 0) { if (!Object.keys(ans).length) { st = 0; left = SECS; timeUp = false; saveEx(); } else { timeUp = true; exTimedOut = true; } }
       return true;
     }
-/* بيحوّل الثواني لشكل دقايق:ثواني */
     function mmss(t) { var m = Math.floor(t / 60), s = t % 60; return n2a(m) + ':' + n2a(('0' + s).slice(-2)); }
-/* كل أسئلة الاختيار في القسم، عشان نختار منها أسئلة الامتحان */
     function pool() {
       var all = [];
       L.forEach(function (l) {
@@ -1228,7 +1157,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       });
       return all;
     }
-/* بيبني امتحان من أسئلة الجهاز (لما السيرفر مش متاح) */
     function localBuild() {
       var all = pool(), picked = [];
       while (picked.length < N && all.length) {
@@ -1242,7 +1170,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
       qs = picked;
     }
-/* ترتيب عشوائي لأرقام الأسئلة */
     function shuffleIdx(n) {
       var ord = [];
       for (var i = 0; i < n; i++) ord.push(i);
@@ -1278,9 +1205,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         if (document.getElementById('p3ex-t')) draw();
       });
     }
-/* بيوقف مؤقت الامتحان */
     function stopTick() { if (examTimer) { clearInterval(examTimer); examTimer = null; } }
-/* الإجابة الصح للسؤال (من تصحيح السيرفر لو موجود، وإلا من البيانات) */
     function corr(it, i) {
       if (exRes && exRes[i] && exRes[i].correct !== undefined) return exRes[i].correct;
       return it.t === 'tf' ? (it.q.a ? 1 : 0) : it.q.a;
@@ -1301,7 +1226,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         window.ictMistakeP3(out);
       } catch (e) { }
     }
-/* تصحيح الامتحان وعرض النتيجة */
     function grade() {
       if (done || sending) return;
       if (!SERVER) { done = true; stopTick(); saveEx(); draw(); return; }
@@ -1319,7 +1243,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         alert('الاتصال قطع ومقدرناش نسلّم. إجاباتك محفوظة، دوس تسليم تاني.');
       });
     }
-/* بيشغّل مؤقت الامتحان */
     function startTick() {
       stopTick();
       examTimer = setInterval(function () {
@@ -1329,7 +1252,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         if (left <= 0) { left = 0; timeUp = true; exTimedOut = true; stopTick(); grade(); setTimeout(function () { if (!done && !sending) { timeUp = false; left = 60; saveEx(); draw(); var nn = document.getElementById('p3ex-note'); if (nn) { nn.textContent = 'مقدرناش نسلّم الامتحان دلوقتي. إجاباتك محفوظة، دوس «سلّم الامتحان» تاني.'; nn.style.display = 'block'; } } }, 8000); }
       }, 1000);
     }
-/* بيرسم شاشة الامتحان: الأسئلة والمؤقت وزرار التسليم */
     function draw() {
       var okN = 0;
       if (done && exRight !== null) okN = exRight; else qs.forEach(function (it, i) { var c = corr(it, i); if (ans[i] !== undefined && c !== undefined && ans[i] === c) okN++; });
@@ -1414,17 +1336,17 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     draw();
   }
 
-/* صفحة الدرس: الشرح، أسئلة صح/غلط، اختيار من متعدد، والمقالي */
   function lesson(id, o) {
     var l = D().lessons.filter(function (x) { return x.id === id; })[0];
     if (!l) { setHash('#prep3'); return home(); }
+    /* بنعرّف الدرس الحالي لباقي الملفات (أسئلة جوه الفيديو) */
+    try { window.__p3Lesson = l; } catch (e) { }
     var r = mount(), st = store('a_' + id) || { tf: {}, mcq: {} }, tab = store('tab_' + id) || 'tf', main = store('main_' + id) || 'explain', fin = store('fin_' + id) || null, first = store('first_' + id) || null;
     if (!first && fin && fin.total !== undefined) { first = fin; store('first_' + id, first); }
     if (fin) applyFin();
     if (o && o.main && MAIN_OK[o.main]) main = o.main;
     if (o && o.tab && TAB_OK[o.tab]) tab = o.tab;
     l.essay = l.essay || []; st.tf = st.tf || {}; st.mcq = st.mcq || {}; st.essay = st.essay || {}; if (tab === 'essay' && !l.essay.length) tab = 'tf'; if (tab === 'tf' && !l.tf.length) tab = l.mcq.length ? 'mcq' : 'essay'; if (tab === 'mcq' && !l.mcq.length) tab = l.tf.length ? 'tf' : 'essay';
-/* بيحفظ إجابات الطالب في الدرس على جهازه */
     function save() { st.tf = st.tf || {}; st.mcq = st.mcq || {}; store('a_' + id, st); var n = Object.keys(st.tf).length + Object.keys(st.mcq).length; store('done_' + id, { n: n }); }
     var firstDraw = true;
     /* التصحيح بيتم في مكان السؤال نفسه: مفيش شاشة تحميل، ومفيش رجوع لأول الدرس */
@@ -1446,7 +1368,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var gotQ = Object.keys(st.tf || {}).length + Object.keys(st.mcq || {}).length;
       if (nDone === LST.length || gotQ >= totQ) draw();
     }
-/* بيلوّن سؤال واحد بعد ما الطالب يجاوب (صح ولا غلط) */
     function paint(i) {
       var q = (l[tab] || [])[i];
       if (!q) return;
@@ -1462,7 +1383,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         fresh.querySelectorAll('[data-pick]').forEach(function (x) { x.onclick = function () { pickHandler(x); }; });
       }
     }
-/* بيلوّن كل الأسئلة اللي الطالب جاوبها */
     function paintAll() {
       (l[tab] || []).forEach(function (q, i) { if ((st[tab] || {})[i] !== undefined) paint(i); });
     }
@@ -1474,7 +1394,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         Object.keys(m).forEach(function (k) { var q = (l[t] || [])[Number(k)]; if (q) q.a = (t === 'tf' ? !!m[k] : m[k]); });
       });
     }
-/* تسليم الدرس: بيتأكد إن كل الأسئلة اتحلت، وبعدين يبعت للسيرفر يصحح */
     function finish(b) {
       if (fin) return;
       var needQ = ((l.tf || []).length + (l.mcq || []).length);
@@ -1488,7 +1407,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!SERVER && !P3K) { loadKeys().then(function () { if (P3K) { hydrate(); applyFin(); finish(b); } }); return; }
       if (b) { b.disabled = true; b.textContent = 'بيتصحح…'; }
       var F = { tf: {}, mcq: {}, right: 0, total: 0, at: Date.now() };
-/* نتيجة التصحيح: بيعرض الدرجة، ولو التصحيح مش متاح بيقول للطالب إن إجاباته محفوظة */
       var settle = function (d) {
         if (!d || !d.ok) {
           if (b) { b.disabled = false; b.textContent = 'تسليم وتصحيح'; }
@@ -1515,15 +1433,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var tf = {}, mcq = {};
       (l.tf || []).forEach(function (q, i) { if (st.tf && st.tf[i] !== undefined) tf[i] = st.tf[i] ? 1 : 0; });
       (l.mcq || []).forEach(function (q, i) { if (st.mcq && st.mcq[i] !== undefined) mcq[i] = Number(st.mcq[i]); });
-/* بيبعت إجابات الدرس للسيرفر */
       var send = function () { return srv('lesson', { lesson: id, tf: tf, mcq: mcq }); };
-/* رسالة هادية لو التصحيح مش متاح دلوقتي */
       var calm = function () {
         if (b) { b.disabled = false; b.textContent = '📤 تسليم الدرس للتصحيح'; }
         var mb2 = r.querySelector('.p3-finmsg');
         if (mb2) mb2.textContent = 'التصحيح مش متاح دلوقتي — إجاباتك محفوظة زي ما هي. جرّب التسليم تاني بعد شوية.';
       };
-/* بيجرّب التسليم، ولو النتيجة مش واضحة بيعيد المحاولة */
       var attempt = function (n) {
         return send().then(function (d) {
           if (d && d.ok) return settle(d);
@@ -1555,7 +1470,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         window.ictMistakeP3(out);
       } catch (e) { }
     }
-/* بيرسم صفحة الدرس كاملة (شرح وأسئلة) */
     function draw() {
       var list = l[tab] || [], ans = st[tab] || {}, ex = (D().explain || {})[id];
       var h = top('lessons') + '<main class="p3-wrap">';
@@ -1626,7 +1540,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           '</div>';
         var v = box.querySelector('video');
         var vload = box.querySelector('#p3-vload');
-/* بيقفل مشغّل الفيديو وينضّفه */
         var vDone = function () { if (vload) { vload.remove(); vload = null; } };
         v.addEventListener('canplay', vDone);
         v.addEventListener('loadeddata', vDone);
@@ -1663,9 +1576,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }; });
       var rs = r.querySelector('[data-reset]'); if (rs) rs.onclick = function () { st[tab] = {}; save(); r.scrollTop = 0; saveScroll(curKey, 0); draw(); };
     }
-/* رقم أول سؤال في كل قسم (صح/غلط، اختيار، مقالي) */
     function off(k) { return k === 'tf' ? 0 : k === 'mcq' ? l.tf.length : l.tf.length + l.mcq.length; }
-/* قسم المقالي للمراجعة (مش مطلوب لإكمال الدرس) */
     function essays() {
       var h = '<div class="p3-box" style="font-weight:600;line-height:1.9">المقالي للمراجعة ومش مطلوب لإكمال الدرس. اكتب إجابتك في الخانة الأول (١٠ كلمات حقيقية على الأقل)، وبعدها دوس «اعرض الإجابة النموذجية». الإجابة النموذجية من كتاب الوزارة بصفحته.</div>';
       l.essay.forEach(function (q, i) {
@@ -1683,9 +1594,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       });
       return h;
     }
-/* هل الإجابة اللي الطالب اختارها صح */
     function isRight(q, a) { return tab === 'tf' ? (a === 1) === q.a : a === q.a; }
-/* كارت سؤال واحد: النص والاختيارات وحالة الإجابة */
     function qcard(q, i, a, t) {
       var done = a !== undefined;
       var fin2 = (typeof fin !== 'undefined') ? fin : false;
@@ -1695,7 +1604,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       var ok = keyed ? isRight(q, a) : (judged ? !!q.r : false);
       var h = '<div class="p3-q' + ((keyed || judged) ? (ok ? ' ok' : ' bad') : '') + '" id="p3q-' + t + '-' + i + '"><div class="p3-qh"><span class="p3-qn">' + n2a(i + 1 + off(t)) + '</span><div class="p3-qt">' + esc(q.q) + '</div></div>';
       if (t === 'tf') {
-/* كلاس اللون بتاع الاختيار (صح أو غلط أو مختار) */
         var cls = function (v) {
           if (!done) return '';
           if (unk) return a === v ? ' on' : '';
@@ -1703,7 +1611,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           return a === v ? (ok ? ' right' : ' wrong') : '';
         };
         var dis = done && !unk;
-/* ستايل الاختيار لما الإجابة لسه مش معروفة */
         var onT = function (v) { return (done && unk && a === v) ? ' style="background:#dbeafe;border-color:#2563eb;color:#0f172a;font-weight:900"' : ''; };
         h += '<div class="p3-tfrow"><button class="p3-opt' + cls(1) + '"' + onT(1) + ' ' + (dis ? 'disabled' : 'data-pick="' + i + '.1"') + '>✓ صح</button><button class="p3-opt' + cls(0) + '"' + onT(0) + ' ' + (dis ? 'disabled' : 'data-pick="' + i + '.0"') + '>✗ غلط</button></div>';
       } else {
@@ -1746,7 +1653,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var r = mount();
     var pq = [], pans = {}, pdone = false, pbusy = false, pkeys = null, pnote = '';
 
-/* ترتيب عشوائي لأرقام الأسئلة (نسخة تانية للامتحان) */
     function shuffleIdx(n) {
       var ord = [];
       for (var i = 0; i < n; i++) ord.push(i);
@@ -1769,15 +1675,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         return String(u.uid || u.username || 'guest');
       } catch (e) { return 'guest'; }
     }
-/* كل محاولات الطالب في «امتحنّي» محفوظة على جهازه */
     function rAll() { try { return JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) { return {}; } }
-/* محاولات الطالب في الدرس الحالي */
     function rList() {
       var u = rUser(); if (!u) return [];
       var a = rAll(), m = a[u] || {};
       return (m[id] || []).slice();
     }
-/* بيحفظ محاولة جديدة */
     function rSave(list) {
       var u = rUser(); if (!u) return;
       try {
@@ -1786,7 +1689,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         localStorage.setItem(RKEY, JSON.stringify(a));
       } catch (e) { }
     }
-/* خلط مصفوفة عشوائي */
     function shuffleArr(a) {
       for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
       return a;
@@ -1818,7 +1720,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
       pq = picked; pans = {}; pdone = false; pbusy = false; pnote = '';
     }
-/* الإجابة الصح لسؤال «امتحنّي» (بترجّع undefined لو المفتاح مش محمّل) */
     function keyOf(it) {
       if (!pkeys) return undefined;
       var m = pkeys[it.t] || {}, v = m[it.qi];
@@ -1855,7 +1756,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         pkeys = o; return o;
       }, function () { return null; });
     }
-/* تصحيح «امتحنّي»: لازم كل الأسئلة متجاوبة، وبعدها بيعرض النتيجة */
     function submit() {
       if (pdone || pbusy) return;
       var miss = pq.length - Object.keys(pans).length;
@@ -1885,7 +1785,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         r.scrollTop = 0; render();
       });
     }
-/* سؤال واحد في «امتحنّي» بعد التصحيح */
     function qblock(it, n) {
       var a = pans[n], show = pdone, k = keyOf(it);
       var ok = show && a !== undefined && k !== undefined && a === k;
@@ -1916,7 +1815,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
       return h + '</div>';
     }
-/* بيرسم صفحة «امتحنّي» (١٠ أسئلة) */
     function render() {
       var got = Object.keys(pans).length;
       var h = top('lessons') + '<main class="p3-wrap">';
@@ -1984,14 +1882,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     trackScroll(r);
   }
 
-/* مشاركة لينك الدرس (واتساب أو نسخ) */
   function share(id) {
     var url = id ? lessonUrl(id) : SITE + '#prep3', t = 'تالتة إعدادي، تكنولوجيا المعلومات: مذكرة وأسئلة بتتصحح فورًا مجانًا';
     if (navigator.share) { navigator.share({ title: t, url: url }).catch(function () { }); return; }
     try { navigator.clipboard.writeText(url); alert('تم نسخ اللينك'); } catch (e) { prompt('انسخ اللينك', url); }
   }
 
-/* نافذة تسجيل بيانات الطالب (اسم وموبايل ومحافظة) */
   function reg(lessonId) {
     var m = $('<div class="p3-modal"><div class="p3-sheet"><div class="p3-sheet-brand"><img src="' + IMG_LOGO + '" alt="" width="30" height="30"><b>م/ وليد محمود</b></div><div class="p3-h">سجل بياناتك</div><div style="color:#475569;font-size:13.5px;font-weight:600;line-height:1.8">هنبعتلك جديد الدروس والأسئلة على الرقم ده.</div>' +
       '<label>الاسم بالكامل</label><input id="p3n" autocomplete="name" maxlength="60">' +
@@ -2002,7 +1898,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<div class="p3-btns" style="margin-top:14px"><button class="p3-btn pri" id="p3s" style="flex:1">تسجيل</button><button class="p3-btn lite" id="p3c">إلغاء</button></div>' +
       '<div class="p3-note">بنحفظ الاسم والرقم والمحافظة بس، وبنستخدمهم للتواصل معاك بخصوص المادة. مش بنشاركهم مع حد.</div>' + '<div style="margin-top:8px;font-size:12px;font-weight:700"><a href="privacy.html" target="_blank" rel="noopener" style="color:#0d9488">اقرا سياسة الخصوصية كاملة</a></div>' + '</div></div>');
     root.appendChild(m);
-/* اختصار للبحث جوه النافذة */
     var $q = function (s) { return m.querySelector(s); }, busy = false;
     $q('#p3c').onclick = function () { m.remove(); };
     m.onclick = function (e) { if (e.target === m) m.remove(); };
@@ -2025,12 +1920,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       });
     };
   }
-/* بيحمّل مكتبة Firebase (مرة واحدة) */
   function fbMods() {
     var v = '11.6.1', b = 'https://www.gstatic.com/firebasejs/' + v + '/';
     return Promise.all([import(b + 'firebase-app.js'), import(b + 'firebase-firestore.js')]);
   }
-/* بيبعت بيانات التسجيل لقاعدة البيانات */
   function send(d) {
     return fbMods().then(function (m) {
       var app; try { app = m[0].getApp('prep3'); } catch (e) { app = m[0].initializeApp(FB, 'prep3'); }
@@ -2055,7 +1948,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     fbMods().then(function (m) {
       var F = m[1];
       var gateRef = F.doc(cs.db, P, 'gate');
-/* بيقرا حالة فتح القسم من قاعدة البيانات (الطريقة الاحتياطية) */
       var refresh = function () {
         F.getDoc(gateRef).then(function (d) {
           var open = true;
@@ -2088,7 +1980,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         var n = parseInt(prompt('كام كود تحب تولد؟ (1-50)', '1'), 10);
         if (!n || n < 1 || n > 50) return;
         var CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', made = [];
-/* بيولّد كود عشوائي (٨ حروف) */
         var gen = function () { var s2 = ''; for (var i = 0; i < 8; i++) s2 += CH[Math.floor(Math.random() * CH.length)]; return s2; };
         var jobs = [];
         for (var i = 0; i < n; i++) { var c = gen(); made.push(c); jobs.push(F.setDoc(F.doc(cs.db, P, 'c_' + c), { used: false, revoked: false, ts: Date.now() })); }
@@ -2105,9 +1996,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="p3-btn pri" id="p3g-toggle">فتح/غلق القسم</button>' +
       '<button class="p3-btn ghost" id="p3g-new">توليد أكواد</button></div><div id="p3g-list"></div><div id="p3g-msg" style="margin-top:8px;font-weight:700;color:#b91c1c"></div>';
     var stateEl = box.querySelector('#p3g-state'), listEl = box.querySelector('#p3g-list'), msgEl = box.querySelector('#p3g-msg');
-/* توكن جلسة المعلم */
     var tk = function () { var u = cs.auth && cs.auth.currentUser; return u ? u.getIdToken() : Promise.reject(new Error('nosess')); };
-/* طلب للسيرفر بتوكن المعلم */
     var q = function (action, payload) {
       var b = { action: action };
       if (payload) { for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) b[k] = payload[k]; } }
@@ -2116,7 +2005,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(b), redirect: 'follow' });
       }).then(function (r) { return r.json(); });
     };
-/* بيحدّث بيانات لوحة تالتة إعدادي من السيرفر */
     var refresh = function () {
       q('teacher.state').then(function (d) {
         if (!d || !d.ok) throw new Error('bad');
@@ -2157,7 +2045,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     refresh();
   }
 
-/* صفحة إدارة تالتة إعدادي (للمعلم): الحالة والأكواد والمسجلين */
   function admin() {
     var r = mount();
     r.innerHTML = top() + '<main class="p3-wrap"><div class="p3-bar2"><button class="p3-back" data-exit="">‹ رجوع للمنصة</button>' + themeBtn() + '</div><div class="p3-box" id="p3a">جاري التحميل...</div></main>';
@@ -2165,10 +2052,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     var cs = window.cloudStore, box = r.querySelector('#p3a');
     if (!cs || !cs.db) { box.textContent = 'ادخل بحساب المعلم أولًا ثم افتح اللينك ده تاني.'; return; }
     /* wait for the Firebase session restore before judging: currentUser is empty right after load */
-/* بينفّذ الكود بعد ما يتأكد إن المعلم داخل */
     var afterAuth = function (fn) {
       if (!cs.auth || cs.auth.currentUser) return fn();
-/* تنفيذ مرة واحدة بس */
       var done = false, go = function () { if (done) return; done = true; fn(); };
       try { cs.auth.onAuthStateChanged(function () { go(); }); } catch (e) { go(); }
       setTimeout(go, 5000);
@@ -2180,10 +2065,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     }).then(function (snap) {
       var rows = []; snap.forEach(function (d) { rows.push(d.data()); });
       rows.sort(function (a, b) { return (b.ts && b.ts.seconds || 0) - (a.ts && a.ts.seconds || 0); });
-/* تجميع الأرقام حسب قيمة معيّنة (للإحصائيات) */
       var by = function (k) { var o = {}; rows.forEach(function (x) { var v = x[k] || '-'; o[v] = (o[v] || 0) + 1; }); return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (v) { return [v, o[v]]; }); };
       var day = {}; rows.forEach(function (x) { var d = x.ts && x.ts.seconds ? new Date(x.ts.seconds * 1000).toISOString().slice(0, 10) : '-'; day[d] = (day[d] || 0) + 1; });
-/* جدول صغير للإحصائيات */
       var tb = function (t, a) { return '<div class="p3-h" style="margin-top:16px">' + t + '</div><table>' + a.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + n2a(x[1]) + '</td></tr>'; }).join('') + '</table>'; };
       var today = new Date().toISOString().slice(0, 10);
       var h = '<div class="p3-stat"><div><b>' + n2a(rows.length) + '</b>إجمالي المسجلين</div><div><b>' + n2a(day[today] || 0) + '</b>النهاردة</div><div><b>' + n2a(by('gov').length) + '</b>محافظة</div></div>';
@@ -2197,7 +2080,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     });
   }
 
-/* بيربط أزرار الصفحة (الوضع الليلي، الرجوع...) */
   function wire() {
     if (!root) return;
     root.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () { var d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('ict-theme', d ? 'dark' : 'light'); } catch (e) { } }; });
@@ -2210,7 +2092,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     root.querySelectorAll('[data-sch]').forEach(function (b) { b.onclick = function () { if (typeof window.ictOpenSearch === 'function') window.ictOpenSearch(); }; });
   }
 
-/* الراوتر: بيقرر يعرض إيه على حسب اللينك (#prep3 أو #prep3/درس) */
   function routeInner() {
     var h = location.hash || '';
     if (window.PREP3 && !P3K && !P3K_P) { loadKeys().then(function () { if (P3K) route(); }); }
@@ -2269,7 +2150,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (r.querySelector('.p3-load')) return false;
     return !!r.innerHTML.replace(/\s+/g, '');
   }
-/* حارس: لو القسم ما ظهرش في وقت معيّن بيطلّع رسالة بدل صفحة فاضية */
   function watchdogArm() {
     if (WD_T) { clearTimeout(WD_T); WD_T = null; }
     WD_T = setTimeout(function () {
@@ -2304,7 +2184,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       }
     }, 2000);
   }
-/* نقطة الدخول: بيعيد الرسم وبعدها بيشغّل الحارس */
   function route() {
     try { routeInner(); } catch (e) { try { console.error('[prep3] route error', e && e.message, e && e.stack ? String(e.stack).split('\n').slice(0, 3).join(' | ') : ''); } catch (e2) { } }
     watchdogArm();
