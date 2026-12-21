@@ -216,10 +216,17 @@
         D.list = j.list || [];
         D.err = '';
         if (D.list.length) { D.at = Date.now(); D.atEmpty = false; }
-        else if (ready()) { D.at = Date.now(); D.atEmpty = true; }   /* فاضي مؤكد، بس كاش قصير */
-        else { D.at = 0; D.atEmpty = false; }                        /* فاضي قبل الجلسة = لسه */
+        else if (ready()) {
+          /* فاضي مؤكد؟ بنعرضه بس بنعيد السؤال كمان 20 ثانية — يمكن الجلسة لسه بتستقر */
+          D.at = Date.now(); D.atEmpty = true;
+          setTimeout(function () { if (!D.list.length) { D.at = 0; load(true); } }, 20000);
+        } else { D.at = 0; D.atEmpty = false; }                      /* فاضي قبل الجلسة = لسه */
       } else D.err = (j && j.error) || 'bad';
-    }).catch(function () { D.err = 'net'; }).then(function () { D.busy = false; paintCard(); autoDone(); });
+    }).catch(function () {
+      D.err = 'net';
+      /* فشل الشبكة: بنحاول تاني بعد شوية بدل ما نستنى الدقيقتين */
+      setTimeout(function () { if (!D.at) load(true); }, 20000);
+    }).then(function () { D.busy = false; paintCard(); autoDone(); });
   }
 
   /* لو الدرس بتاع الواجب اتسلّم فعلًا (تالتة إعدادي بيتحفظ في p3_fin_) بنسجل التسليم لوحده */
@@ -409,7 +416,13 @@
       var c = document.getElementById(CARD);
       if (c && !D.at && vis(c) && !D.busy) load(false);
     }, 2000);
-    window.addEventListener('hashchange', function () { setTimeout(function () { load(true); }, 400); });
+    window.addEventListener('hashchange', function () { setTimeout(function () { D.at = 0; load(true); }, 400); });
+    /* رجوع التاب للظهور: بنسأل تاني — أرخص من إن الكارت يفضل فاضي */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      D.at = 0; load(true);
+      if (isTeacher()) { D.tat = 0; tLoad(true); }
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
