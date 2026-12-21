@@ -187,6 +187,22 @@ document.addEventListener('click', function (ev) {
       lock(qId);
     });
   }
+  /* القفل بيحصل بعد ما التصحيح ينجح بس. لو السيرفر مارضيش، الإجابة تفضل مفتوحة
+     والطالب يقدر يحاول تاني — القفل من غير تصحيح كان بيخسّر الطالب السؤال. */
+  function gradedOk(qId) {
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (!fb || fb.classList.contains('hidden')) return false;
+    var t = String(fb.textContent || '');
+    if (/مش قادر|تعذر|خطأ داخلي/.test(t)) return false;
+    return true;
+  }
+  function unlock(qId) {
+    optsOf(qId).forEach(function (b) { b.disabled = false; b.style.cursor = ''; });
+    var fb = document.getElementById('gq-fb-' + qId);
+    var card = fb && fb.parentNode;
+    var note = card && card.querySelector('.gq-lock-note');
+    if (note) note.remove();
+  }
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest && ev.target.closest('button[id^="gq-"]');
     if (!b) return;
@@ -195,7 +211,17 @@ document.addEventListener('click', function (ev) {
     var qId = m[1], idx = Number(m[2]);
     if (done[qId] !== undefined) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
     if (b.disabled) return;
-    setTimeout(function () { done[qId] = idx; lock(qId); }, 0);
+    setTimeout(function () {
+      done[qId] = idx;
+      if (gradedOk(qId)) { lock(qId); return; }
+      /* لسه مفيش تصحيح: بنستنى نتيجة السيرفر قبل ما نقفل */
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (gradedOk(qId)) { clearInterval(iv); lock(qId); return; }
+        if (tries > 12) { clearInterval(iv); unlock(qId); }
+      }, 500);
+    }, 0);
   }, true);
   var list = document.getElementById('graded-questions-list');
   if (list && typeof MutationObserver !== 'undefined') {
