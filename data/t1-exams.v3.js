@@ -352,6 +352,41 @@ window.t1UnitShowSubmitted = function (u) {
   } catch (e) { return false; }
 };
 
+/* نتيجة مسلَّمة موجودة على الحساب/الجهاز من غير marks محلية (تسليم قديم قبل ما نخزّن marks).
+   ممنوع نعيد التسليم: إعادة التسليم بتعيد تصحيح المقالي وبتغيّر الدرجة اللي اتسجلت. */
+window.t1UnitShowStored = function (u) {
+  try {
+    var box = document.getElementById('exam-result');
+    if (!box) return false;
+    var sc = null;
+    try {
+      var cu = (window.appState && appState.currentUser) || {};
+      var e = cu.examScores && cu.examScores[String(u)];
+      if (e && typeof e.s === 'number') sc = e;
+    } catch (e1) { }
+    if (!sc) { try { sc = (typeof window.ictGradeCache === 'function') ? window.ictGradeCache(String(u)) : null; } catch (e2) { } }
+    box.classList.remove('hidden');
+    if (sc && typeof sc.s === 'number') {
+      box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
+      box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(sc.s) + ' / ' + (sc.n || 50) + '</div>'
+        + '<div class="text-sm font-bold">دي الدرجة المسجّلة في حسابك وقت التسليم — الإجابات مقفولة.</div>';
+    } else {
+      box.className = 'p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200 space-y-1';
+      box.innerHTML = '<div class="text-base font-extrabold">تم تسليم الاختبار — الإجابات مقفولة.</div>'
+        + '<div class="text-sm font-bold">درجتك محفوظة في حسابك وبتظهر في الرئيسية.</div>';
+    }
+    var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+    var fb = document.getElementById('ex-finish-' + u);
+    if (fb && fb.parentNode && fb.parentNode.parentNode) {
+      var sbox = document.createElement('div');
+      sbox.className = 'mt-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-200';
+      sbox.textContent = '✅ تم تسليم الاختبار وتصحيحه — الإجابات مقفولة.';
+      try { fb.parentNode.parentNode.replaceChild(sbox, fb.parentNode); } catch (eR) { }
+    }
+    return true;
+  } catch (e) { return false; }
+};
+
 async function examFinish(u, force) {
   var ex = window.__t1ex[u];
   if (!ex || !ex.list.length) return;
