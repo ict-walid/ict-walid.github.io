@@ -52,8 +52,9 @@
       return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d));
     });
   }
+  /* أرقام إنجليزية دائمًا (قاعدة المنصة): بنستخدم latn عشان لو أي رقم جاي عربي يتحول */
   function n2a(n) {
-    return String(Number(n) || 0).replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.charAt(Number(d)); });
+    return latn(String(Number(n) || 0));
   }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 
@@ -155,6 +156,7 @@
     '#ict-stk-card .stk-big{font-size:22px;font-weight:900;color:#0f172a;line-height:1.2}' +
     '#ict-stk-card .stk-small{font-size:11px;font-weight:700;color:#64748b;margin-top:2px}' +
     '#ict-stk-card .stk-fire{color:#ea580c}' +
+    '#ict-stk-card .stk-soft{font-size:15px;font-weight:800;line-height:1.6;display:inline-block;max-width:100%}' +
     '#ict-stk-card .stk-bar{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:8px 0 6px}' +
     '#ict-stk-card .stk-bar span{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#0891b2);border-radius:99px;transition:width .35s}' +
     '#ict-stk-card .stk-goals{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
@@ -210,7 +212,7 @@
 
     h += '<div class="stk-grid">';
     h += '<div class="stk-box"><div class="stk-lab">الستريك</div><div class="stk-big stk-fire">' +
-      (streak ? (n2a(streak) + ' يوم') : 'لسه ما بدأش') + '</div>' +
+      (streak ? (n2a(streak) + ' يوم') : '<span class="stk-soft">لسه ما بدأش</span>') + '</div>' +
       '<div class="stk-small">' + (streak ? ('أحسن ستريك ليك: ' + n2a(best) + ' يوم') : 'حل سؤال النهاردة والستريك يبدأ') + '</div></div>';
     h += '<div class="stk-box"><div class="stk-lab">هدف النهاردة</div><div class="stk-big">' + n2a(n) + ' من ' + n2a(goal) + '</div>' +
       '<div class="stk-bar"><span style="width:' + pct + '%"></span></div>' +
@@ -252,23 +254,31 @@
   /* بيركّب الكارت في المكان المناسب: رئيسية تالتة إعدادي، أو رئيسية تانية بكالوريا */
   function mount() {
     style();
-    var card = document.getElementById(CARD_ID);
-    if (card) return;
     var p3slot = document.getElementById('p3-prog-slot');
+    var card = document.getElementById(CARD_ID);
     if (p3slot && p3slot.parentNode) {
-      card = document.createElement('div');
-      card.id = CARD_ID;
-      card.style.margin = '14px 0';
-      p3slot.parentNode.insertBefore(card, p3slot.nextSibling);
+      /* القسم ده هو اللي ظاهر: الكارت لازم يبقى جوه رئيسية تالتة إعدادي */
+      if (!card) {
+        card = document.createElement('div');
+        card.id = CARD_ID;
+        card.style.margin = '14px 0';
+      }
+      if (card.parentNode !== p3slot.parentNode || card.previousSibling !== p3slot) {
+        p3slot.parentNode.insertBefore(card, p3slot.nextSibling);
+      }
       paint();
       return;
     }
     var anchor = document.getElementById('stat-exam');
     var grid = anchor && anchor.closest ? anchor.closest('.grid') : null;
     if (grid && grid.parentNode) {
-      card = document.createElement('div');
-      card.id = CARD_ID;
-      grid.parentNode.insertBefore(card, grid.nextSibling);
+      if (!card) {
+        card = document.createElement('div');
+        card.id = CARD_ID;
+      }
+      if (card.parentNode !== grid.parentNode || card.previousSibling !== grid) {
+        grid.parentNode.insertBefore(card, grid.nextSibling);
+      }
       paint();
     }
   }
@@ -353,6 +363,7 @@
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) { }
     window.addEventListener('online', function () { sync(true); });
+    window.addEventListener('hashchange', function () { setTimeout(function () { mount(); paint(); }, 350); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
