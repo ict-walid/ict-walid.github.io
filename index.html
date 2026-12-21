@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '390';
+  var BUILD = '391';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1670,6 +1670,8 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
    اللي بيعيد ضبط style كل 600ms مايقدرش يرجّعه — وده اللي كان بيظهره في المعاينة. */
 body.ict-no-teacher-card #form-teacher-login{display:none!important}
 body.ict-no-teacher-card #teacher-login-card{display:none!important}
+/* المعاينة = صفحة طالب بالظبط: بوابة الدخول كلها مش ظاهرة (كانت بتسيب مربع فاضي) */
+body.ict-preview #auth-portal-section{display:none!important}
 /* فهرس الدرس: العنوان كان بيتقطع («...والتحول الاجتما») — بنسمح بسطرين ونلفّ الكلام */
 #lesson-toc a,#lesson-toc li{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.65}
 #lesson-toc ul{list-style:none;padding-inline-start:0}
@@ -1703,10 +1705,14 @@ body.ict-no-teacher-card #teacher-login-card{display:none!important}
       var s2 = st();
       var hasSession = !!(s2 && s2.currentUser);
       var tl = document.getElementById('form-teacher-login');
-      try { document.body.classList.toggle('ict-no-teacher-card', !!(hasSession || isPreview())); } catch (eCls) { }
-      if (tl && (hasSession || isPreview())) tl.style.setProperty('display', 'none', 'important');
+      /* كارت المعلم بيتخفي في وضع المعاينة بس. جلسة طالب عادية على teacher.html
+         لازم تشوف كارت «الصفحة دي للمعلم فقط» + فورم كلمة المرور، مش صفحة فاضية. */
+      var prev = isPreview();
+      try { document.body.classList.toggle('ict-no-teacher-card', prev); } catch (eCls) { }
+      try { document.body.classList.toggle('ict-preview', prev); } catch (eCls2) { }
+      if (tl && prev) tl.style.setProperty('display', 'none', 'important');
       /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
-      try { var pwf = document.getElementById('teacher-passcode'); if (pwf && (hasSession || isPreview())) pwf.value = ''; } catch (ePw) { }
+      try { var pwf = document.getElementById('teacher-passcode'); if (pwf && hasSession) pwf.value = ''; } catch (ePw) { }
       /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
       if (isPreview()) {
         try {
