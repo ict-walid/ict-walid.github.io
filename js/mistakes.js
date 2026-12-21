@@ -420,9 +420,23 @@
   document.addEventListener('click', function (e) {
     if (!OVER) return;
     var t = e.target;
-    if (!t || t === OVER) { try { close(); } catch (er) { } return; }
-    if (t.closest && (t.closest('.mst-c') || t.closest('.mst-h'))) return;
+    if (t && t.closest && (t.closest('.mst-c') || t.closest('.mst-h'))) return;
+    /* الضغطة على خلفية البانل بتتقفل، وبنمرّرها للعنصر اللي تحتها
+       (شريط التنقّل مثلًا) عشان الطالب يروح للتاب اللي داس عليه مش للرئيسية */
+    var under = null;
+    try {
+      var x = e.clientX, y = e.clientY;
+      if (x || y) {
+        var prev = OVER.style.display;
+        OVER.style.display = 'none';
+        under = document.elementFromPoint(x, y);
+        OVER.style.display = prev;
+      }
+    } catch (er3) { }
     try { close(); } catch (er2) { }
+    if (under && under !== document.body && under !== document.documentElement) {
+      try { under.click(); } catch (er4) { }
+    }
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
