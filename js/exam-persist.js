@@ -81,8 +81,12 @@
         Object.keys(prev.ans || {}).forEach(function (k) { if (!ans[k]) ans[k] = prev.ans[k]; });
         Object.keys(prev.tm || {}).forEach(function (k) { if (!tm[k]) tm[k] = prev.tm[k]; });
       }
+      /* بنحفظ صندوق النتيجة نفسه: بعد الريفريش السيرفر مش بيرجّع النتيجة تاني،
+         فالطالب كان بياخد درجة وبتختفي من قدامه. */
+      var rb = document.getElementById('exam-result');
+      var resHtml = (rb && ex.finished && String(rb.innerHTML || '').trim()) ? rb.innerHTML : ((prev && prev.resultHtml) || '');
       all[u] = { t: Date.now(), finished: !!(ex.finished || (sameExam && prev.finished)), res: res, ans: ans, tm: tm,
-        list: listOut };
+        resultHtml: resHtml, list: listOut };
       store(all);
       cloudPut(u, all[u]);
     } catch (e) {}
@@ -122,6 +126,17 @@
       });
       if (replay.finished) {
         window.__ictReplayFinish = true;
+        /* النتيجة المحفوظة بتترجع الأول — أسرع وأضمن من إعادة حساب */
+        var rb0 = document.getElementById('exam-result');
+        if (replay.html && rb0 && !String(rb0.innerHTML || '').trim()) {
+          try {
+            rb0.innerHTML = replay.html;
+            rb0.classList.remove('hidden');
+            var nbR = document.getElementById('ex-new-' + u); if (nbR) nbR.classList.add('hidden');
+            var fbR = document.getElementById('ex-finish-' + u); if (fbR) fbR.classList.add('hidden');
+            var fR = window.__t1ex[u]; if (fR) fR.finished = true;
+          } catch (eH) { }
+        }
         if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR) {} }
         else examFinish(u, true);
         var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
@@ -151,7 +166,7 @@
       if (s && !mem) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
       else if (!fresh && mem) {
         /* الاختبار محمّل بالفعل في الذاكرة: أعد رسم إجاباته (أو نتيجته لو متسلَّم) على الصفحة الجديدة */
-        replay = { finished: !!mem.finished, res: {}, ans: mem.ans || {} };
+        replay = { finished: !!mem.finished, res: {}, ans: mem.ans || {}, html: (s && s.resultHtml) || '' };
         mem.list.forEach(function (it, i) { var rr = mem.res[it.id]; if (rr) replay.res[i] = it.type === 'mcq' ? rr.picked : 'c'; });
         mem.res = {}; mem.finished = false;
       }
