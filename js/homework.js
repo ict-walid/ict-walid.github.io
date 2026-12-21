@@ -104,6 +104,7 @@
     '#ict-hw-card .hw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}' +
     '#ict-hw-card .hw-tag{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:99px}' +
     '#ict-hw-card .hw-when{font-size:11px;font-weight:800;opacity:.95}' +
+    '#ict-hw-card .hw-dt{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums}' +
     '#ict-hw-card h3{font-size:16px;font-weight:900;margin:8px 0 2px}' +
     '#ict-hw-card .hw-note{font-size:12px;font-weight:600;opacity:.92;line-height:1.8}' +
     '#ict-hw-card .hw-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}' +
@@ -146,7 +147,8 @@
     }
     if (!mine.length) return '';
     var h = mine[0], extra = mine.length - 1;
-    var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) + (h.due ? (' · ' + when(h.due)) : '') + '</span></div>';
+    var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) +
+      (h.due ? (' · <span class="hw-dt" dir="ltr">' + esc(when(h.due)) + '</span>') : '') + '</span></div>';
     out += '<h3>' + esc(h.title || h.lesson) + '</h3>';
     if (h.note) out += '<div class="hw-note">' + esc(h.note) + '</div>';
     out += '<div class="hw-acts">';
