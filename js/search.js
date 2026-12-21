@@ -75,6 +75,19 @@
 
     /* ---------- تانية بكالوريا ---------- */
     var cur = (typeof window.ictCurriculum === 'function') ? window.ictCurriculum() : [];
+    /* ---------- الاختبارات (شامل 1-4 + الترم + النهائي) ---------- */
+    [['1', 'شامل 1 — الوحدة الأولى'], ['2', 'شامل 2 — الوحدة الثانية'], ['3', 'شامل 3 — الوحدة الثالثة'], ['4', 'شامل 4 — الوحدة الرابعة'], ['term', 'اختبار الترم الأول الشامل (80 سؤال)']].forEach(function (e) {
+      add(out, {
+        g: 't2', k: 'exam', title: e[1], sub: 'امتحان شامل • ' + (e[0] === 'term' ? '80 سؤال' : '50 سؤال'),
+        href: '#t1/lessons/t1-exam-' + e[0],
+        text: norm('امتحان اختبار شامل ' + e[1] + ' ' + e[0] + ' اسئلة أسئلة')
+      });
+    });
+    add(out, {
+      g: 't2', k: 'exam', title: 'الاختبار النهائي التشخيصي (20 سؤال)', sub: 'امتحان نهائي • تبويب الاختبار',
+      href: '#t1/practice', text: norm('امتحان اختبار نهائي تشخيصي 20 سؤال اسئلة')
+    });
+
     var Q = (typeof T1_QUESTIONS !== 'undefined' && T1_QUESTIONS) ? T1_QUESTIONS : (window.T1_QUESTIONS || {});
     (cur || []).forEach(function (ch) {
       (ch.lessons || []).forEach(function (L) {
