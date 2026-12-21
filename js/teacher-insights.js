@@ -157,7 +157,8 @@
     if (D.loading) return Promise.resolve();
     var list = students();
     if (!list.length) { render(); return Promise.resolve(); }
-    D.loading = true;
+    D.loading = true; D.startedAt = Date.now();
+    setTimeout(function () { try { if (D.loading && !D.at) render(); } catch (e) { } }, 9500);
     var now = Date.now();
     var jobs = [];
     if (force || !D.prog || now - D.progAt > 120000) {
@@ -388,7 +389,11 @@
     h += '<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">«حلّوه» = طلاب جاوبوا كل أسئلة الاختياري في الدرس. المتوسط محسوب من إجاباتهم المحفوظة على حساباتهم بمفاتيح التصحيح، يعني من بداية الترم مش الأسبوع ده بس.</div>';
     h += '</div></details>';
 
-    h += '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-slate-500 dark:text-slate-400">آخر تحديث: ' + (D.at ? when(D.at) : '—') + '</span>' +
+    /* البند 9: من غير ما السيرفر يرد، «جاري التحديث» و«آخر تحديث: —» كانوا بيفضلوا
+       دقيقة كاملة من غير أي تفسير. بعد 9 ثواني بنقول للمعلم إن السيرفر بطيء
+       ونديله زرار تحديث واضح. */
+    var slow = !!(D.loading && !D.at && D.startedAt && (Date.now() - D.startedAt > 9000));
+    h += '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold ' + (slow ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400') + '">' + (slow ? 'السيرفر بطيء — البيانات لسه مجاتش. اضغط تحديث.' : ('آخر تحديث: ' + (D.at ? when(D.at) : '—'))) + '</span>' +
       '<button type="button" data-ti-refresh="1" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">' + (D.loading ? '⏳ جاري التحديث' : '🔄 تحديث') + '</button></div>';
     return h;
   }
