@@ -50,6 +50,7 @@
       if (p[1] === 'lessons' && p[2]) {
         return { term: 1, tab: 'lessons', lesson: decodeURIComponent(p[2]) };
       }
+      if (p[1] === 'exam' && p[2]) return { term: 1, tab: 'lessons', lesson: 't1-exam-' + decodeURIComponent(p[2]), exam: decodeURIComponent(p[2]) };
       if (T1_TABS[p[1]]) return { term: 1, tab: p[1] };
       return { term: 1, tab: 'home' };
     }
@@ -95,6 +96,9 @@
       }
       var tab = appState.activeTab || 'home';
       var lid = String(appState.selectedLessonId || '');
+      /* امتحان مفتوح: اللينك يفضل على مسار الامتحان — الريفريش وسط الامتحان
+         كان بيرجّع الطالب لتبويب الدروس ويضيّع مكانه. */
+      if (/^t1-exam-/.test(lid)) return 't1/exam/' + lid.slice(8);
       if (tab === 'lessons' && /^\d+-\d+$/.test(lid)) return 't1/lessons/' + lid;
       return 't1/' + tab;
     } catch (e) { return null; }
@@ -162,9 +166,18 @@
            هيرجّع التاب للترم التاني بالغلط */
         try { if (appState.activeTab === 'term2') appState.activeTab = 'home'; } catch (e) {}
         if (r.tab === 'lessons' && r.lesson) {
-          var ch = chapterOf(r.lesson);
-          if (ch !== null && typeof openLesson === 'function') openLesson(ch, r.lesson);
-          else if (typeof switchTab === 'function') switchTab('lessons');
+          if (/^t1-exam-/.test(r.lesson)) {
+            /* مسار امتحان: بنفتح الامتحان نفسه بدل ما نفتح درس */
+            var k = r.lesson.slice(8);
+            try {
+              if (k === 'term' && typeof showT1TermExam === 'function') showT1TermExam();
+              else if (typeof showT1Exam === 'function') showT1Exam(parseInt(k, 10));
+            } catch (eE) { }
+          } else {
+            var ch = chapterOf(r.lesson);
+            if (ch !== null && typeof openLesson === 'function') openLesson(ch, r.lesson);
+            else if (typeof switchTab === 'function') switchTab('lessons');
+          }
         } else if (typeof switchTab === 'function') {
           switchTab(r.tab);
         }
