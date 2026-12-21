@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '374';
+  var BUILD = '375';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1618,6 +1618,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function apply() {
     var t = false;
     try { t = !!(window.appState && appState.isTeacherMode); } catch (e) {}
+    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم */
+    try { if (!(window.appState && appState.currentUser)) t = true; } catch (e2) { t = true; }
     /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
     if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
     var ids = ['header-progress-pill', 'mst-btn'];
@@ -1636,6 +1638,61 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
+})();
+</script>
+<script>
+/* «📝 شامل 1..4» في خريطة المنهج:
+   1) ميبقاش موجود في الـDOM وهو مخفي (كان بيتلقط في البحث/الأسكرين ريدر،
+      ولو حد وصله بيغيّر الرابط من غير ما يفتح حاجة).
+   2) لما يتضغط، يفتح تبويب الدروس ويفتح الامتحان فعلاً. */
+(function () {
+  'use strict';
+  var RENDER = 0;
+  function sectionLessons() { return document.getElementById('section-lessons'); }
+  function sidebar() { return document.getElementById('lessons-sidebar'); }
+  function examBtns() {
+    var sb = sidebar();
+    if (!sb) return [];
+    return [].slice.call(sb.querySelectorAll('button[onclick^="showT1Exam"]'));
+  }
+  function apply() {
+    var sec = sectionLessons(), sb = sidebar();
+    if (!sec || !sb) return;
+    var visible = !sec.classList.contains('hidden') && sec.offsetParent !== null;
+    var btns = examBtns();
+    if (!visible) {
+      btns.forEach(function (b) {
+        var grid = b.parentElement;
+        b.remove();
+        if (grid && grid.classList && grid.classList.contains('grid') && !grid.children.length) grid.remove();
+      });
+      return;
+    }
+    /* التبويب ظاهر والأزرار مش موجودة (اتشالت وهي مخفية) → نعيد الرسم */
+    if (!btns.length && !RENDER) {
+      RENDER = 1;
+      try { if (typeof window.renderLessonExplorer === 'function') window.renderLessonExplorer(); } catch (e) { }
+      setTimeout(function () { RENDER = 0; }, 400);
+    }
+  }
+  function schedule() { clearTimeout(schedule.__t); schedule.__t = setTimeout(apply, 90); }
+  try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) { }
+  setInterval(apply, 1200);
+  document.addEventListener('click', schedule, true);
+  window.addEventListener('hashchange', schedule);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+
+  /* الضغط: نفتح تبويب الدروس الأول وبعدين نشغّل showT1Exam الأصلي */
+  var orig = window.showT1Exam;
+  if (typeof orig === 'function') window.showT1Exam = function () {
+    try {
+      if (window.appState && appState.currentUser && !appState.isTeacherMode) {
+        var sec = sectionLessons();
+        if (sec && sec.classList.contains('hidden')) switchTab('lessons');
+      }
+    } catch (e) { }
+    return orig.apply(this, arguments);
+  };
 })();
 </script>
 <script>
