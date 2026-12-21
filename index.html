@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '348';
+  var BUILD = '349';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1628,7 +1628,12 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       else if (el.getAttribute('data-tmode-hidden') === '1') { el.style.display = ''; el.removeAttribute('data-tmode-hidden'); }
     }
   }
-  setInterval(apply, 700);
+  /* مراقبة فورية: أول ما لوحة المعلم تفتح أو الهيدر يتعاد رسمه، بنطبّق على طول.
+     (الـinterval لوحده بيتأخر في التابات اللي مش في المقدمة) */
+  function schedule() { clearTimeout(schedule.__t); schedule.__t = setTimeout(apply, 80); }
+  try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) { }
+  setInterval(apply, 1500);
+  document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
 })();
