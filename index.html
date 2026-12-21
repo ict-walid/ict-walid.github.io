@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '304';
+  var BUILD = '305';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1519,10 +1519,24 @@
   }
   function scanVideos() { document.querySelectorAll('video').forEach(addSpeed); }
 
+  /* ===== شريط الترمين في تانية بكالوريا =====
+     التطبيق بيخفيه للمعلم وفي المعاينة؛ هنا بنرجّعه يظهر لأي حد مسجل (طالب أو معلم). */
+  function termBar() {
+    var tb = document.getElementById('term-bar');
+    if (!tb) return;
+    var s = null; try { s = window.appState; } catch (e) { }
+    if (!s) return;
+    var want = !!(s.currentUser || s.isTeacherMode);
+    if (want && tb.classList.contains('hidden')) { tb.classList.remove('hidden'); tb.style.display = ''; }
+  }
+
   function boot() {
     apply();
     scanVideos();
     setInterval(scanVideos, 2500);
+    termBar();
+    setInterval(termBar, 800);
+    try { new MutationObserver(termBar).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true }); } catch (e) { }
     try {
       new MutationObserver(function () { clearTimeout(window.__ictHdrT); window.__ictHdrT = setTimeout(apply, 200); })
         .observe(document.body, { childList: true, subtree: true });
