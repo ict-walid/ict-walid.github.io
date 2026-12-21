@@ -137,6 +137,7 @@
   var CSS = '#sch{position:fixed;inset:0;z-index:99991;background:#f8fafc;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl}' +
     '#sch *{box-sizing:border-box}' +
     '#sch .sch-h{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 12px;display:flex;gap:8px;align-items:center;z-index:2}' +
+    '@media(max-width:480px){#sch .sch-in{font-size:13px;padding:0 10px}#sch .sch-in::placeholder{font-size:12.5px;opacity:.85}#sch .sch-x{padding:9px 10px}}' +
     '#sch .sch-in{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:12px;height:44px;padding:0 12px;font-family:inherit;font-size:15px;font-weight:800;background:#fff;color:#0f172a}' +
     '#sch .sch-x{border:0;background:#f1f5f9;color:#0f172a;font-weight:900;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;flex:0 0 auto}' +
     '#sch .sch-wrap{max-width:860px;margin:0 auto;padding:12px 12px 60px}' +
@@ -235,7 +236,7 @@
     if (!OVER) {
       OVER = document.createElement('div');
       OVER.id = 'sch';
-      OVER.innerHTML = '<div class="sch-h"><input class="sch-in" type="search" placeholder="دوّر في المنصة: درس، سؤال، مصطلح…" aria-label="بحث في المنصة"><button type="button" class="sch-x">✕</button></div><div class="sch-wrap"></div>';
+      OVER.innerHTML = '<div class="sch-h"><input class="sch-in" type="search" placeholder="دوّر: درس، سؤال، مصطلح…" aria-label="بحث في المنصة"><button type="button" class="sch-x">✕</button></div><div class="sch-wrap"></div>';
       var host = document.getElementById('p3') || document.body;
       host.appendChild(OVER);
       var x = OVER.querySelector('.sch-x'); if (x) x.onclick = close;
