@@ -197,6 +197,8 @@
     var n = num(t.n);
     var pct = goal ? Math.min(100, Math.round(n * 100 / goal)) : 0;
     var streak = srv ? num(srv.streak) : 0;
+    /* لو الطالب جاوب النهاردة قبل ما السيرفر يرد، الستريك يبدأ يبان فورًا */
+    if (!streak && n > 0) streak = 1;
     var best = srv ? num(srv.best) : 0;
     var week = srv ? num(srv.week) : 0;
     var rank = srv ? num(srv.rank) : 0;
