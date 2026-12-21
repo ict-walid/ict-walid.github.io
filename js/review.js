@@ -165,6 +165,7 @@
     var el = document.getElementById(OVER);
     if (!el) { el = document.createElement('div'); el.id = OVER; document.body.appendChild(el); }
     style();
+    el.style.display = 'flex';
     drawQ();
   }
   function closeSession() {
