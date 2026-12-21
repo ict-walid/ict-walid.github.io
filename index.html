@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '399';
+  var BUILD = '400';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1953,6 +1953,7 @@ body.ict-preview #mark-notice{display:none!important}
         var d = snap.data() || {};
         marks = { essay: d.essayMarks || {}, exam: d.examMarks || {} };
         uid = u;
+        try { window.__ictMarks = marks; } catch (eMk) { }   /* يستخدمها حارس «الدرس المسلَّم» */
         paint();
       }).catch(function () { setTimeout(load, 2500); });
     } catch (e) { setTimeout(load, 2500); }
@@ -2267,6 +2268,16 @@ body.ict-preview #mark-notice{display:none!important}
     if (!/^\d+-\d+$/.test(id)) return;
     var graded = false;
     ['assess-', 'comp-'].forEach(function (p) { var s = summary(p + id); if (s && s.graded) graded = true; });
+    /* التسليم ممكن يكون من جهاز تاني: لو على حساب الطالب درجة مقالي للدرس ده يبقى اتسلّم */
+    if (!graded) {
+      try {
+        var m = window.__ictMarks && window.__ictMarks.essay;
+        if (m) {
+          var pref = 'L:' + id + ':';
+          for (var k in m) { if (m.hasOwnProperty(k) && String(k).indexOf(pref) === 0) { graded = true; break; } }
+        }
+      } catch (eM) { }
+    }
     if (!graded) return;
     var area = document.getElementById('lesson-content-area');
     if (!area) return;
