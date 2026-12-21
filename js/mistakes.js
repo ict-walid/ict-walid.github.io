@@ -292,12 +292,21 @@
       host.appendChild(OVER);
       try { OVER.__ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } catch (e) { }
     }
+    /* شريط التنقّل السفلي بيترفع فوق البانل عشان يستقبل كليكه طبيعي (من غير أي tricks) */
+    try {
+      var nav = document.getElementById('mobile-bottom-nav');
+      if (nav) { nav.__mstZ = nav.style.zIndex; nav.__mstPos = nav.style.position; nav.style.position = 'relative'; nav.style.zIndex = '99999'; }
+    } catch (eNav) { }
     paint();
     OVER.scrollTop = 0;
     try { history.replaceState(null, '', location.pathname + location.search + '#mistakes'); } catch (e) { }
     openHash = String(location.hash || '');
   }
   function close() {
+    try {
+      var nav2 = document.getElementById('mobile-bottom-nav');
+      if (nav2 && nav2.__mstZ !== undefined) { nav2.style.zIndex = nav2.__mstZ; nav2.style.position = nav2.__mstPos || ''; delete nav2.__mstZ; delete nav2.__mstPos; }
+    } catch (eNav2) { }
     if (OVER && OVER.parentNode) OVER.parentNode.removeChild(OVER);
     OVER = null;
     try { document.documentElement.style.overflow = (document.body.classList.contains('p3-mode') ? 'hidden' : ''); } catch (e) { }
