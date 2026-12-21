@@ -177,6 +177,36 @@
     if ((tries || 0) > 0) setTimeout(function () { restoreResultBox(u, html, (tries || 0) - 1); }, 250);
   }
 
+  /*
+     إعادة تلوين الاختيارات بعد الريفريش — نسخة مقاومة لإعادة الرسم.
+     applyReplay بتعلّم الاختيارات، لكن فيه مسار بيإعيد رسم الاختبار بعدها
+     (تأمين فتح الاختبار جوه الدروس)، فالرسم الجديد بيمسح التلوين.
+     الدالة دي بتعيد التلوين من الحالة المحفوظة كذا مرة في أول ثواني.
+  */
+  function repaintPicks(u, src, tries) {
+    try {
+      var ex = window.__t1ex && window.__t1ex[u];
+      if (!ex || !ex.list) return;
+      var res = (src && src.res) || {};
+      ex.list.forEach(function (it, i) {
+        if (it.type !== 'mcq') return;
+        var v = (ex.picks && ex.picks[i] !== undefined) ? ex.picks[i] : res[i];
+        if (v === undefined || v === null || v === 'c') return;
+        var box = document.getElementById(it.id + '-mc');
+        if (!box) return;
+        var btns = box.querySelectorAll('button[data-opt]');
+        if (!btns.length) return;
+        var painted = false;
+        for (var j = 0; j < btns.length; j++) { if ((btns[j].className || '').indexOf('bg-blue-100') >= 0) { painted = true; break; } }
+        if (painted) return;
+        if (!ex.picks) ex.picks = {};
+        ex.picks[i] = v;
+        try { if (typeof window.examPick === 'function') window.examPick(u, i, v); } catch (e2) { }
+      });
+    } catch (e) { }
+    if ((tries || 0) > 0) setTimeout(function () { repaintPicks(u, src, (tries || 0) - 1); }, 400);
+  }
+
   var origShow = {};
   /*
      بتلفّ دالة عرض الاختبار: تستعيد المحفوظ قبل الرسم، وبعد الرسم ترجّع الإجابات مكانها.
@@ -230,6 +260,8 @@
         })(u);
       }
       save(u);
+      /* إعادة تلوين الاختيارات المحفوظة (ضد أي إعادة رسم بعد الاستعادة) */
+      if (replay) repaintPicks(u, replay, 10);
       /* أمان: لو الاختبار اتحمّل لكن الصفحة مارضيتش تعرضه، بنفتحه إحنا */
       (function (uu) {
         var tries = 0;
