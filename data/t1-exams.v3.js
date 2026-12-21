@@ -322,6 +322,33 @@ window.t1TermShowSubmitted = function () {
   if (left > 0) { var next = (info && info.attempt ? info.attempt + 1 : 2); t1TermNewAttemptBtn(box, next, (info && info.attempts) || 3); }
 };
 
+/* إعادة عرض نتيجة امتحان شامل (وحدة) متسلَّم بعد ريفريش — من المحفوظ،
+   من غير أي تسليم جديد للسيرفر (التسليم التاني كان بياخد محاولة ويمسح الدرجة من قدام الطالب). */
+window.t1UnitShowSubmitted = function (u) {
+  try {
+    var ex = window.__t1ex && window.__t1ex[u];
+    var m = ex && ex.marks;
+    if (!m || typeof m.total !== 'number') return false;
+    var box = document.getElementById('exam-result');
+    if (!box) return false;
+    box.classList.remove('hidden');
+    box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
+    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + m.total + ' / ' + (m.max || 50) + '</div>'
+      + '<div class="text-sm font-bold">الموضوعي: ' + m.mcq + ' / ' + (m.mcqMax || 25) + (m.nm ? ' (' + m.right + ' من ' + m.nm + ' سؤالًا)' : '') + '</div>'
+      + '<div class="text-sm font-bold">المقالي: ' + m.essay + ' / ' + (m.essayMax || 25) + '</div>'
+      + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
+    var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+    var fb = document.getElementById('ex-finish-' + u);
+    if (fb && fb.parentNode && fb.parentNode.parentNode) {
+      var sbox = document.createElement('div');
+      sbox.className = 'mt-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-200';
+      sbox.textContent = '✅ تم تسليم الاختبار وتصحيحه — الإجابات مقفولة والدرجة فوق.';
+      try { fb.parentNode.parentNode.replaceChild(sbox, fb.parentNode); } catch (eR) {}
+    }
+    return true;
+  } catch (e) { return false; }
+};
+
 async function examFinish(u, force) {
   var ex = window.__t1ex[u];
   if (!ex || !ex.list.length) return;
