@@ -165,7 +165,9 @@
     var el = document.getElementById(OVER);
     if (!el) { el = document.createElement('div'); el.id = OVER; document.body.appendChild(el); }
     style();
-    el.style.display = 'flex';
+    /* وضع تالتة إعدادي بيخفي أي عنصر مباشر جوه body غير #p3 بـ !important،
+       فالطبقة لازم تتفرض بـ !important عشان تظهر فوق الصفحة */
+    el.style.setProperty('display', 'flex', 'important');
     drawQ();
   }
   function closeSession() {
