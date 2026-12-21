@@ -151,7 +151,7 @@
     '#ict-stk-card h3{font-size:16px;font-weight:800;color:#0f172a;margin:0}' +
     '#ict-stk-card .stk-note{font-size:11px;font-weight:700;color:#64748b}' +
     '#ict-stk-card .stk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;grid-auto-rows:1fr;margin-bottom:18px}' +
-    '#ict-stk-card .stk-box{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;height:100%;box-sizing:border-box}' +
+    '#ict-stk-card .stk-box{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;height:100%;box-sizing:border-box;min-width:0;overflow:hidden}' +
     '#ict-stk-card .stk-lab{font-size:11px;font-weight:800;color:#475569;margin-bottom:4px}' +
     '#ict-stk-card .stk-big{font-size:22px;font-weight:900;color:#0f172a;line-height:1.2}' +
     '#ict-stk-card .stk-small{font-size:11px;font-weight:700;color:#64748b;margin-top:2px}' +
@@ -159,8 +159,8 @@
     '#ict-stk-card .stk-soft{font-size:15px;font-weight:800;line-height:1.6;display:inline-block;max-width:100%}' +
     '#ict-stk-card .stk-bar{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:8px 0 6px}' +
     '#ict-stk-card .stk-bar span{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#0891b2);border-radius:99px;transition:width .35s}' +
-    '#ict-stk-card .stk-goals{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
-    '#ict-stk-card .stk-goal{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}' +
+    '#ict-stk-card .stk-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}' +
+    '#ict-stk-card .stk-goal{font-size:11px;font-weight:800;padding:5px 0;border-radius:99px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;width:100%;min-width:0;text-align:center;box-sizing:border-box}' +
     '#ict-stk-card .stk-goal.on{background:#0f766e;border-color:#0f766e;color:#fff}' +
     '#ict-stk-card .stk-board{margin-top:18px;border-top:1px dashed #cbd5e1;padding-top:14px}' +
     '#ict-stk-card .stk-row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#334155;padding:3px 0}' +
