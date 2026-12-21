@@ -158,6 +158,25 @@
       var r = f.apply(this, args);
       if (replay) { applyReplay(u, replay, 12); if (replay.finished) { try { window.scrollTo(0, 0); } catch (eS) {} } }
       save(u);
+      /* أمان: لو الاختبار اتحمّل لكن الصفحة مارضيتش تعرضه، بنفتحه إحنا */
+      (function (uu) {
+        var tries = 0;
+        var iv = setInterval(function () {
+          tries++;
+          try {
+            var ex = window.__t1ex && window.__t1ex[uu];
+            if (ex && !ex.pending && ex.list && ex.list.length) {
+              clearInterval(iv);
+              var want = 't1-exam-' + uu;
+              if (appState.selectedLessonId !== want) {
+                appState.selectedLessonId = want;
+                if (appState.activeTab !== 'lessons') switchTab('lessons');
+                renderLessonExplorer();
+              }
+            } else if (tries > 25) clearInterval(iv);
+          } catch (e) { clearInterval(iv); }
+        }, 200);
+      })(u);
       return r;
     };
   }
