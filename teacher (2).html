@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '375';
+  var BUILD = '401';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -392,10 +392,7 @@
         <div id="auth-feedback-box" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
 
         <!-- نموذج 1: تسجيل دخول الطالب -->
-                <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-3.5 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
-          🔒 <strong>القسم ده لطلاب مسجلين بكود.</strong> سجّل بكود التسجيل بتاعك أو ادخل بحسابك.
-          <span class="block mt-1">مش معاك كود؟ كلّم المستر على واتساب <a href="https://wa.me/201225632200" target="_blank" rel="noopener" dir="ltr" class="font-extrabold underline">01225632200</a>.</span>
-        </div>
+                <!-- البند 2: الرسالة دي موجّهة للطالب، ومكانها index.html بس — مش صفحة المعلم -->
 <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
           <div>
             <label for="login-username" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
@@ -787,7 +784,7 @@
           <input type="number" id="rc-count" min="1" max="100" value="5" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold" >
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition">إنشاء أكواد جديدة</button>
           <button type="button" onclick="copyAllRegCodes()" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-700 font-extrabold text-sm">نسخ كل الأكواد</button>
-          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير ملف CSV</button>
+          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير الأكواد CSV</button>
         </form>
         <div id="rc-list"></div>
       </div>
@@ -1235,7 +1232,9 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       if (window.__cloudReadyDone && cs && cs.ready && cs.auth && !cs.auth.currentUser) { clearInterval(iv); resolve(); }
     } catch (e) { }
   }, 200);
-  setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
+  /* كارت الدخول ثابت في الصفحة — مفيش داعي نحجبه 6 ثواني مستنيين Firebase.
+     1.2 ثانية كفاية، ولو الجلسة ظهرت قبلها بيتفتح فورًا. */
+  setTimeout(function () { clearInterval(iv); resolve(); }, 1200);
   /* جلسة موجودة (معلم أو معاينة)؟ كارت كلمة المرور يختفي فورًا ومهما حصل */
   function ictSignedIn() {
     var s = null; try { s = window.appState || null; } catch (e) { }
@@ -1261,7 +1260,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     } catch (e) { }
     /* أوضح دليل على جلسة المعلم: لوحة متابعة الطلاب نفسها ظاهرة */
     var td = document.getElementById('section-teacher-dashboard');
-    if (td && !td.classList.contains('hidden') && td.offsetParent !== null) return 'teacher';
+    if (td && !td.classList.contains('hidden')) return 'teacher';
+    try { if (document.body && document.body.getAttribute('data-ict-teacher') === '1') return 'teacher'; } catch (eT) { }
     return 'student'; /* أي جلسة مسجلة مش معلم = طالب */
   }
   function ictSyncPortal() {
@@ -1298,8 +1298,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
 <script src="js/deleted-guard.js?v=4" defer></script>
     <script src="js/t2-exam.js?v=3"></script>
   <script src="js/nav-resume.js?v=23"></script>
-  <script src="js/exam-persist.js?v=23"></script>
-  <script src="js/answer-lock.js?v=12"></script>
+  <script src="js/exam-persist.js?v=24"></script>
+  <script src="js/answer-lock.js?v=13"></script>
   <script src="js/score-guard.js?v=26"></script>
   <script src="js/p3-attempts.js?v=5"></script>
   <script src="js/announce-card.js?v=5"></script>
@@ -1309,30 +1309,30 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/search.js?v=7"></script>
   <script src="js/grades-export.js?v=5"></script>
   <script src="js/ai-essay.js?v=4"></script>
-  <script src="js/progress-board.js?v=19"></script>
-  <script src="js/answers-view.js?v=30"></script>
+  <script src="js/progress-board.js?v=20"></script>
+  <script src="js/answers-view.js?v=31"></script>
   <script src="js/student-marks.js?v=5"></script>
   <script src="js/exam-guard.js?v=5"></script>
   <script src="js/lesson-gate.js?v=6"></script>
   <script src="js/answer-split.js?v=2"></script>
-  <script src="js/video-slot.js?v=12"></script>
+  <script src="js/video-slot.js?v=13"></script>
   <script src="js/view-only.js?v=11"></script>
   <script src="js/qtime.js?v=3"></script>
   <script src="js/net-status.js?v=5"></script>
   <script src="js/mark-notice.js?v=6"></script>
-  <script src="js/2b-route.js?v=8"></script>
+  <script src="js/2b-route.js?v=9"></script>
   <script src="js/sidebar-collapse.js?v=5"></script>
   <script src="js/prep3/p3-router.js?v=9" defer></script>
   <script src="js/server-config.js?v=11"></script>
-  <script src="js/teacher-insights.js?v=6"></script>
+  <script src="js/teacher-insights.js?v=7"></script>
   <script src="js/exam-export.js?v=5"></script>
   <script src="js/term2-state.js?v=2" defer></script>
-  <script src="js/homework.js?v=13" defer></script>
+  <script src="js/homework.js?v=14" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/custom-exam.js?v=10" defer></script>
   <script src="js/p3-term-board.js?v=2" defer></script>
   <script src="js/lesson-qr.js?v=2" defer></script>
-  <script src="js/student-paper.js?v=2" defer></script>
+  <script src="js/student-paper.js?v=3" defer></script>
   <script src="js/need-attention.js?v=4" defer></script>
   <script src="js/prep3-lazy.js?v=70" defer></script>
     <script src="js/p3-tools-label.js?v=3"></script>
@@ -1458,12 +1458,12 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       user: userEl ? userEl.textContent.trim() : '',
       lessons: num(m(/الدروس المكتملة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
       cards: num(m(/البطاقات المتقنة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
-      final: m(/الاختبار النهائي:\s*([^\n]+)/) || '—',
+      final: '—',   /* البند 7: مش بنقرا الدرجة من نص الكارت — بتتحسب تحت من البيانات نفسها */
       term: '', u1: ''
     };
     try {
       var uid = (row.querySelector('[data-tdfin]') || {}).getAttribute ? row.querySelector('[data-tdfin]').getAttribute('data-tdfin') : '';
-      var reg = (typeof window.ictRegistry === 'function') ? window.ictRegistry() : {};
+      var reg = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : (window.studentsRegistry || {});
       var st = uid ? reg[uid] : null;
       if (!st) return out;
       var cnt = function (arr, pref) { return (Array.isArray(arr) ? arr : []).filter(function (k) { return String(k).indexOf(pref) !== 0; }).length; };
@@ -1472,8 +1472,26 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       var fin = (typeof window.ictServerFinalOf === 'function') ? window.ictServerFinalOf(st) : null;
       out.final = fin ? (fin.r + '/' + fin.t + ' (' + fin.pct + '%)') : '—';
       var units = (typeof window.ictServerUnitsOf === 'function') ? (window.ictServerUnitsOf(st) || {}) : {};
-      if (units.term) out.term = Math.round(Number(units.term.s) * 10) / 10 + '/' + Number(units.term.n);
-      if (units['1']) out.u1 = Math.round(Number(units['1'].s) * 10) / 10 + '/' + Number(units['1'].n);
+      /* شكل درجة الوحدة على السيرفر مش ثابت (s/n أو score/max أو رقم واحد)،
+         وكان بيطلع «NaN/5.7» في تقرير ولي الأمر. بنقراها بحذر وبمقام معروف،
+         ولو الدرجة اتصفّرت من اللوحة بنقول «متصفّر» بدل ما نعرض رقم قديم. */
+      var tsOf = function (x) { return Number(x && (x.ts || x.at || x.t0)) || 0; };
+      var resetOf = function (k) { try { var l = st.examLog && st.examLog[k]; return (l && Number(l.reset)) || 0; } catch (eR) { return 0; } };
+      var fmtUnit = function (x, defMax) {
+        if (!x) return '';
+        var s = (x.s !== undefined && x.s !== null) ? Number(x.s) : ((x.score !== undefined) ? Number(x.score) : ((x.r !== undefined) ? Number(x.r) : NaN));
+        var n = (x.n !== undefined && x.n !== null) ? Number(x.n) : ((x.t !== undefined) ? Number(x.t) : ((x.max !== undefined) ? Number(x.max) : NaN));
+        if (!isFinite(s) && isFinite(n) && n > 0) { s = n; n = NaN; }   /* رقم واحد = الدرجة */
+        if (!isFinite(s)) return '';
+        var max = (isFinite(n) && n > 0) ? n : defMax;
+        return (Math.round(s * 10) / 10) + '/' + max;
+      };
+      if (units.term) {
+        out.term = (resetOf('term') && resetOf('term') >= tsOf(units.term)) ? 'متصفّر — في انتظار إعادة الحل' : fmtUnit(units.term, 80);
+      }
+      if (units['1']) {
+        out.u1 = (resetOf('1') && resetOf('1') >= tsOf(units['1'])) ? 'متصفّر — في انتظار إعادة الحل' : fmtUnit(units['1'], 50);
+      }
     } catch (e) { }
     return out;
   }
@@ -1570,6 +1588,31 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   setInterval(keep, 800);
 })();
 </script>
+<style>
+/* الحالة المتعلمة في أي سؤال اختيار: لازم تغلب كلاسات الأساس (bg-white / border-slate-300)
+   لأن كلاسات التحديد بتتضاف بعدها من غير ما تشيل الأساس، فكانت الإجابة متعلمة في البيانات
+   ومش باينة في الشاشة. القاعدة دي بأولوية عالية وبتغطي الدروس والتدريبات والشامل. */
+button[data-opt].bg-blue-100{background-color:#dbeafe!important;border-color:#3b82f6!important;color:#1e3a8a!important}
+button[data-opt].bg-teal-50{background-color:#ccfbf1!important;border-color:#0d9488!important;color:#134e4a!important}
+button[data-opt].bg-emerald-100{background-color:#d1fae5!important;border-color:#10b981!important;color:#064e3b!important}
+button[data-opt].bg-red-100,button[data-opt].bg-rose-50{background-color:#fee2e2!important;border-color:#ef4444!important;color:#7f1d1d!important}
+html.dark button[data-opt].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
+html.dark button[data-opt].bg-teal-50,html.dark button[data-opt].bg-emerald-100{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
+html.dark button[data-opt].bg-red-100,html.dark button[data-opt].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
+/* اختيارات تدريبات بنك الأسئلة (gq-*) — نفس مشكلة الأساس bg-slate-50 / border-slate-200 */
+button[id^="gq-"].bg-blue-100{background-color:#dbeafe!important;border-color:#3b82f6!important;color:#1e3a8a!important}
+button[id^="gq-"].bg-teal-50{background-color:#ccfbf1!important;border-color:#0d9488!important;color:#134e4a!important}
+button[id^="gq-"].bg-rose-50{background-color:#fee2e2!important;border-color:#ef4444!important;color:#7f1d1d!important}
+html.dark button[id^="gq-"].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
+html.dark button[id^="gq-"].bg-teal-50{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
+html.dark button[id^="gq-"].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
+</style>
+<style>
+/* أدوات الطالب في الهيدر (إنجازك + أخطائي) بتختفي في وضع المعلم — بقاعدة CSS
+   واحدة عشان الكارت ميتنطش بين مواضع كل ما الهيدر يتعاد رسمه. */
+body.ict-hide-student-tools #header-progress-pill,
+body.ict-hide-student-tools #mst-btn{display:none!important}
+</style>
 <script>
 /* وضع المعلم: أدوات الطالب (إنجازك + أخطائي) بتتشال من الهيدر — مش شغله */
 (function () {
@@ -1577,17 +1620,17 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function apply() {
     var t = false;
     try { t = !!(window.appState && appState.isTeacherMode); } catch (e) {}
-    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم */
-    try { if (!(window.appState && appState.currentUser)) t = true; } catch (e2) { t = true; }
+    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم.
+       ملحوظة: appState معرّف بـconst فمش موجود على window — لازم نقراه بالاسم. */
+    var __st = null;
+    try { __st = (typeof appState !== 'undefined' && appState) ? appState : (window.appState || null); } catch (eS) { __st = window.appState || null; }
+    if (!__st || !__st.currentUser) t = true;
     /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
     if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
-    var ids = ['header-progress-pill', 'mst-btn'];
-    for (var i = 0; i < ids.length; i++) {
-      var el = document.getElementById(ids[i]);
-      if (!el) continue;
-      if (t) { el.style.display = 'none'; el.setAttribute('data-tmode-hidden', '1'); }
-      else if (el.getAttribute('data-tmode-hidden') === '1') { el.style.display = ''; el.removeAttribute('data-tmode-hidden'); }
-    }
+    /* قاعدة CSS واحدة بدل تغيير display كل شوية — ده اللي كان بيخلي «أخطائي» يتنط */
+    try { document.body.classList.toggle('ict-hide-student-tools', !!t); } catch (e0) { }
+    if (t) { try { document.body.setAttribute('data-ict-teacher', '1'); } catch (e1) { } }
+    else { try { document.body.removeAttribute('data-ict-teacher'); } catch (e2) { } }
   }
   /* مراقبة فورية: أول ما لوحة المعلم تفتح أو الهيدر يتعاد رسمه، بنطبّق على طول.
      (الـinterval لوحده بيتأخر في التابات اللي مش في المقدمة) */
@@ -1647,6 +1690,132 @@ html.dark #auth-portal-section form{background:#1e293b!important}
 })();
 </script>
 <script>
+/* البند 16: كارت «الاختبار الموقوت» في لوحة المعلم.
+   الإنشاء نفسه (كود 6 حروف + المدة + عدد الأسئلة) موجود وشغال في quiz.html
+   وبيتعمل بجلسة المعلم — الكارت ده بيوصّل المعلم ليه من اللوحة بدل ما الصفحة
+   تبقى موجودة ومحدش يعرفها. */
+(function () {
+  'use strict';
+  if (window.__tdQuizCard) return;
+  window.__tdQuizCard = true;
+
+  /* appState معرّف بـconst فمش على window؛ بنقراه بالاسم، وبعدها بنشوف جلسة المعلم */
+  function isTeacher() {
+    try { if (typeof appState !== 'undefined' && appState && appState.isTeacherMode) return true; } catch (e) { }
+    try { if (window.appState && window.appState.isTeacherMode) return true; } catch (e2) { }
+    try { return String(sessionStorage.getItem('ict_sess_kind') || '') === 'teacher'; } catch (e3) { return false; }
+  }
+
+  function build() {
+    var host = document.getElementById('section-teacher-dashboard');
+    if (!host) return;
+    var el = document.getElementById('td-quiz-card');
+    if (!isTeacher()) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'td-quiz-card';
+      el.setAttribute('data-tdg', 'codes');
+      el.className = 'bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-2';
+      el.innerHTML =
+        '<h3 class="text-base font-extrabold text-slate-900 dark:text-white">⏱️ الاختبار الموقوت</h3>' +
+        '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">اعمل اختبار بكود 6 حروف ومدة محددة: تفتح اللوحة، تكتب العنوان والمدة والأسئلة، وتطلعلك كود ولينك تبعته للطلاب. الطالب بيدخل بالكود والمؤقّت بيشتغل، والإجابات بتتسلّم للسيرفر.</div>' +
+        '<div class="flex flex-wrap gap-2 pt-1">' +
+        '<button type="button" id="td-quiz-open" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">افتح لوحة الاختبار الموقوت</button>' +
+        '<a href="quiz.html" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold transition">افتح في تاب جديد</a>' +
+        '</div>' +
+        '<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">لو اللوحة قالت إن الجلسة مش مفتوحة، سجّل دخول المعلم من الموقع الأول وبعدها افتحها.</div>';
+      var bar = document.getElementById('td-tabs-bar');
+      if (bar && bar.parentNode === host) host.insertBefore(el, bar.nextSibling);
+      else host.insertBefore(el, host.firstChild);
+      var b = el.querySelector('#td-quiz-open');
+      if (b) b.onclick = function () { window.open('quiz.html', '_blank'); };
+    }
+    el.style.display = '';
+  }
+
+  setInterval(function () { try { build(); } catch (e) { } }, 2000);
+  window.addEventListener('hashchange', function () { setTimeout(build, 400); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+</script>
+<style>
+/* كارت كلمة مرور المعلم يتخفي بقاعدة CSS (مش style مباشر) عشان منطق البوابة
+   اللي بيعيد ضبط style كل 600ms مايقدرش يرجّعه — وده اللي كان بيظهره في المعاينة. */
+body.ict-no-teacher-card #form-teacher-login{display:none!important}
+body.ict-no-teacher-card #teacher-login-card{display:none!important}
+/* المعاينة = صفحة طالب بالظبط: بوابة الدخول كلها مش ظاهرة (كانت بتسيب مربع فاضي) */
+body.ict-preview #auth-portal-section{display:none!important}
+/* جلسة طالب على teacher.html: صفحة المعلم بس (كارت «للمعلم فقط» + كلمة المرور)، مش خليط مع صفحة الطالب */
+body.ict-student-on-teacher .tab-section{display:none!important}
+body.ict-student-on-teacher #mobile-bottom-nav,body.ict-student-on-teacher #desktop-main-nav{display:none!important}
+/* المعاينة: إشعارات الطالب مش مكانها في المعاينة */
+body.ict-preview #mark-notice{display:none!important}
+</style>
+<script>
+/* مفيش أي كنترول معلم في صفحة طالب/معاينة:
+   زرار «حذف» الفيديو وأي أداة رفع أو كارت كلمة مرور المعلم بتتشال
+   لو الجلسة مش معلم حقيقي. (كانت بتظهر للطالب الحقيقي جوه كارت الفيديو.) */
+(function () {
+  'use strict';
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  /* وضع معاينة المعلم: الجلسة معلم حقيقي + حساب معاينة — المعاينة تبان زي الطالب
+     بالظبط، فمفيش أي كنترول معلم فيها (كارت كلمة المرور / زرار الحذف). */
+  function isPreview() {
+    var s = st();
+    try { return !!(s && s.currentUser && String(s.currentUser.username) === 'mr_walid_preview'); } catch (e) { return false; }
+  }
+  function isTeacher() {
+    if (isPreview()) return false;
+    var s = st();
+    if (s && s.isTeacherMode) return true;
+    try { if (document.getElementById('section-teacher-dashboard') && !document.getElementById('section-teacher-dashboard').classList.contains('hidden')) return true; } catch (e) { }
+    return false;
+  }
+  function clean() {
+    if (isTeacher()) return;
+    try { [].slice.call(document.querySelectorAll('.vs-del,[data-vs-del]')).forEach(function (b) { b.remove(); }); } catch (e) { }
+    /* كارت كلمة مرور المعلم يتخفي بس لما يكون فيه جلسة طالب/معاينة مفتوحة —
+       الزائر لازم يشوفه عشان المعلم يقدر يدخل. */
+    try {
+      var s2 = st();
+      var hasSession = !!(s2 && s2.currentUser);
+      var tl = document.getElementById('form-teacher-login');
+      /* كارت المعلم بيتخفي في وضع المعاينة بس. جلسة طالب عادية على teacher.html
+         لازم تشوف كارت «الصفحة دي للمعلم فقط» + فورم كلمة المرور، مش صفحة فاضية. */
+      var prev = isPreview();
+      try { document.body.classList.toggle('ict-no-teacher-card', prev); } catch (eCls) { }
+      try { document.body.classList.toggle('ict-preview', prev); } catch (eCls2) { }
+      /* جلسة طالب عادية على صفحة المعلم: نخفي محتوى الطالب ونخلي صفحة المعلم لوحدها */
+      try {
+        var onTeacherPage = /teacher\.html/i.test(String(location.pathname || ''));
+        document.body.classList.toggle('ict-student-on-teacher', !!(onTeacherPage && hasSession && !prev && !isTeacher()));
+      } catch (eSt) { }
+      if (tl && prev) tl.style.setProperty('display', 'none', 'important');
+      /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
+      /* بنفضّي الخانة بعد ما المعلم يدخل فعلاً — مش وهي جلسة طالب مفتوحة،
+         وإلا كانت بتفضّي كلمة المرور قبل ما يضغط «فتح لوحة الطلاب». */
+      try {
+        var pwf = document.getElementById('teacher-passcode');
+        var sT = st();
+        if (pwf && (prev || (sT && sT.isTeacherMode))) pwf.value = '';
+      } catch (ePw) { }
+      /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
+      if (isPreview()) {
+        try {
+          var f2 = document.getElementById('form-teacher-login');
+          if (f2) { var card = f2.closest('.rounded-2xl, .rounded-3xl, div'); if (card && card !== f2 && !card.querySelector('#form-student-login')) card.style.setProperty('display', 'none', 'important'); }
+        } catch (e4) { }
+      }
+    } catch (e2) { }
+    try { var up = document.getElementById('vs-upload-card'); if (up) up.remove(); } catch (e3) { }
+  }
+  setInterval(clean, 1200);
+  document.addEventListener('click', function () { setTimeout(clean, 80); }, true);
+  window.addEventListener('hashchange', function () { setTimeout(clean, 300); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean); else clean();
+})();
+</script>
+<script>
 /* فهرس لوحة المعلم: 21 كارت على 13 ألف بكسل — تابات فوق بتفلتر الكروت.
    افتراضيًا «الكل» فمفيش أي تغيير في المحتوى لحد ما المعلم يختار. */
 (function () {
@@ -1670,6 +1839,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     /* بنصنّف من عنوان الكارت الأول (أدق بكتير من نص الكارت كله) وبعدها من أول النص */
     var h = el.querySelector('h2, h3');
     var t = h ? String(h.innerText || '') : String(el.innerText || '').slice(0, 120);
+    /* التصدير والتنزيل تقارير مهما كان العنوان فيه كلمة «درجات» */
+    if (/تنزيل|تصدير|CSV|ملف الدرجات|طباعة/i.test(t)) return 'reports';
     for (var i = 1; i < GROUPS.length; i++) if (GROUPS[i].re.test(t)) return GROUPS[i].k;
     return 'other';
   }
@@ -1682,6 +1853,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       if (el.id === 'td-tabs-bar') return;
       if (!el.getAttribute('data-tdg')) el.setAttribute('data-tdg', classify(el));
     });
+    try { hoistGrades(); } catch (eG) { }
     if (bar && bar.parentNode === d) { place(); return; }
     bar = document.createElement('div');
     bar.id = 'td-tabs-bar';
@@ -1706,14 +1878,54 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     if (d.firstChild !== bar) d.insertBefore(bar, d.firstChild);
   }
 
+  /* كروت متداخلة (الواجب الأسبوعي / الاختبار الموقوت): بتتفلتر مع التاب برضه */
+  var EXTRA = [];
+  function extras() {
+    var d = dash();
+    if (!d) return;
+    var out = [];
+    function byHead(re, g) {
+      var hs = [].slice.call(d.querySelectorAll('h2,h3')).filter(function (h) { return re.test(String(h.textContent || '')); });
+      if (!hs.length) return;
+      var c = hs[0].closest('div.rounded-2xl,div.rounded-3xl,section');
+      if (c && out.every(function (o) { return o.el !== c; })) out.push({ el: c, g: g });
+    }
+    byHead(/الواجب الأسبوعي/, 'hw');
+    byHead(/الاختبار الموقوت/, 'hw');
+    EXTRA = out;
+  }
+  /* بار «تنزيل ملف الدرجات» بيتشال من كارت الأكواد ويتحط في كارت لوحده جوه «تقارير» */
+  function hoistGrades() {
+    var d = dash();
+    if (!d) return;
+    var btn = document.getElementById('gx-btn');
+    if (!btn) return;
+    var host = document.getElementById('td-grades-card');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'td-grades-card';
+      host.className = 'rounded-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-4 mb-3';
+      host.innerHTML = '<h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">⬇️ تنزيل الدرجات CSV</h3>';
+      d.appendChild(host);
+    }
+    var wrap = btn.closest('div');
+    if (wrap && wrap.parentNode !== host) host.appendChild(wrap);
+    host.setAttribute('data-tdg', 'reports');
+  }
+
   function apply() {
     var d = dash();
     if (!d) return;
+    extras();
     [].slice.call(d.children).forEach(function (el) {
       if (el.id === 'td-tabs-bar') return;
       var g = el.getAttribute('data-tdg') || 'other';
       var show = (cur === 'all') || (g === cur);
       el.style.display = show ? '' : 'none';
+    });
+    EXTRA.forEach(function (o) {
+      var showX = (cur === 'all') || (o.g === cur);
+      o.el.style.display = showX ? '' : 'none';
     });
     if (bar) [].slice.call(bar.querySelectorAll('[data-tdt]')).forEach(function (b) {
       var on = b.getAttribute('data-tdt') === cur;
