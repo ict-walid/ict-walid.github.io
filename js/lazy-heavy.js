@@ -74,7 +74,7 @@
   function needQuestions() {
     if (qDone) return;
     qDone = true;
-    load('data/t1-questions.js?v=4').then(function (ok) {
+    load('data/t1-questions.js?v=5').then(function (ok) {
       /* لو الطالب فاتح درس أو امتحان قبل ما الملف يوصل، بنخلي الصفحة تعيد الرسم */
       if (!ok) return;
       try {
