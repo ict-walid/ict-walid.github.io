@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '361';
+  var BUILD = '362';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1610,8 +1610,9 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       var m = /(\d+)\s*\/\s*(\d+)/.exec(String(el.textContent || ''));
       if (!m) return;
       var done = parseInt(m[1], 10), tot = parseInt(m[2], 10);
-      var best = 0;
-      try { best = parseInt(localStorage.getItem(K) || '0', 10) || 0; } catch (e) { }
+      /* 298 = إجمالي التدريبات في المنهج (14 درس) — نفس الرقم اللي المنصة بتحسبه لما الداتا تكون محمّلة */
+      var best = 298;
+      try { best = parseInt(localStorage.getItem(K) || '0', 10) || 298; } catch (e) { }
       if (tot >= 100) { try { if (tot > best) localStorage.setItem(K, String(tot)); } catch (e2) { } return; }
       if (best >= 100 && tot !== best) el.textContent = done + ' / ' + best;
     } catch (e) { }
