@@ -1,5 +1,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+<!--
+  صفحة المعلم (لوحة المتابعة) — مش ظاهرة في جوجل عن قصد
+  ======================================================================
+  • بتفتح من https://ict-walid.github.io/#teacher بحساب teacher@ict-walid.app.
+  • الهيكل هنا، لكن أغلب الكروت (الدرجات، إجابات الطلاب، المتابعة، الأكواد،
+    أصعب الأسئلة، تقرير المعلم، إدارة تالتة إعدادي) بترسمها ملفات JS في js/.
+    يعني لو بتدوّر على كارت معيّن، دوّر على اسمه في js/ مش هنا.
+  • النصوص الثابتة ورقم الواتساب هنا زي الصفحة الرئيسية.
+  • بعد أي تعديل: زوّد BUILD هنا وفي index.html و build.json + ?v= للملف المعدّل.
+-->
 <head>
 <!-- Google Analytics 4 (gtag) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7VGR8E4BR"></script>
@@ -32,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '285';
+  var BUILD = '286';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -107,9 +117,9 @@
   <link rel="stylesheet" href="css/fonts.css?v=1">
   
   <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
-  <link rel="stylesheet" href="css/tailwind.css?v=1">
+  <link rel="stylesheet" href="css/tailwind.css?v=2">
   <script>window.__isTeacherPage = true;</script>
-  <script src="js/theme-init.js?v=2"></script>
+  <script src="js/theme-init.js?v=3"></script>
   <script>
   /* أول ما حد يفتح #prep3: شاشة تحميل تظهر فورًا قبل أي سكربت تقيل، وتحميل prep3.js يبدأ بدري
      بدل ما يستنى باقي السكربتات تخلص (كان بيأخر أول ظهور للمحتوى) */
@@ -117,7 +127,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=114', 'data/prep3-data.js?v=18'];
+    var pre = ['js/prep3/prep3.js?v=115', 'data/prep3-data.js?v=18'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -159,7 +169,7 @@
     function load() {
       if (window.cloudStore && window.cloudStore.ready) return;
       tries++;
-      var src = './js/firebase-init.js?v=9&r=' + tries;
+      var src = './js/firebase-init.js?v=10&r=' + tries;
       try { import(src).catch(retry); } catch (e) { retry(e); }
     }
     window.__cloudRetry = load;
@@ -695,6 +705,12 @@
     <!-- ******************************************************************* -->
     <!-- لوحة تحكم المعلم (TEACHER DASHBOARD - Mr/Walid Mahmoud) -->
     <!-- ******************************************************************* -->
+    <!--
+      قشرة لوحة المعلم. كل الكروت بترسمها ملفات js/:
+      score-guard (الدرجات) • answers-view (إجابات المقالي) • progress-board (التقدم)
+      • hardest-questions (أصعب الأسئلة) • grades-export (تصدير) • p3-gate-admin (تالتة إعدادي)
+      • teacher-insights (التقرير) • p3-term-board (شامل الترم التدريبي).
+    -->
     <section id="section-teacher-dashboard" class="hidden space-y-6 animate-fade-up">
       <div class="rounded-3xl bg-gradient-to-l from-blue-950 via-blue-900 to-teal-800 text-white p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
@@ -1178,54 +1194,54 @@
        • رقم ?v= في آخر كل لينك هو رقم إصدار الملف عشان المتصفح ما يفضلش
          يشغّل نسخة قديمة من الكاش. أي ملف بتعدّله: زوّد الرقم بتاعه واحد.
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
-  <script src="js/essay-words.js?v=1"></script>
+  <script src="js/essay-words.js?v=2"></script>
   <script src="js/essay-grader.js?v=3"></script>
-  <script src="data/t1-questions.js?v=3"></script>
-  <script src="data/t1-exams.v3.js?v=18"></script>
-  <script src="js/app.v7.js?v=83"></script>
-<script src="js/deleted-guard.js?v=3" defer></script>
-    <script src="js/t2-exam.js?v=2"></script>
-  <script src="js/nav-resume.js?v=20"></script>
-  <script src="js/exam-persist.js?v=12"></script>
-  <script src="js/answer-lock.js?v=11"></script>
-  <script src="js/score-guard.js?v=25"></script>
-  <script src="js/p3-attempts.js?v=4"></script>
-  <script src="js/announce-card.js?v=4"></script>
-  <script src="js/hardest-questions.js?v=5"></script>
-  <script src="js/mistakes.js?v=5"></script>
-  <script src="js/sw-reg.js?v=1"></script>
-  <script src="js/search.js?v=4"></script>
-  <script src="js/grades-export.js?v=4"></script>
-  <script src="js/ai-essay.js?v=3"></script>
-  <script src="js/progress-board.js?v=18"></script>
-  <script src="js/answers-view.js?v=27"></script>
-  <script src="js/student-marks.js?v=4"></script>
-  <script src="js/exam-guard.js?v=4"></script>
-  <script src="js/lesson-gate.js?v=5"></script>
-  <script src="js/answer-split.js?v=1"></script>
-  <script src="js/video-slot.js?v=11"></script>
-  <script src="js/view-only.js?v=10"></script>
-  <script src="js/qtime.js?v=2"></script>
-  <script src="js/net-status.js?v=4"></script>
-  <script src="js/mark-notice.js?v=4"></script>
-  <script src="js/2b-route.js?v=6"></script>
-  <script src="js/sidebar-collapse.js?v=4"></script>
-  <script src="js/prep3/p3-router.js?v=8" defer></script>
+  <script src="data/t1-questions.js?v=4"></script>
+  <script src="data/t1-exams.v3.js?v=19"></script>
+  <script src="js/app.v7.js?v=84"></script>
+<script src="js/deleted-guard.js?v=4" defer></script>
+    <script src="js/t2-exam.js?v=3"></script>
+  <script src="js/nav-resume.js?v=21"></script>
+  <script src="js/exam-persist.js?v=13"></script>
+  <script src="js/answer-lock.js?v=12"></script>
+  <script src="js/score-guard.js?v=26"></script>
+  <script src="js/p3-attempts.js?v=5"></script>
+  <script src="js/announce-card.js?v=5"></script>
+  <script src="js/hardest-questions.js?v=6"></script>
+  <script src="js/mistakes.js?v=6"></script>
+  <script src="js/sw-reg.js?v=2"></script>
+  <script src="js/search.js?v=5"></script>
+  <script src="js/grades-export.js?v=5"></script>
+  <script src="js/ai-essay.js?v=4"></script>
+  <script src="js/progress-board.js?v=19"></script>
+  <script src="js/answers-view.js?v=28"></script>
+  <script src="js/student-marks.js?v=5"></script>
+  <script src="js/exam-guard.js?v=5"></script>
+  <script src="js/lesson-gate.js?v=6"></script>
+  <script src="js/answer-split.js?v=2"></script>
+  <script src="js/video-slot.js?v=12"></script>
+  <script src="js/view-only.js?v=11"></script>
+  <script src="js/qtime.js?v=3"></script>
+  <script src="js/net-status.js?v=5"></script>
+  <script src="js/mark-notice.js?v=5"></script>
+  <script src="js/2b-route.js?v=7"></script>
+  <script src="js/sidebar-collapse.js?v=5"></script>
+  <script src="js/prep3/p3-router.js?v=9" defer></script>
   <script src="js/server-config.js?v=11"></script>
-  <script src="js/teacher-insights.js?v=5"></script>
-  <script src="js/exam-export.js?v=4"></script>
-  <script src="js/term2-state.js?v=1" defer></script>
-  <script src="js/teacher-install.js?v=2" defer></script>
-  <script src="js/custom-exam.js?v=9" defer></script>
-  <script src="js/p3-term-board.js?v=1" defer></script>
-  <script src="js/lesson-qr.js?v=1" defer></script>
-  <script src="js/student-paper.js?v=1" defer></script>
-  <script src="js/need-attention.js?v=3" defer></script>
-  <script src="js/prep3-lazy.js?v=69" defer></script>
-    <script src="js/p3-tools-label.js?v=2"></script>
-  <script src="js/prep3/p3-gate-admin.js?v=21" defer></script>
+  <script src="js/teacher-insights.js?v=6"></script>
+  <script src="js/exam-export.js?v=5"></script>
+  <script src="js/term2-state.js?v=2" defer></script>
+  <script src="js/teacher-install.js?v=3" defer></script>
+  <script src="js/custom-exam.js?v=10" defer></script>
+  <script src="js/p3-term-board.js?v=2" defer></script>
+  <script src="js/lesson-qr.js?v=2" defer></script>
+  <script src="js/student-paper.js?v=2" defer></script>
+  <script src="js/need-attention.js?v=4" defer></script>
+  <script src="js/prep3-lazy.js?v=70" defer></script>
+    <script src="js/p3-tools-label.js?v=3"></script>
+  <script src="js/prep3/p3-gate-admin.js?v=22" defer></script>
 
-<script src="js/prep3-link-visibility.js?v=3"></script>
+<script src="js/prep3-link-visibility.js?v=4"></script>
 <script>
 /* Build 56: اسم الهيدر ما يتقصش في نص الكلمة، والترم التاني يبان «قريبًا» بدل صفحة فاضية */
 (function () {
@@ -1321,6 +1337,6 @@
   tick();
 })();
 </script>
-<script src="js/lesson-toc.js?v=1" defer></script>
+<script src="js/lesson-toc.js?v=2" defer></script>
 </body>
 </html>
