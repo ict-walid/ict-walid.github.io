@@ -63,9 +63,34 @@
     } catch (e) {}
     return r;
   };
+  /*
+     وضع المعلم: تقدّم الطالب اللي فتح المنصة على نفس الجهاز كان بيفضل في appState
+     فكان هيدر المعلم بيورّي «إنجازك: 7%» وهو رقم طالب تاني. بنصفّر تقدّم الطالب
+     أول ما نبقى في وضع المعلم (المعلم مالوش تقدّم طالب).
+   */
+  function clearStudentProgress() {
+    try {
+      appState.completedLessons = [];
+      appState.masteredCards = [];
+      appState.solvedPractice = [];
+      appState.solvedAssess = {};
+      appState.examScore = null;
+      appState.examCorrectCount = null;
+    } catch (e) { }
+    try {
+      var pill = document.getElementById('header-progress-text');
+      if (pill) pill.textContent = '0%';
+      ['stat-lessons', 'stat-cards', 'stat-practice'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '0 / 0';
+      });
+    } catch (e2) { }
+  }
+  window.ictClearStudentProgress = clearStudentProgress;
   var origTeacher = window.applyTeacherSession;
   if (typeof origTeacher === 'function') window.applyTeacherSession = function () {
     var r = origTeacher.apply(this, arguments);
+    try { clearStudentProgress(); } catch (e) { }
     if (booted && Date.now() - booted < 30000) {
       var snap = null;
       try { snap = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
