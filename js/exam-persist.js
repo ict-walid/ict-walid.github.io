@@ -96,6 +96,42 @@
     });
     return { u: u, list: list, res: {}, finished: false };
   }
+  /*
+     ترجيع الإجابات على الصفحة بعد الاستعادة.
+     المشكلة القديمة: الرسم بيحصل بعد ما الدالة ترجع، فكانت الاستعادة بتنادي examPick
+     والزرار لسه مش موجود في الصفحة → الإجابة محفوظة بس مش متعلّمة.
+     الحل: نستنى لحد ما زرار أول سؤال اختيار يظهر في الصفحة (محاولات متكررة) وبعدها نعلّم.
+   */
+  function applyReplay(u, replay, tries) {
+    try {
+      var ex = window.__t1ex && window.__t1ex[u];
+      if (!ex || !replay) return;
+      var firstMc = null;
+      for (var j = 0; j < ex.list.length; j++) { if (ex.list[j].type === 'mcq') { firstMc = ex.list[j]; break; } }
+      if (firstMc && !document.getElementById(firstMc.id + '-mc')) {
+        if ((tries || 0) > 0) setTimeout(function () { applyReplay(u, replay, (tries || 0) - 1); }, 150);
+        return;
+      }
+      ex.ans = replay.ans || {};
+      ex.list.forEach(function (it, i) {
+        if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
+      });
+      ex.list.forEach(function (it, i) {
+        var v = replay.res[i]; if (v === undefined) return;
+        if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
+      });
+      if (replay.finished) {
+        window.__ictReplayFinish = true;
+        if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR) {} }
+        else examFinish(u, true);
+        var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+        var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden');
+        try { var f2 = window.__t1ex[u]; if (f2) f2.finished = true; } catch (eF) {}
+      }
+      save(u);
+    } catch (e) {}
+  }
+
   var origShow = {};
   /*
      بتلفّ دالة عرض الاختبار: تستعيد المحفوظ قبل الرسم، وبعد الرسم ترجّع الإجابات مكانها.
@@ -120,25 +156,7 @@
         mem.res = {}; mem.finished = false;
       }
       var r = f.apply(this, args);
-      if (replay) {
-        var ex = window.__t1ex[u];
-        ex.ans = replay.ans || {};
-        ex.list.forEach(function (it, i) {
-          if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
-        });
-        ex.list.forEach(function (it, i) {
-          var v = replay.res[i]; if (v === undefined) return;
-          if (it.type === 'mcq') examPick(u, i, v); else examCheckEssay(u, i);
-        });
-        if (replay.finished) {
-          window.__ictReplayFinish = true;
-          if (u === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR1) {} }
-          else examFinish(u, true);
-          var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
-          var fb2 = document.getElementById('ex-finish-' + u); if (fb2) fb2.classList.add('hidden'); try { var __exF = window.__t1ex[u]; if (__exF) __exF.finished = true; } catch (eF) {}
-          window.scrollTo(0, 0);
-        }
-      }
+      if (replay) { applyReplay(u, replay, 12); if (replay.finished) { try { window.scrollTo(0, 0); } catch (eS) {} } }
       save(u);
       return r;
     };
@@ -162,27 +180,8 @@
       if (s && Date.now() - s.t <= MAX_AGE && s.list && s.list.length) { try { window.__t1ex[k] = rebuild(k, s); replay = s; } catch (e) { delete window.__t1ex[k]; replay = null; } }
     }
     var html = origRenderT1.apply(this, arguments);
-    if (replay) setTimeout(function () {
-      try {
-        var ex = window.__t1ex[k]; if (!ex) return;
-        ex.ans = replay.ans || {};
-        ex.list.forEach(function (it, i) {
-          if (it.type === 'essay' && replay.ans && replay.ans[i]) { var ta = document.getElementById(it.id + '-ta'); if (ta) ta.value = replay.ans[i]; }
-        });
-        ex.list.forEach(function (it, i) {
-          var v = replay.res[i]; if (v === undefined) return;
-          if (it.type === 'mcq') examPick(k, i, v); else examCheckEssay(k, i);
-        });
-        if (replay.finished) {
-          window.__ictReplayFinish = true;
-          if (k === 'term' && typeof window.t1TermShowSubmitted === 'function') { try { window.t1TermShowSubmitted(); } catch (eR2) {} }
-          else examFinish(k, true);
-          var nb = document.getElementById('ex-new-' + k); if (nb) nb.classList.add('hidden');
-          var fb2 = document.getElementById('ex-finish-' + k); if (fb2) fb2.classList.add('hidden'); try { var __exG = window.__t1ex[k]; if (__exG) __exG.finished = true; } catch (eG) {}
-        }
-        save(k);
-      } catch (e) {}
-    }, 0);
+    if (replay) setTimeout(function () { applyReplay(k, replay, 12); }, 0);
+
     return html;
   };
   /*
