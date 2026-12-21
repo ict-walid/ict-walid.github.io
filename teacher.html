@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '347';
+  var BUILD = '348';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1304,13 +1304,13 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/p3-attempts.js?v=5"></script>
   <script src="js/announce-card.js?v=5"></script>
   <script src="js/hardest-questions.js?v=6"></script>
-  <script src="js/mistakes.js?v=8"></script>
+  <script src="js/mistakes.js?v=9"></script>
   <script src="js/sw-reg.js?v=2"></script>
   <script src="js/search.js?v=7"></script>
   <script src="js/grades-export.js?v=5"></script>
   <script src="js/ai-essay.js?v=4"></script>
   <script src="js/progress-board.js?v=19"></script>
-  <script src="js/answers-view.js?v=29"></script>
+  <script src="js/answers-view.js?v=30"></script>
   <script src="js/student-marks.js?v=5"></script>
   <script src="js/exam-guard.js?v=5"></script>
   <script src="js/lesson-gate.js?v=6"></script>
@@ -1577,6 +1577,8 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function apply() {
     var t = false;
     try { t = !!(window.appState && appState.isTeacherMode); } catch (e) {}
+    /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
+    if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
     var ids = ['header-progress-pill', 'mst-btn'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
