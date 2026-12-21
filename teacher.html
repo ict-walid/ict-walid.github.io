@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '310';
+  var BUILD = '311';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1225,16 +1225,21 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   }, 200);
   setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
   /* جلسة موجودة (معلم أو معاينة)؟ كارت كلمة المرور يختفي فورًا ومهما حصل */
-  function hidePortal() {
+  function ictSignedIn() {
     var s = null; try { s = window.appState || null; } catch (e) { }
-    var signed = !!(s && (s.currentUser || s.isTeacherMode));
-    if (!signed) {
-      /* أي جلسة مسجلة (طالب أو معلم): شارة الإنجاز أو زر الخروج ظاهرين */
-      var pill = document.getElementById('header-progress-pill');
-      var lo = document.getElementById('header-logout-btn');
-      signed = !!((pill && pill.offsetParent !== null) || (lo && !lo.classList.contains('hidden') && lo.offsetParent !== null));
-    }
-    if (!signed) return;
+    if (s && (s.currentUser || s.isTeacherMode)) return true;
+    try {
+      if (sessionStorage.getItem('ict_sess_kind') || sessionStorage.getItem('ict_sess_hint')) return true;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('firebase:authUser:') === 0) return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+
+  function hidePortal() {
+    if (!ictSignedIn()) return;
     var p = document.getElementById('auth-portal-section');
     if (p && !p.classList.contains('hidden')) p.classList.add('hidden');
     var f = document.getElementById('form-teacher-login');
