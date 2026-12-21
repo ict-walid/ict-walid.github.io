@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '314';
+  var BUILD = '315';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1238,12 +1238,9 @@ html.dark #auth-portal-section form{background:#1e293b!important}
     if (s && (s.currentUser || s.isTeacherMode)) return true;
     try {
       if (sessionStorage.getItem('ict_sess_kind') || sessionStorage.getItem('ict_sess_hint')) return true;
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('firebase:authUser:') === 0) return true;
-      }
     } catch (e) { }
-    return false;
+    var lo = document.getElementById('header-logout-btn');
+    return !!(lo && !lo.classList.contains('hidden') && lo.offsetParent !== null);
   }
 
   function ictSessKind() {
