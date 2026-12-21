@@ -146,10 +146,16 @@
         '<div class="hw-note">واجب الأسبوع بيظهر هنا بعد تسجيل الدخول، ومعاه معاده.</div>';
     }
     /* مفيش واجب: بعد ما التحميل يخلص بنقول للطالب كده بصراحة بدل كارت فاضي ارتفاعه صفر */
+    /* البانر بيفضل ظاهر في كل الحالات (تحميل / خطأ / مفيش واجب) — مينفعش يختفي من الصفحة */
     if (!mine.length) {
-      if (!D.at || !D.atEmpty || !known()) return '';
-      return '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>' +
-        '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
+      if (!known()) return '';
+      var top0 = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>';
+      if (D.err) {
+        return top0 + '<div class="hw-note" style="margin-top:6px">مش قادر أجيب واجبك دلوقتي — ' +
+          '<button type="button" data-hw-retry="1" style="border:0;background:none;color:#0f766e;font-weight:900;cursor:pointer;padding:0;font:inherit">إعادة المحاولة</button></div>';
+      }
+      if (!D.at || !D.atEmpty) return top0 + '<div class="hw-note" style="margin-top:6px">بنحمّل واجبك…</div>';
+      return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
     }
     var h = mine[0], extra = mine.length - 1;
     var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) +
@@ -425,6 +431,8 @@
 
   /* ===== ربط الأزرار (تفويض واحد على الصفحة) ===== */
   document.addEventListener('click', function (e) {
+    var rt = e.target && e.target.closest ? e.target.closest('[data-hw-retry]') : null;
+    if (rt) { e.preventDefault(); D.err = ''; D.lastTry = 0; D.at = 0; D.atEmpty = false; load(true); return; }
     var t = e.target;
     if (!t || !t.closest) return;
     var done = t.closest('#ict-hw-card .hw-done');
