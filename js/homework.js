@@ -326,7 +326,7 @@
       '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
       '<select id="hw-lesson" title="اختر الدرس"><option value="">اختر الدرس…</option></select>' +
       '<input id="hw-title" placeholder="عنوان الواجب (اختياري)">' +
-      '<input id="hw-due" type="datetime-local" lang="en-GB" title="المعاد بصيغة يوم/شهر/سنة — الساعة">' +
+      '<input id="hw-due" type="text" inputmode="numeric" dir="ltr" placeholder="25/12/2026 — 18:00" title="المعاد بصيغة يوم/شهر/سنة — الساعة">' +
       '</div>' +
       '<div style="font-size:11px;color:#64748b;font-weight:700;margin-top:4px">المعاد بصيغة يوم/شهر/سنة — الساعة (مثال: 25/12/2026 — 18:00)</div>' +
       '<textarea id="hw-note" rows="2" placeholder="ملاحظة للطلاب (اختياري)"></textarea>' +
@@ -369,6 +369,15 @@
     }).catch(function () { D.terr = 'net'; }).then(function () { D.tbusy = false; paintRows(); });
   }
 
+  /* المعاد بصيغة عربية واضحة: يوم/شهر/سنة والساعة اختياري */
+  function parseDue(v) {
+    var t = String(v || '').trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+    var m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[\s\-—]*([01]?\d|2[0-3]):([0-5]\d))?$/.exec(t);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime();
+    var n = new Date(t).getTime();
+    return isNaN(n) ? 0 : n;
+  }
+
   function tSave() {
     var sec = (document.getElementById('hw-sec') || {}).value || 't2';
     var lesson = ((document.getElementById('hw-lesson') || {}).value || '').trim();
@@ -378,8 +387,8 @@
     var msg = document.getElementById('hw-msg');
     if (!lesson) { if (msg) msg.textContent = 'اكتب كود الدرس.'; return; }
     if (!dueRaw) { if (msg) msg.textContent = 'حدد المعاد.'; return; }
-    var due = new Date(dueRaw).getTime();
-    if (!due) { if (msg) msg.textContent = 'المعاد مش مفهوم.'; return; }
+    var due = parseDue(dueRaw);
+    if (!due) { if (msg) msg.textContent = 'المعاد مش مفهوم — اكتبه زي المثال: 25/12/2026 — 18:00'; return; }
     if (msg) msg.textContent = 'بنحفظ…';
     tokenP().then(function (tk) {
       return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due });
