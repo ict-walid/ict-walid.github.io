@@ -30,7 +30,7 @@
   var TCARD = 'ict-hw-teacher';
   var LIST_MS = 5 * 60 * 1000;   /* مش بنسأل السيرفر عن الواجبات أكتر من كل ٥ دقايق */
 
-  var D = { list: [], at: 0, lastTry: 0, busy: false, err: '', tlist: [], tat: 0, terr: '', tbusy: false };
+  var D = { list: [], at: 0, atEmpty: false, lastTry: 0, busy: false, err: '', tlist: [], tat: 0, terr: '', tbusy: false };
 
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -147,7 +147,7 @@
     }
     /* مفيش واجب: بعد ما التحميل يخلص بنقول للطالب كده بصراحة بدل كارت فاضي ارتفاعه صفر */
     if (!mine.length) {
-      if (!D.at) return '';
+      if (!D.at || !D.atEmpty || !known()) return '';
       return '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>' +
         '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
     }
@@ -188,11 +188,22 @@
     el.innerHTML = html;
   }
 
+  /* مين الطالب؟ بنستنى جلسة الدخول تخلص الأول، عشان السيرفر ما يردش فاضي
+     قبل ما يعرف مين اللي بيسأل (وقتها الفاضي مش معناه «مفيش واجب»). */
+  function ready() {
+    try { if (window.__cloudReadyDone) return true; } catch (e) { }
+    try { if (window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser) return true; } catch (e) { }
+    try { var st = st(); if (st && (st.currentUser || st.isTeacherMode)) return true; } catch (e) { }
+    if (p3code()) return true;
+    return false;
+  }
+  function known() { return !!(user() || p3code()); }
+
   function load(force) {
     if (D.busy) return;
-    if (!force && D.at && Date.now() - D.at < LIST_MS) { paintCard(); return; }
-    /* لو آخر محاولة فشلت: مش بنضرب السيرفر كل ثانيتين */
-    if (!force && D.lastTry && Date.now() - D.lastTry < 20000) { paintCard(); return; }
+    if (!force && D.at && Date.now() - D.at < (D.atEmpty ? 60000 : LIST_MS)) { paintCard(); return; }
+    if (!force && !ready()) { paintCard(); return; }          /* لسه مش عارفين مين الطالب */
+    if (!force && D.lastTry && Date.now() - D.lastTry < 15000) { paintCard(); return; }
     D.lastTry = Date.now();
     D.busy = true;
     var sec = section();
@@ -201,8 +212,13 @@
       if (tk) body.token = tk;
       return post(body);
     }).then(function (j) {
-      if (j && j.ok) { D.list = j.list || []; D.at = Date.now(); D.err = ''; }
-      else D.err = (j && j.error) || 'bad';
+      if (j && j.ok) {
+        D.list = j.list || [];
+        D.err = '';
+        if (D.list.length) { D.at = Date.now(); D.atEmpty = false; }
+        else if (ready()) { D.at = Date.now(); D.atEmpty = true; }   /* فاضي مؤكد، بس كاش قصير */
+        else { D.at = 0; D.atEmpty = false; }                        /* فاضي قبل الجلسة = لسه */
+      } else D.err = (j && j.error) || 'bad';
     }).catch(function () { D.err = 'net'; }).then(function () { D.busy = false; paintCard(); autoDone(); });
   }
 
