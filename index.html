@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '400';
+  var BUILD = '401';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -800,7 +800,7 @@
           <input type="number" id="rc-count" min="1" max="100" value="5" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold" >
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition">إنشاء أكواد جديدة</button>
           <button type="button" onclick="copyAllRegCodes()" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-700 font-extrabold text-sm">نسخ كل الأكواد</button>
-          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير ملف CSV</button>
+          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير الأكواد CSV</button>
         </form>
         <div id="rc-list"></div>
       </div>
