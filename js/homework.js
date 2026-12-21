@@ -57,8 +57,11 @@
       return cu.getIdToken().then(function (t) { return t || ''; }).catch(function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
   }
+  /* كل طلب لازم يبقى معاه sb:'sync' — ده اللي بيوجهه لبوابة sbRoute_ في السيرفر
+     (البوابة القديمة progress_ بتبص على sb الأول، وبعدها hw). */
   function post(body) {
     if (!S) return Promise.reject(new Error('no_server'));
+    body.sb = 'sync';
     var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), redirect: 'follow' };
     var ctrl = null;
     try { if (window.AbortController) { ctrl = new AbortController(); opts.signal = ctrl.signal; setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 12000); } } catch (e) { }
