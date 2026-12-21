@@ -3,14 +3,17 @@
 (function () {
   var lastHash = null, applying = false, slowT = null, bootT = null;
 
+/* بيتأكد إن اللينك الحالي بتاع قسم تالتة إعدادي (بيبدأ بـ #prep3) */
   function isP3(h) { return /^#prep3/.test(h || ''); }
 
+/* بينزل بالصفحة لحد عنصر معيّن بهدوء، ولو المتصفح مش بيدعم النزول الناعم بينزل عادي */
   function scrollTo(id) {
     var t = document.getElementById(id);
     if (!t) return;
     try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { t.scrollIntoView(); } catch (e2) { } }
   }
 
+/* بيرجّع مكان لوحة المعلم لو كانت مفتوحة، ولو مقفولة بيرجّع شاشة الدخول */
   function teacherTarget() {
     var sec = document.getElementById('section-teacher-dashboard');
     if (sec && !sec.classList.contains('hidden')) return 'section-teacher-dashboard';
@@ -84,11 +87,14 @@
     }
   }
 
+/* ستايل بيتحط مرة واحدة: في وضع تالتة إعدادي بيخفي كل حاجة في الصفحة ما عدا قسم تالتة إعدادي نفسه،
+   عشان القسمين مايظهروش فوق بعض */
   var st = document.createElement('style');
   st.id = 'p3-router-style';
   st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(script):not(style):not(link):not(template){display:none !important}';
   (document.head || document.documentElement).appendChild(st);
 
+/* بنعيد الحساب كل مرة اللينك يتغيّر، أو الصفحة ترجع من الكاش، أو المستخدم يرجع للتاب */
   window.addEventListener('hashchange', apply);
   window.addEventListener('pageshow', apply);
   window.addEventListener('focus', apply);
@@ -96,5 +102,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   else apply();
 
+/* بنطلّع الدالة بره (window.P3Router) عشان أي ملف تاني يقدر يناديها */
   window.P3Router = { apply: apply };
 })();
