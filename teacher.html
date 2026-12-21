@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '395';
+  var BUILD = '396';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1790,7 +1790,13 @@ body.ict-preview #mark-notice{display:none!important}
       } catch (eSt) { }
       if (tl && prev) tl.style.setProperty('display', 'none', 'important');
       /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
-      try { var pwf = document.getElementById('teacher-passcode'); if (pwf && hasSession) pwf.value = ''; } catch (ePw) { }
+      /* بنفضّي الخانة بعد ما المعلم يدخل فعلاً — مش وهي جلسة طالب مفتوحة،
+         وإلا كانت بتفضّي كلمة المرور قبل ما يضغط «فتح لوحة الطلاب». */
+      try {
+        var pwf = document.getElementById('teacher-passcode');
+        var sT = st();
+        if (pwf && (prev || (sT && sT.isTeacherMode))) pwf.value = '';
+      } catch (ePw) { }
       /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
       if (isPreview()) {
         try {
