@@ -784,7 +784,7 @@
           <input type="number" id="rc-count" min="1" max="100" value="5" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold" >
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition">إنشاء أكواد جديدة</button>
           <button type="button" onclick="copyAllRegCodes()" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-700 font-extrabold text-sm">نسخ كل الأكواد</button>
-          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير ملف CSV</button>
+          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير الأكواد CSV</button>
         </form>
         <div id="rc-list"></div>
       </div>
@@ -1310,7 +1310,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/grades-export.js?v=5"></script>
   <script src="js/ai-essay.js?v=4"></script>
   <script src="js/progress-board.js?v=20"></script>
-  <script src="js/answers-view.js?v=30"></script>
+  <script src="js/answers-view.js?v=31"></script>
   <script src="js/student-marks.js?v=5"></script>
   <script src="js/exam-guard.js?v=5"></script>
   <script src="js/lesson-gate.js?v=6"></script>
@@ -1853,6 +1853,7 @@ body.ict-preview #mark-notice{display:none!important}
       if (el.id === 'td-tabs-bar') return;
       if (!el.getAttribute('data-tdg')) el.setAttribute('data-tdg', classify(el));
     });
+    try { hoistGrades(); } catch (eG) { }
     if (bar && bar.parentNode === d) { place(); return; }
     bar = document.createElement('div');
     bar.id = 'td-tabs-bar';
@@ -1877,14 +1878,54 @@ body.ict-preview #mark-notice{display:none!important}
     if (d.firstChild !== bar) d.insertBefore(bar, d.firstChild);
   }
 
+  /* كروت متداخلة (الواجب الأسبوعي / الاختبار الموقوت): بتتفلتر مع التاب برضه */
+  var EXTRA = [];
+  function extras() {
+    var d = dash();
+    if (!d) return;
+    var out = [];
+    function byHead(re, g) {
+      var hs = [].slice.call(d.querySelectorAll('h2,h3')).filter(function (h) { return re.test(String(h.textContent || '')); });
+      if (!hs.length) return;
+      var c = hs[0].closest('div.rounded-2xl,div.rounded-3xl,section');
+      if (c && out.every(function (o) { return o.el !== c; })) out.push({ el: c, g: g });
+    }
+    byHead(/الواجب الأسبوعي/, 'hw');
+    byHead(/الاختبار الموقوت/, 'hw');
+    EXTRA = out;
+  }
+  /* بار «تنزيل ملف الدرجات» بيتشال من كارت الأكواد ويتحط في كارت لوحده جوه «تقارير» */
+  function hoistGrades() {
+    var d = dash();
+    if (!d) return;
+    var btn = document.getElementById('gx-btn');
+    if (!btn) return;
+    var host = document.getElementById('td-grades-card');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'td-grades-card';
+      host.className = 'rounded-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-4 mb-3';
+      host.innerHTML = '<h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">⬇️ تنزيل الدرجات CSV</h3>';
+      d.appendChild(host);
+    }
+    var wrap = btn.closest('div');
+    if (wrap && wrap.parentNode !== host) host.appendChild(wrap);
+    host.setAttribute('data-tdg', 'reports');
+  }
+
   function apply() {
     var d = dash();
     if (!d) return;
+    extras();
     [].slice.call(d.children).forEach(function (el) {
       if (el.id === 'td-tabs-bar') return;
       var g = el.getAttribute('data-tdg') || 'other';
       var show = (cur === 'all') || (g === cur);
       el.style.display = show ? '' : 'none';
+    });
+    EXTRA.forEach(function (o) {
+      var showX = (cur === 'all') || (o.g === cur);
+      o.el.style.display = showX ? '' : 'none';
     });
     if (bar) [].slice.call(bar.querySelectorAll('[data-tdt]')).forEach(function (b) {
       var on = b.getAttribute('data-tdt') === cur;
