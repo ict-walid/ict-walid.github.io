@@ -1536,7 +1536,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         box.classList.add('on');
         box.innerHTML = '<div style="position:relative">' +
           '<div id="p3-vload" class="p3-skel" style="position:absolute;inset:0;z-index:2">' + '<span class="vs-skel-spin" aria-hidden="true"></span>' + '<span>بيحمّل الفيديو…</span></div>' +
-          '<video class="p3-video" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload noremoteplayback" oncontextmenu="return false" data-p3vfix="1"><source type="video/mp4"></video>' +
+          '<video class="p3-video" dir="ltr" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload noremoteplayback" oncontextmenu="return false" data-p3vfix="1"><source type="video/mp4"></video>' +
           '</div>';
         var v = box.querySelector('video');
         var vload = box.querySelector('#p3-vload');
@@ -1890,6 +1890,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
 
   function reg(lessonId) {
     var m = $('<div class="p3-modal"><div class="p3-sheet"><div class="p3-sheet-brand"><img src="' + IMG_LOGO + '" alt="" width="30" height="30"><b>م/ وليد محمود</b></div><div class="p3-h">سجل بياناتك</div><div style="color:#475569;font-size:13.5px;font-weight:600;line-height:1.8">هنبعتلك جديد الدروس والأسئلة على الرقم ده.</div>' +
+      '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #99f6e4;font-size:12.5px;font-weight:800;color:#0f766e;line-height:1.7">محتاج مساعدة أو معاك سؤال؟ كلمني على واتساب: <a href="' + WA + '" target="_blank" rel="noopener" style="color:#0d9488;font-weight:900;text-decoration:underline"><span dir="ltr">' + PHONE + '</span></a></div>' +
       '<label>الاسم بالكامل</label><input id="p3n" autocomplete="name" maxlength="60">' +
       '<label>رقم الموبايل (واتساب)</label><input id="p3p" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01XXXXXXXXX" dir="ltr" style="text-align:right">' +
       '<label>المحافظة</label><select id="p3g"><option value="">اختار المحافظة</option>' + GOVS.map(function (g) { return '<option>' + g + '</option>'; }).join('') + '</select>' +
