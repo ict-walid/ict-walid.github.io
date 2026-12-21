@@ -278,6 +278,7 @@
     if (x) x.onclick = close;
   }
 
+  var openHash = '';
   function open() {
     style();
     if (!OVER) {
@@ -292,6 +293,7 @@
     paint();
     OVER.scrollTop = 0;
     try { history.replaceState(null, '', location.pathname + location.search + '#mistakes'); } catch (e) { }
+    openHash = String(location.hash || '');
   }
   function close() {
     if (OVER && OVER.parentNode) OVER.parentNode.removeChild(OVER);
@@ -397,6 +399,20 @@
     window[n] = function () { try { if (OVER) close(); } catch (e) { } return f.apply(this, arguments); };
     window[n].__mstNav = true;
   });
+  /*
+     التطبيق بغيّر اللينك بـpushState/replaceState — مفيش حدث hashchange،
+     فالبانل كان بيفضل فوق الصفحة والكليكات بتضيع. بنراقب اللينك كل نص ثانية.
+   */
+  setInterval(function () {
+    if (!OVER) return;
+    try { if (String(location.hash || '') !== openHash) close(); } catch (e) { }
+  }, 500);
+  /* وأي لينك جوه البانل (زي «افتح الدرس ›») يقفل البانل بعد ما ينقلك */
+  document.addEventListener('click', function (e) {
+    if (!OVER) return;
+    var a = e.target && e.target.closest ? e.target.closest('#mst a[href^="#"]') : null;
+    if (a) setTimeout(function () { try { if (OVER) close(); } catch (er) { } }, 60);
+  }, true);
   /* كليك بره الصفحة نفسها (على الخلفية) يقفلها بدل ما يضيع */
   document.addEventListener('click', function (e) {
     if (OVER && e.target === OVER) { try { close(); } catch (er) { } }
