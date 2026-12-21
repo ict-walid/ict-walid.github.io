@@ -254,7 +254,7 @@
           if (e.n) h += '<div class="mst-n">' + esc(e.n) + '</div>';
           h += '<div class="mst-meta"><span class="mst-chip">' + (e.src === 'exam' ? 'امتحان' : 'درس') + '</span>' +
             (e.lt ? '<span class="mst-chip">' + esc(e.lt) + '</span>' : '') +
-            (e.l ? '<button type="button" class="mst-chip" data-mst-go="' + esc(e.l) + '" data-mst-g="' + esc(e.g) + '" style="border:0;cursor:pointer;font:inherit">افتح الدرس ›</button>' : '') +
+            (e.l ? '<button type="button" class="mst-chip" onclick="openMistakesLesson(\'' + esc(e.l) + '\',\'' + esc(e.g) + '\')" style="border:0;cursor:pointer;font:inherit">افتح الدرس ›</button>' : '') +
             '</div></div>';
         });
       });
@@ -311,7 +311,7 @@
     if (!OVER) {
       OVER = document.createElement('div');
       OVER.id = 'mst';
-      OVER.innerHTML = '<div class="mst-h"><h2>📕 أخطائي</h2><button type="button" class="mst-x">✕ رجوع</button></div><div class="mst-wrap"></div>';
+      OVER.innerHTML = '<div class="mst-h"><h2>📕 أخطائي</h2><button type="button" class="mst-x" onclick="closeMistakes()">✕ رجوع</button></div><div class="mst-wrap"></div>';
       /* قسم تالتة إعدادي بيخفي كل حاجة بره #p3، فلو إحنا جواه نركّب الصفحة جواه */
       var host = document.getElementById('p3') || document.body;
       host.appendChild(OVER);
@@ -343,6 +343,19 @@
   }
   window.ictOpenMistakes = open;
   window.ictCloseMistakes = close;
+  /* أسماء عالمية للأزرار (onclick في الـHTML) — أضمن من أي listener */
+  window.closeMistakes = close;
+  window.openMistakesLesson = function (lid, g) {
+    try { close(); } catch (e0) { }
+    setTimeout(function () {
+      try {
+        if (g === 'p3') { location.hash = '#prep3/' + lid; return; }
+        var ch = parseInt(String(lid).split('-')[0], 10);
+        if (typeof openLesson === 'function' && !isNaN(ch)) openLesson(ch, lid);
+        else location.hash = '#t1/lessons/' + lid;
+      } catch (e) { try { location.hash = '#t1/lessons/' + lid; } catch (e2) { } }
+    }, 60);
+  };
 
   /* ---------- زرار في الهيدر ---------- */
   function updateBadge() {
