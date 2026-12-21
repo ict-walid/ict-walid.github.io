@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '392';
+  var BUILD = '393';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1725,6 +1725,11 @@ body.ict-no-teacher-card #form-teacher-login{display:none!important}
 body.ict-no-teacher-card #teacher-login-card{display:none!important}
 /* المعاينة = صفحة طالب بالظبط: بوابة الدخول كلها مش ظاهرة (كانت بتسيب مربع فاضي) */
 body.ict-preview #auth-portal-section{display:none!important}
+/* جلسة طالب على teacher.html: صفحة المعلم بس (كارت «للمعلم فقط» + كلمة المرور)، مش خليط مع صفحة الطالب */
+body.ict-student-on-teacher .tab-section{display:none!important}
+body.ict-student-on-teacher #mobile-bottom-nav,body.ict-student-on-teacher #desktop-main-nav{display:none!important}
+/* المعاينة: إشعارات الطالب مش مكانها في المعاينة */
+body.ict-preview #mark-notice{display:none!important}
 </style>
 <script>
 /* مفيش أي كنترول معلم في صفحة طالب/معاينة:
@@ -1760,6 +1765,11 @@ body.ict-preview #auth-portal-section{display:none!important}
       var prev = isPreview();
       try { document.body.classList.toggle('ict-no-teacher-card', prev); } catch (eCls) { }
       try { document.body.classList.toggle('ict-preview', prev); } catch (eCls2) { }
+      /* جلسة طالب عادية على صفحة المعلم: نخفي محتوى الطالب ونخلي صفحة المعلم لوحدها */
+      try {
+        var onTeacherPage = /teacher\.html/i.test(String(location.pathname || ''));
+        document.body.classList.toggle('ict-student-on-teacher', !!(onTeacherPage && hasSession && !prev && !isTeacher()));
+      } catch (eSt) { }
       if (tl && prev) tl.style.setProperty('display', 'none', 'important');
       /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
       try { var pwf = document.getElementById('teacher-passcode'); if (pwf && hasSession) pwf.value = ''; } catch (ePw) { }
