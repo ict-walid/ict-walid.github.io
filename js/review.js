@@ -82,7 +82,7 @@
       var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit' });
       var p = {}; f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
       return p.day + '/' + p.month;
-    } catch (e) { return d.toLocaleDateString('ar-EG'); }
+    } catch (e) { return d.toLocaleDateString('ar-EG-u-nu-latn'); }
   }
   /* بعد الإجابة: نحدد الصف الجديد والموعد الجاي */
   function grade(key, ok) {
