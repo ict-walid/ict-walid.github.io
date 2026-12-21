@@ -146,6 +146,9 @@
     if (!all.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
     el.style.display = '';
     var n = due.length;
+    var sig = n + '|' + all.length + '|' + (nd || 0);
+    if (el.getAttribute('data-sig') === sig) return;   /* نفس الحالة: مفيش إعادة رسم */
+    el.setAttribute('data-sig', sig);
     el.innerHTML = '<div><div class="rv-t">🔁 مراجعة الأخطاء</div><div class="rv-s">' +
       (n ? ('عندك ' + n + ' سؤال مستحق للمراجعة النهاردة') : (nd ? ('مفيش مراجعة النهاردة — أقرب موعد ' + when(nd)) : 'مفيش أسئلة مستحقة دلوقتي')) +
       '</div></div>' +
@@ -247,8 +250,11 @@
   function boot() {
     mount();
     try { var mo = new MutationObserver(poke); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-    setInterval(poke, 60000);
+    /* الجلسة وبيانات «أخطائي» بتوصل بعد التحميل بشوية، فبنعيد الرسم كام مرة في الأول */
+    [1200, 3000, 8000, 15000].forEach(function (t) { setTimeout(poke, t); });
+    setInterval(poke, 8000);
     window.addEventListener('hashchange', function () { setTimeout(mount, 400); });
+    window.addEventListener('storage', poke);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
