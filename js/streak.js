@@ -298,11 +298,15 @@
   }
 
   /* إرسال الحالة للسيرفر: مرة كل دقيقة بالكتير، وفورًا لو force */
-  var lastSync = 0, lastN = -1;
+  var lastSync = 0, lastN = -1, lastOkN = -1, rateUntil = 0;
   function sync(force) {
     var t = tick(), w = t.w;
     if (busy) return;
-    if (!force && Date.now() - lastSync < SYNC_MS) return;
+    /* السيرفر بيرفض الإرسال المتكرر بـ«rate»: بعد الرفض بنستنى 10 دقايق،
+       والإرسال العادي مش أكتر من مرة كل 5 دقايق، ومش بنبعت لو الرقم ماتغيّرش */
+    if (rateUntil && Date.now() < rateUntil) return;
+    if (!force && Date.now() - lastSync < 300000) return;
+    if (force && num(t.n) === lastOkN && Date.now() - lastSync < 180000) return;
     busy = true;
     var tokP = Promise.resolve('');
     if (w.kind === 'u') {
@@ -317,7 +321,7 @@
       return post(body);
     }).then(function (j) {
       if (j && j.ok) {
-        lastN = num(t.n);
+        lastN = num(t.n); lastOkN = num(t.n);
         var rec = loadRec(w.id);
         rec.srv = {
           streak: num(j.streak), best: num(j.best), week: num(j.week), points: num(j.points),
@@ -329,7 +333,7 @@
       } else {
         /* السيرفر بيرد «rate» لما الإرسال يتكرر بسرعة: ده مش عطل نت —
            بنسيب آخر أرقام معروفة ونعيد المحاولة بعد 5 دقايق بدل ما نستسلم */
-        if (j && j.error === 'rate') { lastSync = Date.now() + 210000; net = ''; }
+        if (j && j.error === 'rate') { rateUntil = Date.now() + 600000; lastSync = Date.now(); net = ''; }
         else net = (j && j.error) || 'bad';
       }
     }).catch(function () { net = 'net'; }).then(function () {
@@ -363,9 +367,9 @@
     /* أول مزامنة بعد شوية عشان ما نتعبش الصفحة وهي بتفتح */
     setTimeout(function () { sync(false); }, 2500);
     setInterval(function () { poke(); }, 30000);
-    setInterval(function () { sync(false); }, 90000);
-    /* الرقم اتغيّر (الطالب حل سؤال) → بنبعت فورًا، مش مستنيين الدقيقة والنص */
-    setInterval(function () { try { if (num(tick().n) !== lastN) sync(true); } catch (e) { } }, 20000);
+    setInterval(function () { sync(false); }, 300000);
+    /* الرقم اتغيّر (الطالب حل سؤال) → بنبعت، بحد أدنى 3 دقايق بين كل إرسالين */
+    setInterval(function () { try { if (num(tick().n) !== lastOkN) sync(true); } catch (e) { } }, 60000);
     try {
       var mo = new MutationObserver(poke);
       mo.observe(document.body, { childList: true, subtree: true });
