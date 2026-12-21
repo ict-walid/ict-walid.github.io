@@ -151,6 +151,29 @@
     } catch (e) {}
   }
 
+  /*
+     شبكة أمان: بعد أي استعادة لاختبار متسلَّم، لو صندوق النتيجة فضل فاضي
+     (السيرفر مش بيرجّع النتيجة تاني بعد الريفريش) بنحط النتيجة المحفوظة.
+   */
+  function restoreResultBox(u, html, tries) {
+    if (!html) return;
+    try {
+      var box = document.getElementById('exam-result');
+      if (box) {
+        if (!String(box.innerHTML || '').trim()) {
+          box.innerHTML = html;
+          box.classList.remove('hidden');
+          var ex = window.__t1ex && window.__t1ex[u];
+          if (ex) ex.finished = true;
+          var nb = document.getElementById('ex-new-' + u); if (nb) nb.classList.add('hidden');
+          var fb = document.getElementById('ex-finish-' + u); if (fb) fb.classList.add('hidden');
+        }
+        return;
+      }
+    } catch (e) { }
+    if ((tries || 0) > 0) setTimeout(function () { restoreResultBox(u, html, (tries || 0) - 1); }, 250);
+  }
+
   var origShow = {};
   /*
      بتلفّ دالة عرض الاختبار: تستعيد المحفوظ قبل الرسم، وبعد الرسم ترجّع الإجابات مكانها.
@@ -178,6 +201,7 @@
       }
       var r = f.apply(this, args);
       if (replay) { applyReplay(u, replay, 12); if (replay.finished) { try { window.scrollTo(0, 0); } catch (eS) {} } }
+      if (replay && replay.finished) { restoreResultBox(u, (replay.resultHtml || replay.html || ''), 24); }
       save(u);
       /* أمان: لو الاختبار اتحمّل لكن الصفحة مارضيتش تعرضه، بنفتحه إحنا */
       (function (uu) {
