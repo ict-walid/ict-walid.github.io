@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '306';
+  var BUILD = '307';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1426,10 +1426,12 @@
   function openReport(row) {
     var d = rowData(row);
     if (!d.name) return;
-    var w = window.open('', '_blank');
-    if (!w) { alert('المتصفح منع فتح التقرير — اسمح بالنوافذ المنبثقة.'); return; }
-    w.document.write(reportHTML(d));
-    w.document.close();
+    /* Blob URL: أضمن من document.write على نافذة فاضية */
+    var html = reportHTML(d);
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    var w = window.open(url, '_blank');
+    if (!w) { alert('المتصفح منع فتح التقرير — اسمح بالنوافذ المنبثقة.'); }
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } }, 60000);
   }
 
   function decorate() {
