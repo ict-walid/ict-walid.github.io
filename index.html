@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '384';
+  var BUILD = '385';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1622,6 +1622,13 @@ button[data-opt].bg-red-100,button[data-opt].bg-rose-50{background-color:#fee2e2
 html.dark button[data-opt].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
 html.dark button[data-opt].bg-teal-50,html.dark button[data-opt].bg-emerald-100{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
 html.dark button[data-opt].bg-red-100,html.dark button[data-opt].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
+/* اختيارات تدريبات بنك الأسئلة (gq-*) — نفس مشكلة الأساس bg-slate-50 / border-slate-200 */
+button[id^="gq-"].bg-blue-100{background-color:#dbeafe!important;border-color:#3b82f6!important;color:#1e3a8a!important}
+button[id^="gq-"].bg-teal-50{background-color:#ccfbf1!important;border-color:#0d9488!important;color:#134e4a!important}
+button[id^="gq-"].bg-rose-50{background-color:#fee2e2!important;border-color:#ef4444!important;color:#7f1d1d!important}
+html.dark button[id^="gq-"].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
+html.dark button[id^="gq-"].bg-teal-50{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
+html.dark button[id^="gq-"].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
 </style>
 <style>
 /* أدوات الطالب في الهيدر (إنجازك + أخطائي) بتختفي في وضع المعلم — بقاعدة CSS
