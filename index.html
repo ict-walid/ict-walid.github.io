@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '378';
+  var BUILD = '379';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1641,6 +1641,114 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
+})();
+</script>
+<script>
+/* البند: بعد الريفريش الإجابة المختارة كانت ترجع فاضية والعداد لسه شايفها محلولة.
+   السبب إن أسئلة التقييم بتترسم قبل ما appState.solvedAssess يوصل (أو بيوصل بعد الرسم)،
+   فالخيار المحفوظ مابيتلوّنش. الملف ده بيلوّن الاختيار المحفوظ بس — قراءة وعرض،
+   مفيش أي تغيير في الحفظ ولا في التصحيح ولا في العدّاد. */
+(function () {
+  'use strict';
+  if (window.__apPicks) return;
+  window.__apPicks = true;
+  var MARK = /bg-blue-100|bg-red-100|bg-emerald-100/;
+
+  function state() {
+    try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { }
+    return window.appState || null;
+  }
+
+  function paint() {
+    var st = state();
+    if (!st) return;
+    var sa = st.solvedAssess || {};
+    var keys = Object.keys(sa);
+    if (!keys.length) return;
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k];
+      if (id.indexOf('essay:') === 0) continue;
+      var box = document.getElementById(id + '-mc');
+      if (!box) continue;
+      var btns = box.querySelectorAll('button[data-opt]');
+      if (!btns.length) continue;
+      var marked = false;
+      for (var i = 0; i < btns.length; i++) { if (MARK.test(btns[i].className)) { marked = true; break; } }
+      if (marked) continue;
+      var pick = sa[id];
+      var b = box.querySelector('button[data-opt="' + pick + '"]');
+      if (!b) continue;
+      b.className += ' bg-blue-100 dark:bg-blue-900/40 border-blue-500 text-blue-900 dark:text-blue-100';
+    }
+  }
+
+  /* ------- تدريبات بنك الأسئلة (gq-*): الاختيار ماكانش بيتحفظ أصلاً -------
+     answerGradedQuestion كان بيحفظ السؤال في solvedPractice بس (العداد)، ومابيحفظش
+     الاختيار نفسه — فالريفريش كان يرجّع السؤال فاضي والعداد لسه شايفه محلول.
+     بنحفظ الاختيار محليًا (مش بنلمس التصحيح ولا الدرجة) وبنرجّع تلوينه بعد الريفريش. */
+  var PKEY = 'ict_gp_pick_v1_';
+
+  function userKey() {
+    var st = state();
+    try {
+      var u = st && st.currentUser;
+      return u ? String(u.uid || u.username || '') : '';
+    } catch (e) { return ''; }
+  }
+  function picksRead() {
+    var k = userKey();
+    if (!k) return {};
+    try { return JSON.parse(localStorage.getItem(PKEY + k) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function picksWrite(o) {
+    var k = userKey();
+    if (!k) return;
+    try { localStorage.setItem(PKEY + k, JSON.stringify(o)); } catch (e) { }
+  }
+  function saveGradedPick(ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('button[id^="gq-"][id*="-opt-"]') : null;
+    if (!t) return;
+    var m = /^gq-(.+)-opt-(\d+)$/.exec(t.id || '');
+    if (!m) return;
+    var o = picksRead();
+    o[m[1]] = parseInt(m[2], 10);
+    picksWrite(o);
+  }
+  function paintGraded() {
+    var picks = picksRead();
+    var ids = Object.keys(picks);
+    if (!ids.length) return;
+    for (var k = 0; k < ids.length; k++) {
+      var qid = ids[k];
+      var fb = document.getElementById('gq-fb-' + qid);
+      if (!fb) continue;
+      var card = fb.parentNode;
+      if (!card) continue;
+      var btns = card.querySelectorAll('button[id^="gq-"]');
+      if (!btns.length) continue;
+      var marked = false;
+      for (var i = 0; i < btns.length; i++) {
+        var c = btns[i].className || '';
+        if (/border-teal-600|bg-teal-50|bg-rose-50|bg-blue-100/.test(c)) { marked = true; break; }
+      }
+      if (marked) continue;
+      var b = document.getElementById('gq-' + qid + '-opt-' + picks[qid]);
+      if (!b) continue;
+      b.className += ' bg-blue-100 dark:bg-blue-900/40 border-blue-500 text-blue-900 dark:text-blue-100';
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+      fb.textContent = 'إجابتك المحفوظة من قبل — اختار إجابة تانية لو عايز تعيد التصحيح.';
+      fb.classList.remove('hidden');
+    }
+  }
+
+  function schedule() { clearTimeout(schedule.__t); schedule.__t = setTimeout(paintAll, 120); }
+  function paintAll() { try { paint(); } catch (e) { } try { paintGraded(); } catch (e2) { } }
+  document.addEventListener('click', saveGradedPick, true);
+  setInterval(paintAll, 1500);
+  document.addEventListener('click', schedule, true);
+  window.addEventListener('hashchange', function () { setTimeout(paintAll, 350); });
+  window.addEventListener('assess-graded', schedule);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAll); else paintAll();
 })();
 </script>
 <script>
