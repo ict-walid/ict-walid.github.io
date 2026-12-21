@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '307';
+  var BUILD = '309';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1525,15 +1525,19 @@
   function termBar() {
     var tb = document.getElementById('term-bar');
     if (!tb) return;
-    var s = null; try { s = window.appState; } catch (e) { }
-    if (!s) return;
-    var want = !!(s.currentUser || s.isTeacherMode);
-    if (want && tb.classList.contains('hidden')) { tb.classList.remove('hidden'); tb.style.display = ''; }
+    var s = null; try { s = window.appState || null; } catch (e) { }
+    var lb = document.getElementById('header-logout-btn');
+    var signed = !!(s && (s.currentUser || s.isTeacherMode)) || !!(lb && !lb.classList.contains('hidden') && lb.offsetParent !== null);
+    if (!signed) return; /* الزائر: التطبيق يتحكم في الإخفاء */
+    if (tb.classList.contains('hidden')) tb.classList.remove('hidden');
+    if (tb.style.display === 'none') tb.style.display = '';
+    if (tb.classList.contains('grid-cols-1')) { tb.classList.remove('grid-cols-1'); tb.classList.add('grid-cols-2'); }
+    var want = true;
     /* نص زرار الترم التاني حسب ما يكون مفتوح ولا مقفول */
     var b2 = document.getElementById('term-btn-2');
     if (b2 && want) {
-      var open = false;
-      try { open = !!(s.term2Open || s.isTeacherMode || (s.currentUser && s.currentUser.username === 'mr_walid_preview')); } catch (e) { }
+      var open = true;
+      try { open = !!(s && (s.term2Open || s.isTeacherMode || (s.currentUser && s.currentUser.username === 'mr_walid_preview'))); } catch (e) { }
       if (b2.getAttribute('data-open') !== String(open)) {
         b2.setAttribute('data-open', String(open));
         b2.innerHTML = open ? 'الترم التاني' : '🔒 الترم التاني <span class="text-xs font-bold">(قريبًا)</span>';
