@@ -363,15 +363,19 @@
   function paint(el, d) {
     var uid = el.getAttribute('data-tdfin');
     var st = typeof studentsRegistry !== 'undefined' && studentsRegistry[uid];
-    var parts = [], f = typeof window.ictActiveServerFinal === 'function' ? window.ictActiveServerFinal(st, d.final) : d.final;
-    if (f && Number(f.t) > 0) parts.push('النهائي: ' + f.r + '/' + f.t + ' (' + f.pct + '%)');
+    var f = typeof window.ictActiveServerFinal === 'function' ? window.ictActiveServerFinal(st, d.final) : d.final;
+    /*
+       الخانة دي بتاعة «الاختبار النهائي» بس. زمان كانت بتتحط فيها درجات الشامل
+       كمان، فكانت تطلع «شامل 1: 40.36/50» تحت عنوان «الاختبار النهائي» —
+       والطالب اللي ما حلّش النهائي كان بيبان كإنه حلّه. شامل بقت في tooltip بس.
+    */
+    el.textContent = (f && Number(f.t) > 0) ? (f.r + '/' + f.t + ' (' + f.pct + '%)') : '—';
     var u = d.units || {}, uk = Object.keys(u).sort(), sh = [];
     uk.forEach(function (k) {
       var x = u[k];
       if (x && Number(x.t) > 0) sh.push((k === 'term' ? 'الترم' : k) + ': ' + x.s + '/' + x.t);
     });
-    if (sh.length) parts.push('شامل ' + sh.join(' • '));
-    if (parts.length) el.textContent = parts.join(' — ');
+    if (sh.length) el.setAttribute('title', 'شامل ' + sh.join(' • '));
     el.setAttribute('data-tdfin-done', '1');
   }
   function pending() {
