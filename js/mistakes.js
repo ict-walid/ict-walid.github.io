@@ -383,8 +383,23 @@
     setTimeout(updateBadge, 3000);
   }
   window.addEventListener('hashchange', function () {
-    try { if (location.hash === '#mistakes') { if (!OVER) open(); } else if (OVER && location.hash !== '#mistakes') { } } catch (e) { }
+    try {
+      if (location.hash === '#mistakes') { if (!OVER) open(); }
+      /* أي تنقّل تاني يقفل «أخطائي» — كانت بتفضل فوق الصفحة وتشفط الكليكات */
+      else if (OVER) close();
+    } catch (e) { }
   });
+  /* ونفس الحكاية مع أي تنقّل جوه التطبيق (تاب/درس) مابيغيّرش اللينك */
+  ['switchTab', 'openLesson', 't2Go', 't2OpenLesson', 'showT1Exam', 'showT1TermExam'].forEach(function (n) {
+    var f = window[n];
+    if (typeof f !== 'function' || f.__mstNav) return;
+    window[n] = function () { try { if (OVER) close(); } catch (e) { } return f.apply(this, arguments); };
+    window[n].__mstNav = true;
+  });
+  /* كليك بره الصفحة نفسها (على الخلفية) يقفلها بدل ما يضيع */
+  document.addEventListener('click', function (e) {
+    if (OVER && e.target === OVER) { try { close(); } catch (er) { } }
+  }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
