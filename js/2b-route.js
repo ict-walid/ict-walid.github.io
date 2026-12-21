@@ -66,6 +66,18 @@
   function onRouteHash() {
     return /^#t[12](\/|$)/.test(String(location.hash || ''));
   }
+  /*
+     الطالب فتح امتحان شامل (زي «شامل 1»)؟ ساعتها مسار اللينك ممنوع يرجّعه
+     لتاب التدريبات ويقفل الامتحان اللي هو فاتحه — دي كانت أكبر مشكلة عند الطلاب.
+   */
+  function examOpen() {
+    try {
+      if (!/^t1-exam-/.test(String(appState.selectedLessonId || ''))) return false;
+      var k = String(appState.selectedLessonId).slice(8);
+      var ex = window.__t1ex && window.__t1ex[k];
+      return !!(ex && ex.list && ex.list.length);
+    } catch (e) { return false; }
+  }
 
   /*
      بتقول المكان اللي الصفحة واقفة فيه دلوقتي (عشان يتكتب في اللينك).
@@ -239,7 +251,7 @@
         pendingRoute = null;
         applyRoute(r, true);
         /* nav-resume ممكن يرجّع مكانه القديم بعد الدخول — اللينك هو اللي بيكسب */
-        setTimeout(function () { if (!applying) applyRoute(r, false); }, 900);
+        setTimeout(function () { if (!applying && !examOpen()) applyRoute(r, false); }, 900);
         holdRoute(r);
       } else if (tries > 120) {
         clearInterval(iv);
@@ -263,7 +275,7 @@
     var reapplied = 0;
     var done = false;
     function stop() { done = true; }
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+    ['pointerdown', 'mousedown', 'click', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, stop, { once: true, passive: true });
     });
     window.addEventListener('popstate', stop);
@@ -272,6 +284,8 @@
     });
     var iv = setInterval(function () {
       if (done || reapplied > 8 || Date.now() - started > 20000) { clearInterval(iv); return; }
+      /* الطالب فتح امتحان شامل: مفيش إعادة تطبيق للمسار */
+      if (examOpen()) { clearInterval(iv); return; }
       var cur = currentRoute();
       if (!cur) return;
       if (cur.split('/').slice(0, 2).join('/') === head) return;
