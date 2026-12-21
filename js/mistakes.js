@@ -419,37 +419,10 @@
     if (!OVER) return;
     try { if (String(location.hash || '') !== openHash) close(); } catch (e) { }
   }, 500);
-  /* وأي لينك جوه البانل (زي «افتح الدرس ›») يقفل البانل بعد ما ينقلك */
-  document.addEventListener('click', function (e) {
-    if (!OVER) return;
-    var a = e.target && e.target.closest ? e.target.closest('#mst a[href^="#"]') : null;
-    if (a) setTimeout(function () { try { if (OVER) close(); } catch (er) { } }, 60);
-  }, true);
-  /* كليك على الخلفية (أي حاجة مش كارت/هيدر/زرار) يقفل البانل.
-     البانل بيغطي شريط التنقّل السفلي، فكان أي كليك عليه بيتشفط والبانل يفضل مفتوح. */
-  document.addEventListener('click', function (e) {
-    if (!OVER) return;
-    var t = e.target;
-    /* «✕ رجوع» بيتعامل معاه هنا (delegation) — أضمن من onclick على الزرار */
-    if (t && t.closest && t.closest('.mst-x')) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) { } try { close(); } catch (e1) { } return; }
-    if (t && t.closest && (t.closest('.mst-c') || t.closest('.mst-h'))) return;
-    /* الضغطة على خلفية البانل بتتقفل، وبنمرّرها للعنصر اللي تحتها
-       (شريط التنقّل مثلًا) عشان الطالب يروح للتاب اللي داس عليه مش للرئيسية */
-    var under = null;
-    try {
-      var x = e.clientX, y = e.clientY;
-      if (x || y) {
-        var prev = OVER.style.display;
-        OVER.style.display = 'none';
-        under = document.elementFromPoint(x, y);
-        OVER.style.display = prev;
-      }
-    } catch (er3) { }
-    try { close(); } catch (er2) { }
-    if (under && under !== document.body && under !== document.documentElement) {
-      try { under.click(); } catch (er4) { }
-    }
-  }, true);
+  /* مفيش أي listener عام على الكليك ولا أي preventDefault:
+     لينك «افتح الدرس ›» بيمشي طبيعي (وبعدها اللينك بيتغيّر فالبانل بيقفل)،
+     وزر «✕ رجوع» ليه onclick في paint(). */
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
