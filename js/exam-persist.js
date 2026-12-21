@@ -164,7 +164,9 @@
       /* الامتحان المتسلَّم يفضل متسلَّم: إعادة الفتح تعرض النتيجة، ولا إعادة إلا بعد تصفير المعلم (السجل الفارغ بعد التصفير = اختبار جديد مختلف) */
       if (fresh) { delete window.__t1ex[u]; s = null; args = key ? [true] : [u, true]; mem = null; }
       var replay = null;
-      if (s && !mem) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
+      /* لو المحفوظ بيقول إن الاختبار متسلَّم والذاكرة ماعندهاش كده، المحفوظ هو الصحيح:
+         من غيره الطالب بيفتح الاختبار بعد الريفريش بيلاقيه «متسلَّم» من غير نتيجة. */
+      if (s && (!mem || (s.finished && !mem.finished))) { try { window.__t1ex[u] = rebuild(u, s); replay = s; } catch (e) { delete window.__t1ex[u]; replay = null; } }
       else if (!fresh && mem) {
         /* الاختبار محمّل بالفعل في الذاكرة: أعد رسم إجاباته (أو نتيجته لو متسلَّم) على الصفحة الجديدة */
         replay = { finished: !!mem.finished, res: {}, ans: mem.ans || {}, html: (s && s.resultHtml) || '' };
