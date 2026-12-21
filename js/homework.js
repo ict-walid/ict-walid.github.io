@@ -290,12 +290,41 @@
         '<button type="button" class="hwd" data-hw-del="' + esc(h.id) + '">حذف</button></span></div>';
     }).join('') + '</div>';
   }
+  /*
+     قايمة الدروس في الواجب: قايمة اختيار بدل نص حر.
+     تانية بكالوريا: دروس الوحدات الأربع (1-1 … 4-4) من T1_EXAM_UNITS.
+     تالتة إعدادي: دروس window.PREP3 (u1l1 …) بعناوينها.
+   */
+  function fillLessonOptions() {
+    var sec = ((document.getElementById('hw-sec') || {}).value) || 't2';
+    var sel = document.getElementById('hw-lesson');
+    if (!sel) return;
+    var prev = sel.value;
+    var out = ['<option value="">اختر الدرس…</option>'];
+    if (sec === 'p3') {
+      var L = (window.PREP3 && window.PREP3.lessons) || [];
+      L.forEach(function (l) {
+        out.push('<option value="' + esc(l.id) + '">' + esc(l.id) + ' — ' + esc(l.title || '') + '</option>');
+      });
+    } else {
+      var U = (typeof T1_EXAM_UNITS !== 'undefined') ? T1_EXAM_UNITS : null;
+      var N = (typeof T1_EXAM_UNIT_NAME !== 'undefined') ? T1_EXAM_UNIT_NAME : {};
+      if (U) Object.keys(U).forEach(function (u) {
+        (U[u] || []).forEach(function (code) {
+          out.push('<option value="' + esc(code) + '">' + esc(code) + ' — ' + esc(N[u] || ('الوحدة ' + u)) + '</option>');
+        });
+      });
+    }
+    sel.innerHTML = out.join('');
+    if (prev) sel.value = prev;
+  }
+
   function shellHTML() {
     return '<h3>📌 الواجب الأسبوعي</h3>' +
       '<div style="font-size:12px;color:#64748b;font-weight:700">اختار القسم والدرس والمعاد، والواجب يظهر للطلاب في أول صفحتهم.</div>' +
       '<div class="hwf">' +
       '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
-      '<input id="hw-lesson" placeholder="كود الدرس (1-1 أو u1l1)">' +
+      '<select id="hw-lesson" title="اختر الدرس"><option value="">اختر الدرس…</option></select>' +
       '<input id="hw-title" placeholder="عنوان الواجب (اختياري)">' +
       '<input id="hw-due" type="datetime-local" lang="en-GB" title="المعاد بصيغة يوم/شهر/سنة — الساعة">' +
       '</div>' +
@@ -316,7 +345,13 @@
     var el = document.getElementById(TCARD);
     if (!el) return;
     if (!isTeacher()) { el.style.display = 'none'; return; }
-    if (el.getAttribute('data-shell') !== '1') { el.innerHTML = shellHTML(); el.setAttribute('data-shell', '1'); }
+    if (el.getAttribute('data-shell') !== '1') {
+      el.innerHTML = shellHTML();
+      el.setAttribute('data-shell', '1');
+      var sc = document.getElementById('hw-sec');
+      if (sc && !sc.getAttribute('data-fill')) { sc.setAttribute('data-fill', '1'); sc.addEventListener('change', fillLessonOptions); }
+      fillLessonOptions();
+    }
     el.style.display = '';
     paintRows();
   }
