@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '325';
+  var BUILD = '326';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1250,6 +1250,11 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       var k = sessionStorage.getItem('ict_sess_kind') || '';
       if (k.indexOf('student:') === 0) return 'student';
       if (k.indexOf('teacher:') === 0) return 'teacher';
+    } catch (e) { }
+    /* وضع معاينة المحتوى من لوحة المعلم: بيتعامل كمعلم (مش طالب) */
+    try {
+      var nm = document.getElementById('header-student-name');
+      if (nm && /معاينة/.test(nm.textContent || '')) return 'teacher';
     } catch (e) { }
     /* أوضح دليل على جلسة المعلم: لوحة متابعة الطلاب نفسها ظاهرة */
     var td = document.getElementById('section-teacher-dashboard');
