@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '396';
+  var BUILD = '397';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1232,7 +1232,9 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       if (window.__cloudReadyDone && cs && cs.ready && cs.auth && !cs.auth.currentUser) { clearInterval(iv); resolve(); }
     } catch (e) { }
   }, 200);
-  setTimeout(function () { clearInterval(iv); resolve(); }, 6000);
+  /* كارت الدخول ثابت في الصفحة — مفيش داعي نحجبه 6 ثواني مستنيين Firebase.
+     1.2 ثانية كفاية، ولو الجلسة ظهرت قبلها بيتفتح فورًا. */
+  setTimeout(function () { clearInterval(iv); resolve(); }, 1200);
   /* جلسة موجودة (معلم أو معاينة)؟ كارت كلمة المرور يختفي فورًا ومهما حصل */
   function ictSignedIn() {
     var s = null; try { s = window.appState || null; } catch (e) { }
@@ -1837,6 +1839,8 @@ body.ict-preview #mark-notice{display:none!important}
     /* بنصنّف من عنوان الكارت الأول (أدق بكتير من نص الكارت كله) وبعدها من أول النص */
     var h = el.querySelector('h2, h3');
     var t = h ? String(h.innerText || '') : String(el.innerText || '').slice(0, 120);
+    /* التصدير والتنزيل تقارير مهما كان العنوان فيه كلمة «درجات» */
+    if (/تنزيل|تصدير|CSV|ملف الدرجات|طباعة/i.test(t)) return 'reports';
     for (var i = 1; i < GROUPS.length; i++) if (GROUPS[i].re.test(t)) return GROUPS[i].k;
     return 'other';
   }
