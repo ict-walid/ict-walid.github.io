@@ -3,6 +3,10 @@
    بلوك الأكواد نسخة طبق الأصل من بلوك أكواد تانية: اسم لكل كود في صفّه، والاستخدام وجانبه الإيميل،
    وحالة الكود، وأزرار نسخ/تعطيل/حذف، وفوقهم عدّاد الأكواد وأزرار الإنشاء والنسخ الكامل وCSV. */
 (function () {
+  /*
+     مسارات البيانات القديمة لأكواد تالتة إعدادي وبيانات المسجلين.
+     ملحوظة: الأكواد نفسها بقت على السيرفر (Apps Script) — المسارات دي للقراءة القديمة بس.
+   */
   var P = 'artifacts/ict-mr-walid-app/public/data/p3keys';
   var LEADS = 'artifacts/ict-mr-walid-app/public/data/leads9';
   var STUDENTS = 'artifacts/ict-mr-walid-app/public/data/students';
@@ -73,6 +77,9 @@
       b.className = 'px-4 py-2.5 rounded-xl text-white font-extrabold text-xs sm:text-sm transition ' + (t2open ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-600 hover:bg-teal-700');
     }
   }
+  /*
+     صف «فتح/غلق تالتة إعدادي» في لوحة المعلم، تحت صف الترم التاني مباشرة.
+   */
   function buildTerm2Row() {
     if (t2row || !row) return;
     t2row = document.createElement('div');
@@ -146,6 +153,10 @@
     copyText(rows.join('\n'));
   }
 
+  /*
+     تصدير الأكواد لملف CSV (بيفتح في Excel). الأكواد المستخدمة والملغية بتتصدّر كمان
+     عشان المعلم يعرف مين استخدم إيه.
+   */
   function exportCsv() {
     var rows = lastRows || [];
     if (!rows.length) return say('مفيش أكواد للتصدير.', true);
@@ -265,6 +276,10 @@
     });
   }
 
+  /*
+     بيرسم جدول الأكواد: اسم لكل كود، حالته (متاح/مستخدم/ملغي)، وأزرار نسخ وتعطيل وحذف،
+     وفوقهم العدّاد وأزرار الإنشاء والنسخ الكامل والتصدير والطباعة.
+   */
   function paintCodes(rows) {
     if (!card) return;
     var listEl = card.querySelector('#td-p3-gate-list');
@@ -408,6 +423,10 @@
     if (cs) cs.innerHTML = open ? 'القسم: <span class="text-emerald-600 dark:text-emerald-400">مفتوح للكل</span>' : 'القسم: <span class="text-rose-600 dark:text-rose-400">مقفول — محتاج كود</span>';
   }
 
+  /*
+     بتقرا الأكواد وحالة البوابة من السيرفر وبتعيد الرسم. لو السيرفر رفض،
+     بتظهر رسالة واضحة بدل جدول فاضي.
+   */
   function refresh() {
     if (SCRIPT) {
       srvq('teacher.state').then(function (d) {
