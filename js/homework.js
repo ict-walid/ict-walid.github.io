@@ -52,12 +52,28 @@
     if (u && u.uid && !s.isTeacherMode && u.username !== 'mr_walid_preview') return u;
     return null;
   }
-  function tokenP() {
+  /* توكن الحساب: لو الطالب مسجل بحساب والسحابة لسه بتستقر، بنستنى لحد ما التيوكن يبقى متاح
+     (قبل كده كان الطلب بيروح من غير توكن فالسيرفر يرد no_code والواجب مايوصلش). */
+  function tokenOnce() {
     try {
       var cs = window.cloudStore, cu = cs && cs.auth && cs.auth.currentUser;
       if (!cu) return Promise.resolve('');
       return cu.getIdToken().then(function (t) { return t || ''; }).catch(function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
+  }
+  function tokenP() {
+    return tokenOnce().then(function (t) {
+      if (t || !user()) return t;
+      return new Promise(function (res) {
+        var n = 0;
+        var iv = setInterval(function () {
+          n++;
+          tokenOnce().then(function (x) {
+            if (x || n >= 6) { clearInterval(iv); res(x || ''); }
+          });
+        }, 700);
+      });
+    });
   }
   /* كل طلب لازم يبقى معاه sb:'sync' — ده اللي بيوجهه لبوابة sbRoute_ في السيرفر
      (البوابة القديمة progress_ بتبص على sb الأول، وبعدها hw). */
@@ -227,7 +243,14 @@
           D.at = Date.now(); D.atEmpty = true;
           setTimeout(function () { if (!D.list.length) { D.at = 0; load(true); } }, 20000);
         } else { D.at = 0; D.atEmpty = false; }                      /* فاضي قبل الجلسة = لسه */
-      } else D.err = (j && j.error) || 'bad';
+      } else {
+        D.err = (j && j.error) || 'bad';
+        /* توكن مكنش جاهز؟ نحاول تاني مرة واحدة بعد لحظة */
+        if (D.err === 'no_code' && user() && !D.__tokRetry) {
+          D.__tokRetry = 1;
+          setTimeout(function () { D.lastTry = 0; load(true); }, 1200);
+        }
+      }
     }).catch(function () {
       D.err = 'net';
       /* فشل الشبكة: بنحاول تاني بعد شوية بدل ما نستنى الدقيقتين */
