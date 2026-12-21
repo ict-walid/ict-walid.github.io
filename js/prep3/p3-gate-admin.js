@@ -15,10 +15,12 @@
   /* وضع السكربت: الأكواد وحالة الفتح بقت في السكربت، مش في Firestore */
   var SCRIPT = (window.SERVER_URL || '').replace(/\/+$/, '');
   var lastRows = [], emailsByCode = {};
+/* بيجيب توكن جلسة المعلم من Firebase — كل طلب للسيرفر لازم يتبعت معاه */
   function tk() {
     var cs = window.cloudStore, u = cs && cs.auth && cs.auth.currentUser;
     return u ? u.getIdToken() : Promise.reject(new Error('nosess'));
   }
+/* بيكلّم سكربت التصحيح (Apps Script): بيبعت اسم العملية وبياناتها وتوكن المعلم، وبيرجّع رد السيرفر */
   function srvq(action, payload) {
     var body = { action: action };
     if (payload) { for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k]; } }
@@ -28,8 +30,10 @@
     }).then(function (r) { return r.json(); });
   }
 
+/* تأمين النصوص اللي بتتحط في HTML عشان أي اسم فيه رموز ما يكسرش الصفحة */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+/* بيستنى عنصر معيّن يظهر في الصفحة (كل نص ثانية، لحد دقيقتين) وبعدين ينفّذ اللي بعده */
   function waitFor(el, cb) {
     var n = 0, t = setInterval(function () {
       var x = document.getElementById(el);
@@ -37,6 +41,7 @@
     }, 500);
   }
 
+/* بيعمل كارت فاضي بشكله الموحّد (نفس شكل كروت لوحة المعلم) ويرجّعه */
   function cardShell(id, title, inner) {
     var el = document.createElement('div');
     el.id = id;
@@ -47,6 +52,7 @@
     return el;
   }
 
+/* صف «فتح/غلق قسم تالتة إعدادي» اللي بيتحط تحت صف الترم التاني في لوحة المعلم */
   function buildRow(anchor) {
     if (row) return;
     row = document.createElement('div');
@@ -60,6 +66,7 @@
       '<button type="button" id="td-p3-row-btn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm transition">فتح تالتة إعدادي</button>';
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     row.querySelector('#td-p3-row-btn').onclick = function () {
+/* رسالة الفشل الموحّدة لو تغيير الحالة مرحش للسيرفر */
       var fail = function () { var s = document.getElementById('td-p3-row-status'); if (s) s.textContent = 'تعذر التغيير، تأكد إنك داخل بحساب المعلم.'; };
       if (SCRIPT) { srvq('teacher.gate', { open: !open }).then(function (d) { if (d && d.ok) refresh(); else fail(); }, fail); return; }
       F.setDoc(F.doc(window.cloudStore.db, P, 'gate'), { open: !open }, { merge: true })
@@ -69,6 +76,7 @@
   }
 
   var t2row = null, t2open = false;
+/* بيحدّث شكل صف الترم التاني (كلمة مفتوح/مقفول ونص الزرار) على حسب الحالة */
   function t2refresh() {
     var s = document.getElementById('td-p3-term2-status'), b = document.getElementById('td-p3-term2-btn');
     if (s) s.innerHTML = t2open ? '<span class="text-emerald-600 dark:text-emerald-400">مفتوح</span>' : '<span class="text-rose-600 dark:text-rose-400">مقفول</span>';
@@ -90,7 +98,9 @@
       '<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">لما تفتحه بيظهر للطلاب، ولما تقفله يرجع مقفول. المحتوى بيتضاف أول ما المذكرة تيجي.</div></div>' +
       '<button type="button" id="td-p3-term2-btn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm transition">فتح الترم التاني</button>';
     row.parentNode.insertBefore(t2row, row.nextSibling);
+/* مكان حالة الترم في قاعدة البيانات (Firestore) — للقراءة اللحظية بس، والتغيير بيتم من السيرفر */
     var ref = function () { return F.doc(window.cloudStore.db, 'artifacts', window.cloudStore.appId, 'public', 'data', 'settings', 'p3terms'); };
+/* رسالة الفشل لو تغيير حالة الترم التاني مرحش */
     var t2fail = function () {
       var s = document.getElementById('td-p3-term2-status'); if (s) s.textContent = 'تعذر التغيير، تأكد إنك داخل بحساب المعلم.';
     };
@@ -127,7 +137,9 @@
     m.classList.remove('hidden');
   }
 
+/* بينسخ نص للحافظة، ولو المتصفح رافض بيجرّب طريقة قديمة، وبيقول للمعلم نجح النسخ ولا لأ */
   function copyText(txt) {
+/* نتيجة النسخ: رسالة نجاح أو فشل للمعلم */
     var done = function (ok) { say(ok ? 'تم النسخ.' : 'تعذر النسخ، انسخ يدويًا.', !ok); };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -145,8 +157,10 @@
     } catch (e) { done(false); }
   }
 
+/* الأكواد الشغالة بس (اللي مش معطّلة) */
   function activeRows() { return (lastRows || []).filter(function (x) { return !x.revoked; }); }
 
+/* بينسخ كل الأكواد المتاحة في سطور: «اسم الطالب: الكود» — للمعلم عشان يوزّعهم */
   function copyAll() {
     var rows = activeRows().map(function (x) { return (x.name ? x.name + ': ' : '') + x.code; });
     if (!rows.length) return say('مفيش أكواد متاحة للنسخ.', true);
@@ -160,6 +174,7 @@
   function exportCsv() {
     var rows = lastRows || [];
     if (!rows.length) return say('مفيش أكواد للتصدير.', true);
+/* تغليف قيمة بعلامات تنصيص لملف CSV، وعلامة التنصيص اللي جوه النص بتتضاعف */
     var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
     var lines = [['الكود', 'اسم الطالب', 'الاستخدام', 'الحالة'].map(q).join(',')];
     rows.forEach(function (x) {
@@ -176,16 +191,19 @@
     } catch (e) { copyText(lines.join('\n')); }
   }
 
+/* رأس ورقة الطباعة: العنوان والتاريخ */
   function sheetHead(title) {
     var d = new Date();
     var date = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
     return '<div style="font-family:system-ui,Arial,sans-serif;color:#0f172a"><div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px"><div style="font-size:16px;font-weight:800">' + esc(title) + '</div><div style="font-size:11px;font-weight:700">' + date + '</div></div><div style="font-size:11px;font-weight:700;margin-bottom:8px">منصة م/وليد محمود — تالتة إعدادي</div>';
   }
+/* جدول ورقة الطباعة: رؤوس الأعمدة وبعدين الصفوف */
   function sheetTable(head, bodyHtml) {
     var th = '';
     head.forEach(function (h) { th += '<th style="border:1px solid #94a3b8;padding:5px;background:#f1f5f9;font-weight:800">' + h + '</th>'; });
     return '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>' + th + '</tr></thead><tbody>' + bodyHtml + '</tbody></table></div>';
   }
+/* بيجهّز ورقة الأكواد للطباعة (الأكواد الشغالة بس) وبيفتح نافذة الطباعة */
   function printCodes() {
     if (!card) return;
     var sheet = card.querySelector('#td-p3-print-sheet');
@@ -204,6 +222,7 @@
     setTimeout(function () { try { window.print(); } catch (e) { } }, 150);
   }
 
+/* صف كود واحد في جدول الكمبيوتر: الاسم والإيميل والحالة وأزرار النسخ والتعطيل والحذف */
   function rowHtml(x) {
     var st = x.revoked
       ? '<span class="text-rose-600 font-extrabold">معطّل</span>'
@@ -222,6 +241,7 @@
       '</td></tr>';
   }
 
+/* نفس صف الكود بس بشكل الموبايل (كارت مضغوط) */
   function mobileHtml(x) {
     var st = x.revoked
       ? '<span class="text-rose-600 font-extrabold text-xs">معطّل</span>'
@@ -241,6 +261,7 @@
       '</div></div>';
   }
 
+/* بيربط أزرار الصفوف: تعديل اسم الطالب، تعطيل/تفعيل الكود، وحذف الكود */
   function wire(listEl) {
     listEl.querySelectorAll('input[data-name]').forEach(function (inp) {
       inp.onchange = function () {
@@ -300,6 +321,7 @@
     wire(listEl);
   }
 
+/* بيجيب إيميلات الطلاب المسجلين عشان يبان إيميل اللي استخدم الكود */
   function loadEmails() {
     if (!F) return Promise.resolve({});
     return F.getDocs(F.collection(window.cloudStore.db, STUDENTS)).then(function (snap) {
@@ -313,6 +335,7 @@
     }, function () { return emailsByCode; });
   }
 
+/* كارت «أكواد تالتة إعدادي» كامل: العدّاد، أزرار الإنشاء والنسخ، والجدول */
   function buildCard() {
     if (card) return;
     card = cardShell('td-p3-gate-card', '🔐 أكواد تالتة إعدادي (كل كود يسمح بتسجيل واحد)',
@@ -354,6 +377,7 @@
     refresh();
   }
 
+/* كارت «المسجلين في تالتة إعدادي»: الاسم والموبايل والمحافظة لكل طالب سجّل بياناته */
   function buildLeads(anchor) {
     if (leadsCard) return;
     var host = anchor.closest('div.bg-white') || anchor.parentNode;
@@ -371,9 +395,11 @@
     loadLeads();
   }
 
+/* بيقرا بيانات المسجلين من قاعدة البيانات ويعرضها، وبيعيد المحاولة لو الصفحة لسه بتحمّل */
   function loadLeads(tries) {
     tries = tries || 0;
     var cs = window.cloudStore;
+/* مكان قائمة المسجلين في الصفحة */
     var listNow = function () { return document.getElementById('td-p3-leads-list'); };
     if (!F || !cs || !cs.db) {
       if (tries < 8) { setTimeout(function () { loadLeads(tries + 1); }, 500); return; }
@@ -395,6 +421,7 @@
         day[d] = (day[d] || 0) + 1;
         var g = x.gov || '-'; gov[g] = (gov[g] || 0) + 1;
       });
+/* مربع إحصائية صغير (رقم + وصف) في كارت المسجلين */
       var stat = function (n, label) { return '<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><div class="text-2xl font-extrabold text-blue-700 dark:text-blue-400">' + n + '</div><div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">' + label + '</div></div>'; };
       document.getElementById('td-p3-leads-stats').innerHTML =
         stat(rows.length, 'إجمالي المسجلين') + stat(day[today] || 0, 'النهاردة') + stat(Object.keys(gov).length, 'محافظة');
@@ -413,6 +440,7 @@
     });
   }
 
+/* بيرسم حالة فتح/غلق قسم تالتة إعدادي على الزرار والكلام اللي جنبه */
   function paintState(openFlag) {
     open = openFlag;
     var st = document.getElementById('td-p3-row-status');
@@ -476,9 +504,11 @@
     }
   }
 
+/* نقطة البداية: بتستنى لوحة المعلم تفتح، وبعدين بتركّب الكروت وتراقب الحالة */
   function start() {
     var cs = window.cloudStore;
     if (!cs || !cs.db) return;
+/* بتحمّل مكتبة Firebase وبعدين بتبني الصفوف والكروت (مرة واحدة بس) */
     var go = function () {
       if (go.done) return;
       if (cs.auth && !cs.auth.currentUser) return;
