@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '393';
+  var BUILD = '394';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1829,7 +1829,27 @@ body.ict-preview #mark-notice{display:none!important}
   }
 
   function schedule() { clearTimeout(schedule.__t); schedule.__t = setTimeout(paintAll, 120); }
-  function paintAll() { try { paint(); } catch (e) { } try { paintGraded(); } catch (e2) { } }
+  /* بوكس فشل قديم بيفضل معلّق تحت سؤال اتصحح بعد كده — بنشيله أول ما السؤال يبقى متصحح */
+  function clearStaleErrors() {
+    try {
+      var fbs = document.querySelectorAll('[id^="gq-fb-"]');
+      for (var i = 0; i < fbs.length; i++) {
+        var fb = fbs[i];
+        if (!fb || !/مش قادر|تعذر|خطأ داخلي/.test(String(fb.textContent || ''))) continue;
+        var card = fb.parentNode;
+        if (!card) continue;
+        var btns = card.querySelectorAll('button[id^="gq-"]');
+        var graded = false;
+        for (var j = 0; j < btns.length; j++) {
+          if (/border-teal-600|bg-teal-50|bg-rose-50/.test(btns[j].className || '')) { graded = true; break; }
+        }
+        if (!graded) continue;
+        fb.classList.add('hidden');
+        fb.textContent = '';
+      }
+    } catch (e) { }
+  }
+  function paintAll() { try { paint(); } catch (e) { } try { paintGraded(); } catch (e2) { } try { clearStaleErrors(); } catch (e3) { } }
   document.addEventListener('click', saveGradedPick, true);
   setInterval(paintAll, 1500);
   document.addEventListener('click', schedule, true);
