@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '392';
+  var BUILD = '393';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1672,6 +1672,7 @@ body.ict-no-teacher-card #form-teacher-login{display:none!important}
 body.ict-no-teacher-card #teacher-login-card{display:none!important}
 /* المعاينة = صفحة طالب بالظبط: بوابة الدخول كلها مش ظاهرة (كانت بتسيب مربع فاضي) */
 body.ict-preview #auth-portal-section{display:none!important}
+body.ict-preview #mark-notice{display:none!important}
 /* فهرس الدرس: العنوان كان بيتقطع («...والتحول الاجتما») — بنسمح بسطرين ونلفّ الكلام */
 #lesson-toc a,#lesson-toc li{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.65}
 #lesson-toc ul{list-style:none;padding-inline-start:0}
