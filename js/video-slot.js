@@ -112,12 +112,15 @@
       '<div class="vs-title text-sm sm:text-base font-extrabold ' + (second ? 'text-teal-900 dark:text-teal-300' : 'text-violet-900 dark:text-violet-300') + '">' + (second ? '👨‍🏫 فيديو شرح المعلم' : '🎬 فيديو شرح الدرس') + '</div>' +
       '<div id="vs-box" class="space-y-2"></div>';
     card.querySelector('#vs-box').innerHTML = playHtml(info);
-    if (isTeacherOrPreview()) {
+    /* زرار الحذف للمعلم الحقيقي بس — مش للطالب ومش للمعاينة.
+       (كان بيظهر للطالب الحقيقي في كارت الفيديو، وده كنترول معلم في صفحة طالب.) */
+    if (isTeacher()) {
       var t = card.firstElementChild;
       t.classList.add('flex', 'items-center', 'justify-between', 'gap-2');
       var db = document.createElement('button');
       db.type = 'button';
-      db.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition';
+      db.setAttribute('data-vs-del', key);
+      db.className = 'vs-del shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition';
       db.textContent = '🗑 حذف';
       db.addEventListener('click', function () { del(key); });
       t.appendChild(db);
@@ -171,7 +174,7 @@
        ولو المتصفح مش داعم أو الملف مش بالصيغة التدريجية بنرجع للتحميل الكامل. */
     box.innerHTML = '<div class="flex justify-end"><button type="button" id="vs-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs sm:text-sm font-extrabold transition">✕ إغلاق الفيديو</button></div>' +
       '<div id="vs-prog" class="text-xs font-bold text-slate-600 dark:text-slate-300">بيجهّز الفيديو…</div>' +
-      '<video id="vs-video" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
+      '<video id="vs-video" dir="ltr" controls playsinline preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture ' +
       'class="w-full rounded-2xl bg-black" style="aspect-ratio:16/9;max-height:80vh" oncontextmenu="return false"></video>';
     box.querySelector('#vs-close').addEventListener('click', function () { closeVideo(card, lid); });
     liveCard = card; liveKey = lid; liveMiss = 0;
