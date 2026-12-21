@@ -254,7 +254,7 @@
           if (e.n) h += '<div class="mst-n">' + esc(e.n) + '</div>';
           h += '<div class="mst-meta"><span class="mst-chip">' + (e.src === 'exam' ? 'امتحان' : 'درس') + '</span>' +
             (e.lt ? '<span class="mst-chip">' + esc(e.lt) + '</span>' : '') +
-            (e.l ? '<a class="mst-chip" style="text-decoration:none" href="' + (e.g === 'p3' ? '#prep3/' + esc(e.l) : '#t1/lessons/' + esc(e.l)) + '">افتح الدرس ›</a>' : '') +
+            (e.l ? '<button type="button" class="mst-chip" data-mst-go="' + esc(e.l) + '" data-mst-g="' + esc(e.g) + '" style="border:0;cursor:pointer;font:inherit">افتح الدرس ›</button>' : '') +
             '</div></div>';
         });
       });
@@ -277,7 +277,32 @@
       paint();
     };
     var x = OVER.querySelector('.mst-x');
-    if (x) x.onclick = close;
+    if (x) {
+      x.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); close(); };
+      x.addEventListener('touchend', function (ev) { try { ev.preventDefault(); } catch (e0) { } close(); }, { passive: false });
+    }
+    /* «افتح الدرس» بينادي دالة التنقّل نفسها مباشرة — مفيش اعتماد على اللينك */
+    var gos = OVER.querySelectorAll('[data-mst-go]');
+    for (var gi = 0; gi < gos.length; gi++) {
+      (function (b) {
+        function go(ev) {
+          if (ev && ev.preventDefault) { try { ev.preventDefault(); } catch (e0) { } }
+          var lid = b.getAttribute('data-mst-go') || '';
+          var g = b.getAttribute('data-mst-g') || 't2';
+          close();
+          setTimeout(function () {
+            try {
+              if (g === 'p3') { location.hash = '#prep3/' + lid; return; }
+              var ch = parseInt(String(lid).split('-')[0], 10);
+              if (typeof openLesson === 'function' && !isNaN(ch)) openLesson(ch, lid);
+              else location.hash = '#t1/lessons/' + lid;
+            } catch (eG) { try { location.hash = '#t1/lessons/' + lid; } catch (eH) { } }
+          }, 80);
+        }
+        b.onclick = go;
+        b.addEventListener('touchend', go, { passive: false });
+      })(gos[gi]);
+    }
   }
 
   var openHash = '';
