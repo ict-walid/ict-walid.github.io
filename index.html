@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '387';
+  var BUILD = '388';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1695,6 +1695,8 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
       var hasSession = !!(s2 && s2.currentUser);
       var tl = document.getElementById('form-teacher-login');
       if (tl && (hasSession || isPreview())) tl.style.setProperty('display', 'none', 'important');
+      /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
+      try { var pwf = document.getElementById('teacher-passcode'); if (pwf && (hasSession || isPreview())) pwf.value = ''; } catch (ePw) { }
       /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
       if (isPreview()) {
         try {
