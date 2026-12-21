@@ -1,3 +1,10 @@
+/*
+   ستايل قسم تالتة إعدادي لوحده (كل السطور بتبدأ بـ #p3 عشان ماتأثرش على باقي المنصة)
+   • ألوان القسم هنا: #0d9488 (تركواز) للهوية، و#0b1633 للكفر الغامق.
+   • أي كلاس بيبدأ بـ p3- (زي p3-card و p3-map) شكله هنا.
+   • لو غيّرت لون، غيّره في الأماكن اللي بيستخدم فيها في الملف ده كله عشان يبقى متناسق.
+   • الملف ده بيتحمّل بس لما حد يفتح #prep3 (بيحمّله prep3-lazy.js).
+ */
 #p3{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:#f1f5f9;color:#0f172a;font-family:Cairo,system-ui,sans-serif;direction:rtl;-webkit-text-size-adjust:100%}
 #p3 *{box-sizing:border-box}
 #p3 button{font-family:inherit;cursor:pointer}
