@@ -246,9 +246,9 @@
       } else {
         D.err = (j && j.error) || 'bad';
         /* توكن مكنش جاهز؟ نحاول تاني مرة واحدة بعد لحظة */
-        if (D.err === 'no_code' && user() && !D.__tokRetry) {
-          D.__tokRetry = 1;
-          setTimeout(function () { D.lastTry = 0; load(true); }, 1200);
+        if (D.err === 'no_code' && user() && (D.__tokRetry || 0) < 5) {
+          D.__tokRetry = (D.__tokRetry || 0) + 1;
+          setTimeout(function () { D.lastTry = 0; load(true); }, 1500 * D.__tokRetry);
         }
       }
     }).catch(function () {
