@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '357';
+  var BUILD = '359';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1294,7 +1294,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
 })();
 </script>
 
-<script src="js/app.v7.js?v=84"></script>
+<script src="js/app.v7.js?v=85"></script>
 <script src="js/deleted-guard.js?v=4" defer></script>
     <script src="js/t2-exam.js?v=3"></script>
   <script src="js/nav-resume.js?v=21"></script>
@@ -1595,6 +1595,29 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
+})();
+</script>
+<script>
+/* كارت «التدريبات المحلولة»: المقام كان بينزل لـ19 لو الرسم سبق تحميل الأسئلة.
+   بنحفظ أكبر مقام ظهر (زي 298) ونرجّعه لو الرقم نزل — عرض بس، مفيش أي حساب اتغيّر. */
+(function () {
+  'use strict';
+  var K = 'ict_practice_total';
+  function fix() {
+    try {
+      var el = document.getElementById('stat-practice');
+      if (!el) return;
+      var m = /(\d+)\s*\/\s*(\d+)/.exec(String(el.textContent || ''));
+      if (!m) return;
+      var done = parseInt(m[1], 10), tot = parseInt(m[2], 10);
+      var best = 0;
+      try { best = parseInt(localStorage.getItem(K) || '0', 10) || 0; } catch (e) { }
+      if (tot >= 100) { try { if (tot > best) localStorage.setItem(K, String(tot)); } catch (e2) { } return; }
+      if (best >= 100 && tot !== best) el.textContent = done + ' / ' + best;
+    } catch (e) { }
+  }
+  setInterval(fix, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
 })();
 </script>
 </body>
