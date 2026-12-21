@@ -616,7 +616,7 @@
       chip(!kr ? 'مفتاح التصحيح مش محمّل' : (L.essays.length ? 'إجابات مقالية: ' + answered + ' من ' + L.essays.length : 'مفيش بيانات محفوظة'), (!kr || !L.essays.length) ? 'bg-slate-200 text-slate-700' : (answered ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700')) +
       (savedAt ? chip('آخر حفظ: ' + fmtTime(savedAt), 'bg-slate-100 text-slate-700') : '') +
       (graded ? chip('متوسط التغطية: ' + pct(sumScore / graded), 'bg-teal-100 text-teal-900') : '') +
-      (mkCnt ? chip('📝 إجمالي المقالي: ' + (Math.round(mkSum * 100) / 100) + ' من ' + (mkAll * 100) + ' (مصحح ' + mkCnt + ' من ' + mkAll + ')', 'bg-indigo-100 text-indigo-900') : '') +
+      (mkCnt ? chip('📝 المصحح: ' + mkCnt + ' من ' + mkAll + ' سؤال — ' + (Math.round(mkSum * 100) / 100) + ' من ' + (mkAll * 100), 'bg-indigo-100 text-indigo-900') : '') +
       '<button type="button" data-av-toggle="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">' + (S.onlyAnswered ? 'إظهار كل الأسئلة' : 'إظهار المُجابة فقط') + '</button>' +
       expandBtn() +
       (students().length > 1 ? '<button type="button" data-av-loadall="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">🔍 قارن مع كل الطلاب</button>' : '') +
