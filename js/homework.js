@@ -297,8 +297,9 @@
       '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
       '<input id="hw-lesson" placeholder="كود الدرس (1-1 أو u1l1)">' +
       '<input id="hw-title" placeholder="عنوان الواجب (اختياري)">' +
-      '<input id="hw-due" type="datetime-local">' +
+      '<input id="hw-due" type="datetime-local" lang="en-GB" title="المعاد بصيغة يوم/شهر/سنة — الساعة">' +
       '</div>' +
+      '<div style="font-size:11px;color:#64748b;font-weight:700;margin-top:4px">المعاد بصيغة يوم/شهر/سنة — الساعة (مثال: 25/12/2026 — 18:00)</div>' +
       '<textarea id="hw-note" rows="2" placeholder="ملاحظة للطلاب (اختياري)"></textarea>' +
       '<div style="margin-top:10px"><button type="button" id="hw-save">أضف الواجب</button> <span id="hw-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>' +
       '<div id="hw-rows"></div>';
