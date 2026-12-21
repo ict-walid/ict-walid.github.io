@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '398';
+  var BUILD = '399';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2247,6 +2247,48 @@ body.ict-preview #mark-notice{display:none!important}
       paint(qId, idx, it);
     }).catch(function () { busy[qId] = false; fail(qId); });
   };
+})();
+</script>
+<script>
+/* الدرس المسلَّم يفضل مسلَّم بعد الريفريش:
+   الحالة محفوظة (aLessonSummary)، لكن الرسم بيسبق تحميلها فالزرار كان بيرجع شغال
+   والخانات مفتوحة — يعني الطالب يقدر يعدّل ويسلّم تاني وتدرجات المقالي تتبهدل.
+   هنا بنقفل الواجهة لما السجل يقول إن الدرس متصحح — عرض بس، مفيش أي كتابة. */
+(function () {
+  'use strict';
+  if (window.__subLock) return;
+  window.__subLock = true;
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  function lid() { var s = st(); try { return s ? String(s.selectedLessonId || '') : ''; } catch (e) { return ''; } }
+  function summary(prefix) { try { return (typeof window.aLessonSummary === 'function') ? window.aLessonSummary(prefix) : null; } catch (e) { return null; } }
+
+  function lock() {
+    var id = lid();
+    if (!/^\d+-\d+$/.test(id)) return;
+    var graded = false;
+    ['assess-', 'comp-'].forEach(function (p) { var s = summary(p + id); if (s && s.graded) graded = true; });
+    if (!graded) return;
+    var area = document.getElementById('lesson-content-area');
+    if (!area) return;
+    Array.prototype.forEach.call(area.querySelectorAll('button'), function (b) {
+      var t = String(b.textContent || '');
+      if (t.indexOf('تسليم الدرس') === -1) return;
+      if (b.getAttribute('data-sub-locked') === '1') return;
+      b.setAttribute('data-sub-locked', '1');
+      b.disabled = true;
+      b.style.opacity = '.55';
+      b.style.cursor = 'default';
+      b.textContent = '✓ تم تسليم الدرس — متاح للمراجعة بس';
+      var note = document.createElement('div');
+      note.textContent = 'الدرس ده اتسلّم واتصحح. تقدر تراجع إجاباتك ودرجاتك، ومش متاح تعديل أو تسليم تاني.';
+      note.style.cssText = 'margin-top:8px;font-size:12px;font-weight:800;color:#0f766e';
+      b.parentNode.insertBefore(note, b.nextSibling);
+    });
+    Array.prototype.forEach.call(area.querySelectorAll('textarea[id$="-eta"]'), function (ta) { ta.readOnly = true; ta.style.background = '#f8fafc'; });
+  }
+  setInterval(lock, 1200);
+  window.addEventListener('hashchange', function () { setTimeout(lock, 500); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lock); else lock();
 })();
 </script>
 </body>
