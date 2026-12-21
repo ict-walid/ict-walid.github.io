@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '394';
+  var BUILD = '395';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1470,8 +1470,26 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       var fin = (typeof window.ictServerFinalOf === 'function') ? window.ictServerFinalOf(st) : null;
       out.final = fin ? (fin.r + '/' + fin.t + ' (' + fin.pct + '%)') : '—';
       var units = (typeof window.ictServerUnitsOf === 'function') ? (window.ictServerUnitsOf(st) || {}) : {};
-      if (units.term) out.term = Math.round(Number(units.term.s) * 10) / 10 + '/' + Number(units.term.n);
-      if (units['1']) out.u1 = Math.round(Number(units['1'].s) * 10) / 10 + '/' + Number(units['1'].n);
+      /* شكل درجة الوحدة على السيرفر مش ثابت (s/n أو score/max أو رقم واحد)،
+         وكان بيطلع «NaN/5.7» في تقرير ولي الأمر. بنقراها بحذر وبمقام معروف،
+         ولو الدرجة اتصفّرت من اللوحة بنقول «متصفّر» بدل ما نعرض رقم قديم. */
+      var tsOf = function (x) { return Number(x && (x.ts || x.at || x.t0)) || 0; };
+      var resetOf = function (k) { try { var l = st.examLog && st.examLog[k]; return (l && Number(l.reset)) || 0; } catch (eR) { return 0; } };
+      var fmtUnit = function (x, defMax) {
+        if (!x) return '';
+        var s = (x.s !== undefined && x.s !== null) ? Number(x.s) : ((x.score !== undefined) ? Number(x.score) : ((x.r !== undefined) ? Number(x.r) : NaN));
+        var n = (x.n !== undefined && x.n !== null) ? Number(x.n) : ((x.t !== undefined) ? Number(x.t) : ((x.max !== undefined) ? Number(x.max) : NaN));
+        if (!isFinite(s) && isFinite(n) && n > 0) { s = n; n = NaN; }   /* رقم واحد = الدرجة */
+        if (!isFinite(s)) return '';
+        var max = (isFinite(n) && n > 0) ? n : defMax;
+        return (Math.round(s * 10) / 10) + '/' + max;
+      };
+      if (units.term) {
+        out.term = (resetOf('term') && resetOf('term') >= tsOf(units.term)) ? 'متصفّر — في انتظار إعادة الحل' : fmtUnit(units.term, 80);
+      }
+      if (units['1']) {
+        out.u1 = (resetOf('1') && resetOf('1') >= tsOf(units['1'])) ? 'متصفّر — في انتظار إعادة الحل' : fmtUnit(units['1'], 50);
+      }
     } catch (e) { }
     return out;
   }
