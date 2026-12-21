@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '375';
+  var BUILD = '376';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1309,7 +1309,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/search.js?v=7"></script>
   <script src="js/grades-export.js?v=5"></script>
   <script src="js/ai-essay.js?v=4"></script>
-  <script src="js/progress-board.js?v=19"></script>
+  <script src="js/progress-board.js?v=20"></script>
   <script src="js/answers-view.js?v=30"></script>
   <script src="js/student-marks.js?v=5"></script>
   <script src="js/exam-guard.js?v=5"></script>
@@ -1324,15 +1324,15 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/sidebar-collapse.js?v=5"></script>
   <script src="js/prep3/p3-router.js?v=9" defer></script>
   <script src="js/server-config.js?v=11"></script>
-  <script src="js/teacher-insights.js?v=6"></script>
+  <script src="js/teacher-insights.js?v=7"></script>
   <script src="js/exam-export.js?v=5"></script>
   <script src="js/term2-state.js?v=2" defer></script>
-  <script src="js/homework.js?v=13" defer></script>
+  <script src="js/homework.js?v=14" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/custom-exam.js?v=10" defer></script>
   <script src="js/p3-term-board.js?v=2" defer></script>
   <script src="js/lesson-qr.js?v=2" defer></script>
-  <script src="js/student-paper.js?v=2" defer></script>
+  <script src="js/student-paper.js?v=3" defer></script>
   <script src="js/need-attention.js?v=4" defer></script>
   <script src="js/prep3-lazy.js?v=70" defer></script>
     <script src="js/p3-tools-label.js?v=3"></script>
@@ -1458,12 +1458,12 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       user: userEl ? userEl.textContent.trim() : '',
       lessons: num(m(/الدروس المكتملة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
       cards: num(m(/البطاقات المتقنة:\s*([0-9]+\s*\/\s*[0-9]+)/)),
-      final: m(/الاختبار النهائي:\s*([^\n]+)/) || '—',
+      final: '—',   /* البند 7: مش بنقرا الدرجة من نص الكارت — بتتحسب تحت من البيانات نفسها */
       term: '', u1: ''
     };
     try {
       var uid = (row.querySelector('[data-tdfin]') || {}).getAttribute ? row.querySelector('[data-tdfin]').getAttribute('data-tdfin') : '';
-      var reg = (typeof window.ictRegistry === 'function') ? window.ictRegistry() : {};
+      var reg = (typeof window.ictRegistry === 'function') ? (window.ictRegistry() || {}) : (window.studentsRegistry || {});
       var st = uid ? reg[uid] : null;
       if (!st) return out;
       var cnt = function (arr, pref) { return (Array.isArray(arr) ? arr : []).filter(function (k) { return String(k).indexOf(pref) !== 0; }).length; };
