@@ -1216,7 +1216,7 @@
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
   <script src="js/essay-words.js?v=2"></script>
   <script src="js/essay-grader.js?v=5"></script>
-  <script src="data/t1-exams.v3.js?v=28"></script>
+  <script src="data/t1-exams.v3.js?v=29"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
 <style>
@@ -2380,6 +2380,24 @@ body.ict-preview #mark-notice{display:none!important}
     var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
     if (b) lastBtn = b;
   }, true);
+
+  /* درجة كل امتحان شامل تظهر على كارته في القائمة (من كاش الدرجة اللي جه من السيرفر) */
+  function paintExamGrades() {
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('button[onclick^="showT1Exam("],button[onclick^="showT1TermExam("]'), function (b) {
+        var oc = b.getAttribute('onclick') || '';
+        var m = /showT1Exam\('([^']+)'/.exec(oc);
+        var k = m ? m[1] : 'term';
+        var g = null;
+        try { g = window.ictGradeCache ? window.ictGradeCache(String(k)) : null; } catch (e) { }
+        var tag = b.querySelector('.ict-ex-grade');
+        if (!g || typeof g.s !== 'number') { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); return; }
+        if (!tag) { tag = document.createElement('span'); tag.className = 'ict-ex-grade'; tag.style.cssText = 'display:block;margin-top:4px;font-size:11px;font-weight:900;color:#a7f3d0'; b.appendChild(tag); }
+        tag.textContent = 'نتيجتك: ' + (Math.round(g.s * 10) / 10) + ' / ' + (g.n || 50);
+      });
+    } catch (e) { }
+  }
+  setInterval(paintExamGrades, 1500);
 
   setInterval(fix, 900);
   document.addEventListener('click', function () { setTimeout(fix, 150); }, true);
