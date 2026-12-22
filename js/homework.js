@@ -190,8 +190,16 @@
       out += '<span class="hw-ok">✓ سلّمت الواجب' + (h.doneAt ? (' — ' + when(h.doneAt)) : '') + '</span>';
       if (h.late) out += '<span class="hw-late">اتسلّم بعد المعاد</span>';
     } else {
-      if (h.lesson && String(h.lesson) !== 'gen') out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
-      out += '<button type="button" class="hw-done" data-hw="' + esc(h.id) + '">سلّمت الواجب ✓</button>';
+      /* مفيش تسجيل ذاتي للتسليم: الحالة بتيجي من تسليم الدرس/الامتحان على السيرفر بس.
+         الزرار بيفتح الواجب نفسه، ولو الطالب محلّوش بيفضل «لسه». */
+      if (h.lesson && String(h.lesson) !== 'gen') {
+        out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
+        out += '<span class="hw-late" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)">لسه محلتش</span>';
+      } else {
+        out += '<a class="hw-go" href="' + (sec === 'p3' ? '#prep3/exam' : '#exam') + '">افتح الامتحان ←</a>';
+        out += '<span class="hw-late" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)">لسه محلتش</span>';
+      }
+      if (h.note) { /* ملاحظة المعلم ظاهرة فوق خلاص */ }
     }
     out += '</div>';
     if (extra > 0) out += '<div class="hw-more">فيه ' + n2a(extra) + ' واجب كمان — هتلاقيهم هنا بعد ما تخلّص ده.</div>';
