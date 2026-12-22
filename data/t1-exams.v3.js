@@ -121,6 +121,14 @@ function showT1Exam(u, fresh) {
   try {
     doneBefore = !!((window.__t1ex && window.__t1ex[u] && window.__t1ex[u].finished) || (window.ictGradeCache && window.ictGradeCache(String(u))));
   } catch (e0) { }
+  /* شامل الترم: طول ما فيه محاولات فاضلة، «محاولة جديدة» لازم تفتح ورقة جديدة
+     حتى لو الدرجة القديمة لسه متكاشة على الجهاز أو ex.finished = true */
+  if (doneBefore && u === 'term') {
+    try {
+      var tInfo = t1TermInfo();
+      if (tInfo && tInfo.attempt && tInfo.attempts && tInfo.attempt < tInfo.attempts) doneBefore = false;
+    } catch (e1) { }
+  }
   if (doneBefore && (!have || fresh)) { return Promise.resolve(t1ShowResultOnly(u)); }
   if (have) t1PingExamStart(u);
   if (!fresh && have) {
