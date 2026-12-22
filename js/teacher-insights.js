@@ -490,12 +490,18 @@
     if (!OPEN) return;
     bellCss();
     if (!panel) { panel = document.createElement('div'); panel.id = 'ti-panel'; document.body.appendChild(panel); }
-    var h = '<h4>🔔 إشعارات المعلم</h4>';
+    var h = '<h4>🔔 إشعارات المعلم</h4>' +
+      (g.length ? '<button type="button" id="ti-all" style="display:block;width:calc(100% - 8px);margin:0 4px 8px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer">✅ تعليم الكل كمقروء</button>' : '');
     if (!g.length) h += '<div class="ti-e">مفيش جديد من آخر مرة فتحت الإشعارات ✅</div>';
     g.forEach(function (a, i) {
       h += '<div class="ti-a" data-i="' + i + '"><span style="font-size:16px">' + a.icon + '</span><span><span class="ti-t">' + esc(a.title) + '</span><br><span class="ti-s">' + esc(a.sub) + '</span></span></div>';
     });
     panel.innerHTML = h;
+    var allBtn = document.getElementById('ti-all');
+    if (allBtn) allBtn.onclick = function () {
+      lsSet(SEEN_KEY, { at: Date.now() });
+      closePanel(); renderBell();
+    };
     Array.prototype.forEach.call(panel.querySelectorAll('.ti-a'), function (el) {
       el.onclick = function () {
         var a = g[Number(el.getAttribute('data-i'))];
