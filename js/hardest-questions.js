@@ -112,7 +112,7 @@
     if (P3) return Promise.resolve(P3);
     return new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'data/prep3-data.js?v=21';
+      s.src = 'data/prep3-data.js?v=22';
       s.onload = function () { P3 = window.PREP3 || null; resolve(P3); };
       s.onerror = function () { resolve(null); };
       document.head.appendChild(s);
