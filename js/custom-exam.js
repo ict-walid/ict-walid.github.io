@@ -418,10 +418,10 @@
       /* تانية بكالوريا مافيهاش أسئلة صح/غلط في بنكها — نخفي الخانة ونصفّرها */
       var tfL = document.getElementById('cxm-tf-lab'); if (tfL) tfL.style.display = (this.value === 't1') ? 'none' : '';
       if (this.value === 't1') { S.counts.tf = 0; var tfI = document.getElementById('cxm-tf'); if (tfI) tfI.value = '0'; }
-      /* تالتة إعدادي: الافتراضي مواصفة الوزارة 14 مقالي + 6 اختياري (20 سؤال).
+      /* تالتة إعدادي: الافتراضي مواصفة الوزارة 10 مقالي + 10 اختياري (20 سؤال).
          لو المعلم كتب أرقام بنفسه بنسيبها زي ما هي. */
       if (this.value === 'p3' && !S.counts.essay && !S.counts.mcq) {
-        S.counts.essay = 14; S.counts.mcq = 6;
+        S.counts.essay = 10; S.counts.mcq = 10;
         var eI = document.getElementById('cxm-essay'); if (eI) eI.value = num(S.counts.essay);
         var mI = document.getElementById('cxm-mcq'); if (mI) mI.value = num(S.counts.mcq);
       }
