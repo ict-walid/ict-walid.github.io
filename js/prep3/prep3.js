@@ -2179,7 +2179,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       if (!DATA_P) {
         DATA_P = new Promise(function (res) {
           var sc = document.createElement('script');
-          sc.src = BASE + '../../data/prep3-data.js?v=22';
+          sc.src = BASE + '../../data/prep3-data.js?v=23';
           sc.onload = function () { res(true); };
           sc.onerror = function () { res(false); };
           document.head.appendChild(sc);
