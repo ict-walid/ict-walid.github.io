@@ -265,7 +265,16 @@
       D.err = 'net';
       /* فشل الشبكة: بنحاول تاني بعد شوية بدل ما نستنى الدقيقتين */
       setTimeout(function () { if (!D.at) load(true); }, 20000);
-    }).then(function () { D.busy = false; paintCard(); autoDone(); });
+    }).then(function () {
+      D.busy = false; paintCard(); autoDone();
+      /* تسليم الواجب: لو السيرفر رد ok بس التسليم مش متسجل، لازم الطالب يعرف مش يفضل يضغط على الفاضي */
+      if (D.pendingDone) {
+        var pd = D.pendingDone, pq = D.pendingQuiet;
+        D.pendingDone = null; D.pendingQuiet = false;
+        var hit = (D.list || []).filter(function (h) { return String(h.id) === String(pd); })[0];
+        if (hit && !hit.done && !pq) { try { alert('السيرفر ماسجّلش تسليم الواجب. جرّب تاني، ولو المشكلة فضلت كلّم المعلم.'); } catch (eP) { } }
+      }
+    });
   }
 
   /* لو الدرس بتاع الواجب اتسلّم فعلًا (تالتة إعدادي بيتحفظ في p3_fin_) بنسجل التسليم لوحده */
@@ -288,7 +297,7 @@
       if (tk) body.token = tk;
       return post(body);
     }).then(function (j) {
-      if (j && j.ok) { D.at = 0; load(true); }
+      if (j && j.ok) { D.at = 0; D.lastTry = 0; D.pendingDone = String(id); D.pendingQuiet = !!quiet; load(true); }
       else if (!quiet) { alert('لسه مسجلتش إن الدرس اتسلّم. خلّص الدرس الأول وبعدين اضغط «سلّمت الواجب».'); }
     }).catch(function () { if (!quiet) alert('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني بعد شوية.'); });
   }
