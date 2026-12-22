@@ -1666,6 +1666,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         var msg = ok ? '✓ إجابة صحيحة' : (keyed ? '✗ إجابة غير صحيحة. الصحيحة: ' + (t === 'tf' ? (q.a ? 'صح' : 'غلط') : LET[q.a] + ') ' + esc(q.o[q.a])) : '✗ إجابة غير صحيحة. هتشوف الإجابة الصح بعد ما تسلّم الدرس كله.');
         h += '<div class="p3-fb ' + (ok ? 'ok' : 'bad') + '">' + msg;
         if (q.n) h += '<div style="margin-top:6px;font-weight:600">' + esc(q.n) + '</div>';
+        /* مفيش شرح مكتوب لكل سؤال في بيانات المنهج، فبنوّدي الطالب لشرح الدرس نفسه
+           بدل ما يفضل واقف عند «إجابة غير صحيحة» من غير أي تفسير */
+        if (!ok) h += '<div style="margin-top:8px"><button type="button" class="p3-btn lite" data-main="explain" style="font-size:12px;padding:7px 12px">📖 افتح شرح الدرس</button></div>';
         h += '</div>';
       }
       return h + '</div>';
