@@ -29,7 +29,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function n2a(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[Number(d)]; }); }
+  function n2a(v) { return String(v == null ? '' : v); }   /* أرقام إنجليزية زي باقي المنصة */
   function devId() {
     try {
       var k = 'ict_dev_id', v = localStorage.getItem(k);
@@ -113,7 +113,7 @@
     if (o) o.remove();
     S.open = false;
   }
-  function title() { return 'توقعات آخر العام — نموذج ' + n2a(S.model); }
+  function title() { return 'توقعات آخر العام — نموذج ' + n2a(S.model + 1); }
 
   function render() {
     css();
