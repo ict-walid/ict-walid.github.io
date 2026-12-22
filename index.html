@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '441';
+  var BUILD = '442';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -138,7 +138,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=133', 'data/prep3-data.js?v=22'];
+    var pre = ['js/prep3/prep3.js?v=134', 'data/prep3-data.js?v=23'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1269,10 +1269,10 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/exam-persist.js?v=24" defer></script>
   <script src="js/answer-lock.js?v=13" defer></script>
   <script src="js/score-guard.js?v=26"></script>
-  <script src="js/exam-export.js?v=7"></script>
+  <script src="js/exam-export.js?v=8"></script>
   <script src="js/term2-state.js?v=2" defer></script>
-  <script src="js/custom-exam.js?v=14" defer></script>
-  <script src="js/p3-term-exam.js?v=15" defer></script>
+  <script src="js/custom-exam.js?v=15" defer></script>
+  <script src="js/p3-term-exam.js?v=16" defer></script>
   <script src="js/p3-term-board.js?v=4" defer></script>
   <script src="js/lesson-qr.js?v=2" defer></script>
   <script src="js/student-paper.js?v=3" defer></script>
@@ -1286,7 +1286,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/announce-card.js?v=5" defer></script>
   <script src="js/mistakes.js?v=21" defer></script>
   <script src="js/sw-reg.js?v=2" defer></script>
-  <script src="js/search.js?v=9" defer></script>
+  <script src="js/search.js?v=10" defer></script>
 <script src="js/streak.js?v=9" defer></script>
 <script src="js/homework.js?v=21" defer></script>
 <script src="js/mastery.js?v=1" defer></script>
