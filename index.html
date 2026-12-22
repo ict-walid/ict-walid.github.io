@@ -2341,10 +2341,46 @@ body.ict-preview #mark-notice{display:none!important}
         var t = d.textContent || '';
         if (t.indexOf('تم تسليم الدرس وتصحيحه') < 0) return;
         if (t.length > 320 || d.querySelector('button')) return;
-        d.textContent = '✅ الإجابات مقفولة بعد التسليم — لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.';
+        d.textContent = '✅ تم تسليم الدرس بنجاح — الإجابات مقفولة والدرجة ظهرت. لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.';
       });
     } catch (e) { }
   }
+  /* ===== توحيد التسليم: تأكيد جوه الصفحة بدل ديالوج المتصفح =====
+     ديالوج confirm بيتلغي بصمت في حالات كتير (بعد انتظار، أو من غير تفاعل مباشر)،
+     فالتسليم كان بيقف من غير أي رسالة. هنا بنعرض تأكيد واضح وزرارين، وبنكمّل التسليم
+     بنفس مسار الكود القديم (بنجاوب confirm بـtrue مرة واحدة بس). */
+  var origConfirm = window.confirm, armed = false, lastBtn = null, askBox = null;
+  function dropAsk() { try { if (askBox && askBox.parentNode) askBox.parentNode.removeChild(askBox); } catch (e) { } askBox = null; }
+  function showAsk(btn) {
+    dropAsk();
+    if (!btn || !btn.parentNode) return;
+    var host = document.createElement('div');
+    host.style.cssText = 'margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d;text-align:center;font-weight:800;font-size:13px;color:#78350f;line-height:1.9';
+    host.innerHTML = '<div>متأكد إنك عايز تسلّم؟ بعد التسليم الإجابات بتتقفل ومش هتقدر تغيّرها.</div>';
+    var yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = 'تأكيد التسليم';
+    yes.style.cssText = 'margin-top:8px;margin-inline-end:8px;padding:10px 18px;border-radius:12px;border:0;background:#059669;color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    var no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'إلغاء';
+    no.style.cssText = 'margin-top:8px;padding:10px 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    host.appendChild(yes); host.appendChild(no);
+    btn.parentNode.insertBefore(host, btn.nextSibling);
+    askBox = host;
+    yes.onclick = function () { var b = btn; dropAsk(); armed = true; try { b.click(); } catch (e) { } };
+    no.onclick = function () { dropAsk(); };
+    try { host.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
+  }
+  window.confirm = function (msg) {
+    var m = String(msg || '');
+    if (armed) { armed = false; return true; }
+    if (/تسليم (الدرس|الاختبار|الإجابات)|تسليم إجاباتك/.test(m)) { showAsk(lastBtn); return false; }
+    return origConfirm.apply(window, arguments);
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (b) lastBtn = b;
+  }, true);
+
   setInterval(fix, 900);
   document.addEventListener('click', function () { setTimeout(fix, 150); }, true);
   window.addEventListener('hashchange', function () { setTimeout(fix, 400); });
