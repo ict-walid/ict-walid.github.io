@@ -975,18 +975,11 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   /* خريطة المنهج موجودة في «المنهج» وفي الصفحة الرئيسية، فتاب «الشرح» بيفتح آخر درس اتفتح.
      لو القسم مقفول بكود ولسه محدش دخل، بنفضل نعرض الخريطة زي الأول عشان الطالب يشوف الدروس. */
   function lessonIndex() {
-    var locked = false;
-    try { locked = !!(GATE && GATE.open === false && !codeOK()); } catch (e) {}
-    if (locked) {
-      curKey = '';
-      var r0 = mount(); r0.innerHTML = top('lessons') + '<main class="p3-wrap">' + lessonMap(D().lessons) + foot() + '</main>' + waFab();
-      r0.scrollTop = 0; wire(); return;
-    }
-    var last = store('last') || 'u1l1', known = false;
-    try { known = D().lessons.some(function (x) { return x.id === last; }); } catch (e) {}
-    if (!known) last = 'u1l1';
-    if (location.hash === '#prep3/' + last) return;
-    location.hash = '#prep3/' + last;
+    /* تاب «الشرح» بيفتح خريطة الدروس (قايمة المنهج) — قرار وليد: ميفتحش آخر درس اتفتح */
+    curKey = '';
+    var r0 = mount();
+    r0.innerHTML = top('lessons') + '<main class="p3-wrap">' + lessonMap(D().lessons) + foot() + '</main>' + waFab();
+    r0.scrollTop = 0; wire(); return;
   }
   function reviewPage(tab) {
     curKey = '';
@@ -1004,13 +997,19 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   /* سجل الطالب من السيرفر: بيوصل بكوده عشان يفضل معاه على أي جهاز.
      لو الأكشن مش موجود (زي ما هو الحال قبل نشر النسخة الجديدة من السكربت) بنكمل ببيانات الجهاز زي الأول. */
-  var P3SRV = null, P3SRV_P = null;
+  var P3SRV = null, P3SRV_P = null, P3EXLAST = null;
   function srvProg(force) {
     if (force) P3SRV_P = null;
     if (P3SRV_P) return P3SRV_P;
     P3SRV_P = srv('progress', {}).then(function (d) {
       if (d && d.ok && d.record && d.record.lessons) P3SRV = d.record;
-      return !!P3SRV;
+      /* نتيجة الامتحان الشامل بتيجي من سجل الامتحان نفسه (examrec)، ومش دايمًا موجودة
+         جوه سجل التقدم — عشان كده بنقراها من هنا كمان، وكارت التقدم يبقى زي صفحة الامتحان */
+      if (P3SRV && P3SRV.exam) return true;
+      return srv('examrec', {}).then(function (e) {
+        if (e && e.ok && e.res && e.res.length) P3EXLAST = e.res[e.res.length - 1];
+        return !!(P3SRV || P3EXLAST);
+      }, function () { return !!P3SRV; });
     });
     return P3SRV_P;
   }
@@ -1020,7 +1019,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
   }
   function p3SrvExam() {
     var e = P3SRV && P3SRV.exam ? P3SRV.exam : null;
-    return (e && typeof e.right === 'number' && typeof e.total === 'number') ? e : null;
+    if (e && typeof e.right === 'number' && typeof e.total === 'number') return e;
+    if (P3EXLAST && typeof P3EXLAST.r === 'number' && typeof P3EXLAST.t === 'number') return { right: P3EXLAST.r, total: P3EXLAST.t };
+    return null;
   }
   /* بنقول للطالب إن أرقامه محفوظة بس لما يبقى في السيرفر حاجة فعلًا،
      مش بمجرد إن الكود سليم: السجل الفاضي معناه إن اللي على الشاشة لسه بيانات الجهاز */
@@ -1530,7 +1531,15 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         var otherT = tab === 'tf' ? 'mcq' : 'tf';
         var otherNm = otherT === 'tf' ? 'صح وغلط' : 'الاختياري';
         var otherLeft = ((l[otherT] || []).length) - Object.keys(st[otherT] || {}).length;
-        h += '<div class="p3-box"><div class="p3-h">خلصت ' + (tab === 'tf' ? 'الصح وغلط' : 'الاختياري') + ' ✓</div><p style="margin:0 0 10px">فاضل ' + n2a(otherLeft) + ' سؤال في «' + otherNm + '». التصحيح والدرجة بيظهروا بعد التسليم بس.</p><button class="p3-btn pri" data-tab="' + otherT + '">روح للـ' + otherNm + ' ←</button></div>';
+        var otherTot = (l[otherT] || []).length;
+        if (otherTot && otherLeft > 0) {
+          h += '<div class="p3-box"><div class="p3-h">خلصت ' + (tab === 'tf' ? 'الصح وغلط' : 'الاختياري') + ' ✓</div><p style="margin:0 0 10px">فاضل ' + n2a(otherLeft) + ' سؤال في «' + otherNm + '». التصحيح والدرجة بيظهروا بعد التسليم بس.</p><button class="p3-btn pri" data-tab="' + otherT + '">روح لل' + String(otherNm).replace(/^ال/, '') + ' ←</button></div>';
+        } else if ((l.essay || []).length) {
+          /* خلّص النوعين: بدل ما نرجّعه لقسم خلصه، بنوديه للمقالي */
+          h += '<div class="p3-box"><div class="p3-h">خلصت ' + (tab === 'tf' ? 'الصح وغلط' : 'الاختياري') + ' ✓</div><p style="margin:0 0 10px">فاضل «المقالي» — ' + n2a((l.essay || []).length) + ' سؤال بإجابة مكتوبة.</p><button class="p3-btn pri" data-tab="essay">روح للمقالي ←</button></div>';
+        } else {
+          h += '<div class="p3-box"><div class="p3-h">جاوبت كل الأسئلة ✓</div><p style="margin:0">دوس «تسليم الدرس للتصحيح» تحت، والدرجة هتظهرلك فورًا.</p></div>';
+        }
       } else {
         h += '<div class="p3-box"><div class="p3-h">فاضل ' + n2a(allQ - allA) + ' سؤال</div><p style="margin:0">جاوبهم كلهم، وبعدها يظهرلك زر «تسليم وتصحيح».</p></div>';
       }
