@@ -1440,7 +1440,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         Object.keys(d.tf || {}).forEach(function (k) { F.tf[k] = d.tf[k].correct; });
         Object.keys(d.mcq || {}).forEach(function (k) { F.mcq[k] = d.mcq[k].correct; });
         F.right = d.right || 0; F.total = d.total || 0;
-        try { mstLesson(); } catch (eM) { }
+        try { mstLesson(F); } catch (eM) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw();
       };
@@ -1453,7 +1453,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         });
         /* نفس تسجيل الأخطاء في مسار التصحيح المحلي (من غير سيرفر) —
            من غيره أخطاء الدروس مش بتوصل «أخطائي» خالص */
-        try { mstLesson(); } catch (eM2) { }
+        try { mstLesson(F); } catch (eM2) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw(); return;
       }
@@ -1480,18 +1480,18 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       attempt(2);
     }
     /* تسجيل الأسئلة الغلط في صفحة «أخطائي» (بعد التصحيح بس، ولما الإجابة الصح تكون معروفة) */
-    function mstLesson() {
+    function mstLesson(Fx) {
       try {
         if (typeof window.ictMistakeP3 !== 'function') return;
         var out = [];
         ['tf', 'mcq'].forEach(function (t) {
-          Object.keys(F[t] || {}).forEach(function (k) {
+          Object.keys(Fx[t] || {}).forEach(function (k) {
             var q = (l[t] || [])[Number(k)]; if (!q) return;
             var mineV = st[t] ? st[t][k] : undefined;
             if (mineV === undefined) return;
             /* المقارنة بالإجابة الصح اللي رجعت من التصحيح نفسه (F) — مش بدالة isRight
                لأنها بتقرا التبويب المفتوح حاليًا، فكانت بتقارن صح/غلط بالاختياري وغلط */
-            var c = Number(F[t][k]);
+            var c = Number(Fx[t][k]);
             if (isNaN(c)) return;
             var mineC = (t === 'tf') ? (Number(mineV) === 1 ? 1 : 0) : Number(mineV);
             if (mineC === c) return;
