@@ -98,8 +98,30 @@ function t1PingExamStart(u) {
   } catch (e) { }
 }
 
+/* الامتحان المسلَّم بيفضل مسلَّم: بنعرض النتيجة بس، ومفيش محاولة جديدة غير لما المعلم يعمل إعادة */
+function t1ShowResultOnly(u) {
+  var g = null;
+  try { g = window.ictGradeCache ? window.ictGradeCache(String(u)) : null; } catch (e) { }
+  window.__t1ex = window.__t1ex || {};
+  var ex = window.__t1ex[u];
+  if (!ex) { ex = { u: u, list: [], res: {}, ans: {}, picks: {} }; window.__t1ex[u] = ex; }
+  ex.finished = true;
+  if (!ex.marks) ex.marks = { ver: 3, total: (g && typeof g.s === 'number') ? g.s : null, max: (g && g.n) || (u === 'term' ? 80 : 50) };
+  appState.selectedLessonId = 't1-exam-' + u;
+  if (appState.activeTab !== 'lessons') switchTab('lessons');
+  renderLessonExplorer();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e2) { }
+  return ex;
+}
+
 function showT1Exam(u, fresh) {
   var have = window.__t1ex && window.__t1ex[u] && window.__t1ex[u].list && window.__t1ex[u].list.length;
+  /* مسلَّم قبل كده (حتى بعد قفل الصفحة أو ضغط «اختبار جديد»): النتيجة بس */
+  var doneBefore = false;
+  try {
+    doneBefore = !!((window.__t1ex && window.__t1ex[u] && window.__t1ex[u].finished) || (window.ictGradeCache && window.ictGradeCache(String(u))));
+  } catch (e0) { }
+  if (doneBefore && (!have || fresh)) { return Promise.resolve(t1ShowResultOnly(u)); }
   if (have) t1PingExamStart(u);
   if (!fresh && have) {
     appState.selectedLessonId = 't1-exam-' + u;
@@ -575,6 +597,18 @@ async function examFinish(u, force) {
 
 function renderT1Exam(u) {
   const ex = window.__t1ex[u] || { u: u, list: [], res: {}, ans: {}, picks: {}, finished: false, pending: true };
+  /* مسلَّم ومفيش أسئلة على الجهاز: نعرض النتيجة بدل ما نبدأ امتحان جديد */
+  if (ex.finished && !ex.list.length) {
+    var gm = (ex.marks && typeof ex.marks.total === 'number') ? ex.marks.total : null;
+    var gmax = (ex.marks && ex.marks.max) ? ex.marks.max : (u === 'term' ? 80 : 50);
+    return `<div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${u === 'term' ? '🎓 اختبار شامل للترم الأول' : '📝 شامل ' + u + ' — ' + T1_EXAM_UNIT_NAME[u]}</h2>
+      <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 px-4 py-3 text-center text-sm font-extrabold text-emerald-800 dark:text-emerald-200">✅ تم تسليم الاختبار ده وتصحيحه — الإجابات مقفولة.</div>
+      <div class="text-center text-2xl font-extrabold text-slate-900 dark:text-white">${gm !== null ? ('درجتك: ' + t1FmtG(gm) + ' / ' + gmax) : 'الدرجة محفوظة على حسابك — افتح صفحة المنهج تشوفها.'}</div>
+      <div class="text-center text-xs font-bold text-slate-500 dark:text-slate-400">التصحيح التفصيلي تحت كل سؤال مش متاح على الجهاز ده. لو محتاج تعيد الاختبار، كلّم المعلم يعملك إعادة.</div>
+      <div class="text-center"><button onclick="t1ExamBack()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">→ رجوع لاختيار الاختبار</button></div>
+    </div>`;
+  }
   /* الخانات المقالية بترجع فاضية بعد الريفريش، فبنملأها من الحالة المحفوظة */
   setTimeout(function () {
     try {
