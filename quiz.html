@@ -576,10 +576,17 @@ async function openResults(code) {
       '<td style="font-weight:700">' + score + '</td>' +
       '<td style="font-size:12px">' + (r.submittedAt ? fmtTime(r.submittedAt) : 'لسه') + '<div>' + flags + '</div></td>';
     const td = document.createElement('td');
-    const det = document.createElement('details');
-    const sum = document.createElement('summary'); sum.textContent = 'اعرض'; sum.style.cursor = 'pointer';
+    const det = document.createElement('div');
+    /* زرار صريح بدل <details>: الـsummary كان مش بيفتح في بعض المتصفحات */
+    const sum = document.createElement('button'); sum.type = 'button'; sum.textContent = 'اعرض';
+    sum.className = 'ghost small'; sum.style.cursor = 'pointer';
+    const inner = document.createElement('div'); inner.style.marginTop = '8px'; inner.style.display = 'none';
+    sum.onclick = function () {
+      const open = inner.style.display !== 'none';
+      inner.style.display = open ? 'none' : 'block';
+      sum.textContent = open ? 'اعرض' : 'إخفاء';
+    };
     det.appendChild(sum);
-    const inner = document.createElement('div'); inner.style.marginTop = '8px';
     d.qs.forEach((q, i) => {
       const a = r.answers['q' + i];
       const line = document.createElement('div'); line.style.margin = '6px 0'; line.style.fontSize = '13px';
