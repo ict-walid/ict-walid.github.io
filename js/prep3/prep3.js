@@ -1672,6 +1672,10 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         if (q.n) h += '<div style="margin-top:6px;font-weight:600">' + esc(q.n) + '</div>';
         /* مفيش شرح مكتوب لكل سؤال في بيانات المنهج، فبنوّدي الطالب لشرح الدرس نفسه
            بدل ما يفضل واقف عند «إجابة غير صحيحة» من غير أي تفسير */
+        /* رقم صفحة كتاب المدرسة: معلومة من المصدر نفسه (كل سؤال في بيانات المنهج معاه p) */
+        if (!ok && q.p !== undefined && q.p !== null && String(q.p).trim() !== '') {
+          h += '<div style="margin-top:6px;font-size:12px;font-weight:800;color:#0f766e">📖 صفحة الكتاب: <span dir="ltr">' + esc(n2a(q.p)) + '</span></div>';
+        }
         if (!ok) h += '<div style="margin-top:8px"><button type="button" class="p3-btn lite" data-main="explain" style="font-size:12px;padding:7px 12px">📖 افتح شرح الدرس</button></div>';
         h += '</div>';
       }
