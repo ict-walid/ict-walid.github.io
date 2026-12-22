@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '450';
+  var BUILD = '451';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -276,8 +276,8 @@ div.grid.grid-cols-2.lg\:grid-cols-4.gap-4{gap:14px !important;margin-bottom:18p
         </nav>
 
         <!-- أدوات مساعدة: حساب الطالب + مؤشر التقدم + تسجيل الخروج + الوضع الليلي -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="header-account-btn" onclick="handleHeaderAccountClick()" title="حساب الطالب" class="flex items-center gap-1.5 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 px-3 py-1.5 rounded-xl transition">
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button id="header-account-btn" onclick="handleHeaderAccountClick()" title="حساب الطالب" class="flex items-center gap-1.5 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 px-2 sm:px-3 py-1.5 rounded-xl transition">
             <span class="text-xs">👤</span>
             <span id="header-student-name" class="hidden sm:inline text-xs font-extrabold text-teal-900 dark:text-teal-200 max-w-[115px] truncate">تسجيل الدخول</span>
           </button>
@@ -287,12 +287,12 @@ div.grid.grid-cols-2.lg\:grid-cols-4.gap-4{gap:14px !important;margin-bottom:18p
             <span id="header-progress-text" class="text-xs font-extrabold text-blue-700 dark:text-blue-300">0%</span>
           </div>
 
-          <button id="header-logout-btn" onclick="logoutUser()" title="تسجيل الخروج" class="hidden items-center gap-1 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-rose-700 dark:text-rose-300 transition">
+          <button id="header-logout-btn" onclick="logoutUser()" title="تسجيل الخروج" class="hidden items-center gap-1 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-rose-700 dark:text-rose-300 transition">
             <span>خروج</span>
             <span>🚪</span>
           </button>
 
-          <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي المريح للعين" style="margin-inline-end:5px" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-300 transition-colors" aria-label="تبديل وضع الإضاءة">
+          <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي المريح للعين" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-300 transition-colors" aria-label="تبديل وضع الإضاءة">
             <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
             </svg>
