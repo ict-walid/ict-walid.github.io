@@ -78,7 +78,9 @@
     var mcq = [], ess = [];
     (window.PREP3.lessons || []).forEach(function (l) {
       (l.mcq || []).forEach(function (q, i) { if ((q.o || []).length >= 2) mcq.push({ kind: 'mcq', lid: l.id, idx: i, q: q }); });
-      (l.essay || []).forEach(function (q, i) { ess.push({ kind: 'essay', lid: l.id, idx: i, q: q }); });
+      /* الأسئلة المقالية اللي مفاتيحها لسه مش متسجلة على السيرفر مبتدخلش الورقة:
+         السيرفر بيرد no_question عليها فكانت هتتحسب صفر على الطالب */
+      if (l.id !== 'u2l2' && l.id !== 'u2l3') (l.essay || []).forEach(function (q, i) { ess.push({ kind: 'essay', lid: l.id, idx: i, q: q }); });
     });
     var picked = shuffle(mcq.slice()).slice(0, MCQ_N).concat(shuffle(ess.slice()).slice(0, ESSAY_N));
     picked.forEach(function (it, i) { it.n = i + 1; });
