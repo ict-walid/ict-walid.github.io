@@ -233,7 +233,7 @@
     var withKey = !!S.key;
     /* تالتة إعدادي بياناتها بتتحمّل عند الحاجة، فبنحمّلها قبل ما نعرف الدروس */
     var prep = (S.section === 'p3')
-      ? X().loadScriptOnce('data/prep3-data.js?v=21', 'PREP3').then(function (ok) {
+      ? X().loadScriptOnce('data/prep3-data.js?v=22', 'PREP3').then(function (ok) {
         if (!ok || !window.PREP3) throw new Error('p3_data');
         return true;
       })
@@ -421,7 +421,7 @@
       var u = document.getElementById('cxm-unit'); if (u) u.innerHTML = unitOptions();
       paintLessons();
       if (S.section === 'p3' && X()) {
-        X().loadScriptOnce('data/prep3-data.js?v=21', 'PREP3').then(function () {
+        X().loadScriptOnce('data/prep3-data.js?v=22', 'PREP3').then(function () {
           var u2 = document.getElementById('cxm-unit'); if (u2) u2.innerHTML = unitOptions();
           paintLessons();
         }, function () { });
