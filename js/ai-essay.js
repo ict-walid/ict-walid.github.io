@@ -91,20 +91,12 @@
     var items = [];
     try { items = essayItems(u); } catch (e) {}
     if (!items.length) return;
-    ev.preventDefault();
-    ev.stopPropagation();
+    /* مش بنمنع الضغطة: التسليم بيكمل فورًا (تأكيد داخل الصفحة) ودرجات الموديل
+       بتوصل بالتوازي وبتتستخدم لو وصلت قبل التأكيد. قبل كده كنا بنوقف الضغطة
+       لحد 25 ثانية، فالطالب كان بيحس إن الزرار ميت. */
+    if (busy[u]) return;
     busy[u] = true;
-    /* الطالب لازم يشوف إن فيه حاجة بتحصل بدل ما الزرار يبان مش شغال */
-    try { if (typeof t1FinishMsg === 'function') t1FinishMsg(u, '⏳ بنجهّز تصحيح المقالي… استنى ثواني والتسليم هيكمل.'); } catch (eM) { }
-    askAI(items).then(function (scores) {
-      merge(scores);
-      busy[u] = false;
-      el.setAttribute('data-ai-done', '1');
-      el.click();
-    }).catch(function () {
-      busy[u] = false;
-      el.setAttribute('data-ai-done', '1');
-      el.click();
-    });
+    askAI(items).then(function (scores) { merge(scores); busy[u] = false; })
+      .catch(function () { busy[u] = false; });
   }, true);
 })();
