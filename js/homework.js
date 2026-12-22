@@ -200,7 +200,9 @@
         if (sec === 'p3') {
           out += '<a class="hw-go" href="#prep3/exam">افتح الامتحان ←</a>';
         } else {
-          out += '<a class="hw-go" href="#practice" data-hw-exam="1" onclick="try{switchTab(\'practice\');setTimeout(function(){var bs=[].slice.call(document.querySelectorAll(\'#section-practice button\'));var b=bs.filter(function(x){return /الاختبار النهائي|الاختبارات الشاملة/.test(x.textContent);})[0];if(b)b.click();},350);}catch(e){}return false;">افتح الامتحان ←</a>';
+          /* الزرار بيفتح الامتحان اللي الواجب بيشاور عليه بالاسم (شامل 2 / شامل الترم / النهائي).
+             قبل كده كان بيدوّر على «الاختبار النهائي» بس، فواجب اسمه «شامل 2» مكانش بيفتح حاجة. */
+          out += '<a class="hw-go" href="#practice" data-hw-exam="1" data-hw-title="' + esc(String(h.title || '')) + '">افتح الامتحان ←</a>';
         }
         out += '<span class="hw-late" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)">لسه محلتش</span>';
       }
@@ -210,6 +212,50 @@
     if (extra > 0) out += '<div class="hw-more">فيه ' + n2a(extra) + ' واجب كمان — هتلاقيهم هنا بعد ما تخلّص ده.</div>';
     return out;
   }
+
+
+  /* ---------- فتح الامتحان بتاع الواجب من الكارت ----------
+     الواجب العام (تانية بكالوريا) عنوانه اسم الامتحان، مش مفتاح. فبندوّر على
+     زرار الامتحان اللي نصه يطابق العنوان (بعد توحيد الأرقام والحروف)، ولو
+     مفيش بنجرّب رقم الشامل، ولو مفيش برضه بنفتح أول امتحان في القايمة. */
+  function hwNorm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); })
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\u0629/g, '\u0647')
+      .replace(/[^\u0600-\u06FF0-9a-zA-Z]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function hwOpenExam(title) {
+    try { if (typeof switchTab === 'function') switchTab('practice'); } catch (e) { }
+    var want = hwNorm(title), tries = 0;
+    (function go() {
+      tries++;
+      var all = [].slice.call(document.querySelectorAll('#section-practice button, #section-practice a'));
+      var cand = all.filter(function (b) { var t = hwNorm(b.textContent); return t && t.length <= 60; });
+      var hit = null;
+      if (want) {
+        hit = cand.filter(function (b) { var t = hwNorm(b.textContent); return t === want || t.indexOf(want) > -1 || want.indexOf(t) > -1; })[0] || null;
+        if (!hit) {
+          var m = want.match(/\u0634\u0627\u0645\u0644 ?([0-9]+)/);
+          if (m) hit = cand.filter(function (b) { return hwNorm(b.textContent).replace(/ /g, '').indexOf('\u0634\u0627\u0645\u0644' + m[1]) > -1; })[0] || null;
+        }
+        if (!hit && /\u0646\u0647\u0627\u0626\u064a/.test(want)) hit = cand.filter(function (b) { return /\u0646\u0647\u0627\u0626\u064a/.test(hwNorm(b.textContent)); })[0] || null;
+        if (!hit && /\u0634\u0627\u0645\u0644 \u0627\u0644\u062a\u0631\u0645/.test(want)) hit = cand.filter(function (b) { return /\u0634\u0627\u0645\u0644 \u0627\u0644\u062a\u0631\u0645/.test(hwNorm(b.textContent)); })[0] || null;
+      }
+      if (!hit) hit = cand.filter(function (b) { return /\u0634\u0627\u0645\u0644|\u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631/.test(b.textContent); })[0] || null;
+      if (hit) { try { hit.click(); } catch (e) { } return; }
+      if (tries < 6) setTimeout(go, 350);
+    })();
+    return false;
+  }
+  window.ictHwOpenExam = hwOpenExam;
+  /* تفويض واحد على الصفحة كلها: الكارت بيترسم من جديد كل مرة، فاللينك بيتبني بالـdata */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-hw-exam]') : null;
+    if (!a) return;
+    e.preventDefault();
+    hwOpenExam(a.getAttribute('data-hw-title') || '');
+  });
 
   function lessonHref(sec, lesson) {
     if (sec === 'p3') return '#prep3/' + String(lesson || '').replace(/[^0-9A-Za-z]/g, '');
