@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '421';
+  var BUILD = '424';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -127,7 +127,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=122', 'data/prep3-data.js?v=20'];
+    var pre = ['js/prep3/prep3.js?v=124', 'data/prep3-data.js?v=20'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -1328,7 +1328,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/teacher-insights.js?v=7"></script>
   <script src="js/exam-export.js?v=5"></script>
   <script src="js/term2-state.js?v=2" defer></script>
-  <script src="js/homework.js?v=20" defer></script>
+  <script src="js/homework.js?v=21" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/custom-exam.js?v=10" defer></script>
   <script src="js/p3-term-board.js?v=2" defer></script>
@@ -1515,9 +1515,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       '<div class="sub">منصة م/وليد محمود — تكنولوجيا المعلومات · ' + date + '</div>' +
       '<table>' +
       '<tr><td>اسم الطالب</td><td>' + esc(d.name) + '</td></tr>' +
-      '<tr><td>اسم المستخدم</td><td dir="ltr">' + esc(d.user) + '</td></tr>' +
       '<tr><td>الدروس المكتملة</td><td>' + esc(d.lessons || '—') + '</td></tr>' +
-      '<tr><td>البطاقات المتقنة</td><td>' + esc(d.cards || '—') + '</td></tr>' +
       '<tr><td>الاختبار النهائي التشخيصي</td><td>' + esc(d.final) + '</td></tr>' +
       (d.term ? ('<tr><td>شامل الترم الأول</td><td>' + esc(d.term) + '</td></tr>') : '') +
       (d.u1 ? ('<tr><td>شامل 1 (الوحدة الأولى)</td><td>' + esc(d.u1) + '</td></tr>') : '') +
@@ -1525,7 +1523,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
       '<div class="note">متابعة الطالب بتتم من المنصة: الدروس والبطاقات والاختبارات بتتسجل أول بأول، وده ملخص آخر ما وصل إليه الطالب.</div>' +
       '<div class="btns"><button class="pr" onclick="window.print()">طباعة / حفظ PDF</button>' +
       '<a class="btn wa" id="wa" href="#">إرسال على واتساب</a></div></div>' +
-      '<script>var d=document.getElementById("wa");var t=' + JSON.stringify('تقرير الطالب ' + d.name + ' — منصة م/وليد محمود\n' + 'الدروس المكتملة: ' + (d.lessons || '—') + '\nالبطاقات المتقنة: ' + (d.cards || '—') + '\nالاختبار النهائي التشخيصي: ' + (d.final || '—') + (d.term ? ('\nشامل الترم الأول: ' + d.term) : '') + (d.u1 ? ('\nشامل 1: ' + d.u1) : '')) + ';d.href="https://wa.me/?text="+encodeURIComponent(t);<\/script>' +
+      '<script>var d=document.getElementById("wa");var t=' + JSON.stringify('تقرير الطالب ' + d.name + ' — منصة م/وليد محمود\n' + 'الدروس المكتملة: ' + (d.lessons || '—') + '' + '\nالاختبار النهائي التشخيصي: ' + (d.final || '—') + (d.term ? ('\nشامل الترم الأول: ' + d.term) : '') + (d.u1 ? ('\nشامل 1: ' + d.u1) : '')) + ';d.href="https://wa.me/?text="+encodeURIComponent(t);<\/script>' +
       '</body></html>';
   }
 
@@ -1715,7 +1713,9 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
     if (!el) {
       el = document.createElement('div');
       el.id = 'td-quiz-card';
-      el.setAttribute('data-tdg', 'codes');
+      /* لازم يطابق تصنيف فلتر التابات (byHead(/الاختبار الموقوت/) => 'hw')
+         وإلا الفلتر يخفيه في تاب الواجب والكارت يرجع يظهره كل ثانيتين => رفة */
+      el.setAttribute('data-tdg', 'hw');
       el.className = 'bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-2';
       el.innerHTML =
         '<h3 class="text-base font-extrabold text-slate-900 dark:text-white">⏱️ الاختبار الموقوت</h3>' +
@@ -1731,7 +1731,8 @@ body.ict-hide-student-tools #mst-btn{display:none!important}
       var b = el.querySelector('#td-quiz-open');
       if (b) b.onclick = function () { window.open('quiz.html', '_blank'); };
     }
-    el.style.display = '';
+    /* ممنوع نفرض display هنا: فلتر التابات هو اللي بيقرر يظهره ولا لأ */
+    if (el.getAttribute('data-tdg') === 'hw') el.style.removeProperty('display');
   }
 
   setInterval(function () { try { build(); } catch (e) { } }, 2000);
