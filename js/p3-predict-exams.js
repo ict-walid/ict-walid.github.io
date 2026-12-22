@@ -327,8 +327,8 @@
     card.id = 'p3pe-card';
     var btns = '';
     for (var i = 0; i < MODELS.length; i++) btns += '<button type="button" data-m="' + i + '">نموذج ' + n2a(i + 1) + '</button>';
-    card.innerHTML = '<h3>📄 توقعات آخر العام — النماذج ١-٥ (الوحدة الأولى)</h3>' +
-      '<p>خمس نماذج جاهزة (مش عشوائية): كل نموذج 15 سؤال — 5 اختيار من متعدد (س١-س٥) + 10 مقالي (س٦-س١٥) — في 45 دقيقة، الدرجة من 15، وبيتصحح فورًا وبيوريك الإجابات الصح والنموذجية.</p>' +
+    card.innerHTML = '<h3>📄 توقعات آخر العام — النماذج 1-5 (الوحدة الأولى)</h3>' +
+      '<p>خمس نماذج جاهزة (مش عشوائية): كل نموذج 15 سؤال — 5 اختيار من متعدد (س1-س5) + 10 مقالي (س6-س15) — في 45 دقيقة، الدرجة من 15، وبيتصحح فورًا وبيوريك الإجابات الصح والنموذجية.</p>' +
       '<div class="row">' + btns + '</div>' +
       '<div class="row" style="margin-top:8px"><button type="button" id="p3pe-resume" style="display:none"></button></div>';
     wrap.insertBefore(card, wrap.firstChild);
