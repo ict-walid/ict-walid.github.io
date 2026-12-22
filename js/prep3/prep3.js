@@ -1567,6 +1567,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
             if (d && d.error === 'rate') { b.disabled = false; b.textContent = 'اعرض الإجابة النموذجية'; rateNote(); return; }
             st.essay[i] = st.essay[i] || {}; st.essay[i].t = t.value; st.essay[i].s = 1;
             if (d && d.ok) { if (d.model !== null && d.model !== undefined) st.essay[i].model = d.model; st.essay[i].cv = d.covered; st.essay[i].tt = d.total; }
+            /* السؤال مش متسجل في مفاتيح السيرفر (زي الأسئلة الجديدة): نعرض الإجابة النموذجية
+               المحفوظة في ملف البيانات بدل ما الزرار يفضل من غير أي نتيجة */
+            if (!d || !d.ok) {
+              var _q = (l.essay || [])[+i];
+              if (_q && _q.a) st.essay[i].model = _q.a;
+            }
             store('a_' + id, st); draw();
           }, function () { b.disabled = false; b.textContent = 'اعرض الإجابة النموذجية'; alert('مش قادر أوصل للسيرفر دلوقتي. جرّب تاني.'); });
           return;
