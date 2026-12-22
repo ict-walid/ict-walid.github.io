@@ -406,7 +406,8 @@
     }
     return '<div style="margin-top:12px">' + D.tlist.map(function (h) {
       var _gen = String(h.lesson || '') === 'gen';
-      var _sub = [(!_gen && h.lesson) ? esc(h.lesson) : '', (!_gen && h.due) ? when(h.due) : '', h.open ? '' : 'مقفول'].filter(Boolean).join(' · ');
+      var _examName = h.exam ? (h.exam === 'term' ? 'شامل الترم' : (h.exam === 'final' ? 'الاختبار النهائي' : ('شامل ' + h.exam))) : '';
+      var _sub = [(!_gen && h.lesson) ? esc(h.lesson) : '', (!_gen && h.due) ? when(h.due) : '', _examName ? ('مسلَّم من: ' + _examName) : '', h.open ? '' : 'مقفول'].filter(Boolean).join(' · ');
       return '<div class="hwr"><span>' + (h.sec === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا') + ' · ' + esc(h.title || h.lesson) +
         (_sub ? '<br><small>' + _sub + '</small>' : '') + '</span>' +
         '<span style="display:flex;gap:6px"><button type="button" class="hwb" data-hw-toggle="' + esc(h.id) + '">' + (h.open ? 'اقفل' : 'افتح') + '</button>' +
@@ -448,6 +449,15 @@
       '<div class="hwf">' +
       '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
       '<input id="hw-title" placeholder="عنوان الواجب (نص الواجب نفسه)">' +
+      '<select id="hw-exam" title="الواجب يتحسب مسلَّم من نتيجة الامتحان (اختياري)">' +
+      '<option value="">مسلَّم زي الأول (من غير امتحان)</option>' +
+      '<option value="1">يتحسب من نتيجة شامل 1</option>' +
+      '<option value="2">يتحسب من نتيجة شامل 2</option>' +
+      '<option value="3">يتحسب من نتيجة شامل 3</option>' +
+      '<option value="4">يتحسب من نتيجة شامل 4</option>' +
+      '<option value="term">يتحسب من نتيجة شامل الترم</option>' +
+      '<option value="final">يتحسب من نتيجة الاختبار النهائي</option>' +
+      '</select>' +
       '</div>' +
       '<textarea id="hw-note" rows="3" placeholder="تفاصيل الواجب / ملاحظة للطلاب (اختياري)"></textarea>' +
       '<div style="margin-top:10px"><button type="button" id="hw-save">أضف الواجب</button> <span id="hw-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>' +
@@ -504,6 +514,7 @@
     var lesson = ((document.getElementById('hw-lesson') || {}).value || '').trim();
     var title = ((document.getElementById('hw-title') || {}).value || '').trim();
     var note = ((document.getElementById('hw-note') || {}).value || '').trim();
+    var exam = ((document.getElementById('hw-exam') || {}).value || '').trim();
     var msg = document.getElementById('hw-msg');
     /* الواجب بقى من غير درس ومن غير معاد: نص الواجب في العنوان والملاحظة */
     if (!title && !note) { if (msg) msg.textContent = 'اكتب نص الواجب في العنوان أو الملاحظة.'; return; }
@@ -511,13 +522,13 @@
     var due = 0;
     if (msg) msg.textContent = 'بنحفظ…';
     tokenP().then(function (tk) {
-      return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due })
+      return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due, exam: exam })
         .then(function (j) {
           /* السيرفر الحالي بيرفض الواجب من غير درس/معاد: بنعيد المحاولة بقيم مخفية
              (الدرس 'gen' والمعاد بعيد) والواجهة بتخفي الدرس والمعاد لما يكونوا كده */
           if (j && !j.ok && (j.error === 'no_lesson' || j.error === 'no_due')) {
             var far = Date.now() + 3650 * 24 * 3600 * 1000;
-            return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: 'gen', title: title, note: note, due: far })
+            return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: 'gen', title: title, note: note, due: far, exam: exam })
               .then(function (j2) { if (j2 && j2.ok) j2._gen = true; return j2; });
           }
           return j;
@@ -525,13 +536,14 @@
     }).then(function (j) {
       if (j && j.ok) {
         /* الصف بيظهر فورًا من رد السيرفر، والقايمة بتتحدث في الخلفية بعد كده */
-        D.tlist = [{ id: j.id || ('h' + Date.now()), sec: sec, lesson: lesson, title: title, note: note, due: due, open: true }].concat(D.tlist);
+        D.tlist = [{ id: j.id || ('h' + Date.now()), sec: sec, lesson: lesson, title: title, note: note, due: due, exam: exam, open: true }].concat(D.tlist);
         paintRows();
         var m = document.getElementById('hw-msg');
         if (m) m.textContent = 'تم إضافة الواجب ✓';
         ['hw-title', 'hw-note'].forEach(function (id) {
           var e = document.getElementById(id); if (e) e.value = '';
         });
+        var ex = document.getElementById('hw-exam'); if (ex) ex.value = '';
         D.tat = 0;
         tLoad(true);
         return;
