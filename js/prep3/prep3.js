@@ -1259,9 +1259,8 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           var c = corr(it, i);
           out.push({ lesson: it.l, q: it.q.q, a: (it.t === 'tf' ? (Number(c) === 1 ? 'صح' : 'غلط') : String((it.q.o || [])[Number(c)] || '')), n: it.q.n || '', src: 'exam' });
         });
-        try { window.__mstDbg = { out: out.length, stTf: Object.keys(st.tf || {}).length, stMcq: Object.keys(st.mcq || {}).length, fTf: Object.keys(Fx.tf || {}).length, fMcq: Object.keys(Fx.mcq || {}).length, acct: (typeof window.ictMistakeAdd === 'function') }; } catch (eD2) { }
         window.ictMistakeP3(out);
-      } catch (e) { try { window.__mstErr = String(e && (e.stack || e.message || e)); } catch (e2) { } }
+      } catch (e) { }
     }
     function grade() {
       if (done || sending) return;
@@ -1532,7 +1531,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           });
         });
         window.ictMistakeP3(out);
-      } catch (e) { try { window.__mstErr = String(e && (e.stack || e.message || e)); } catch (e2) { } }
+      } catch (e) { }
     }
     function draw() {
       var list = l[tab] || [], ans = st[tab] || {}, ex = (D().explain || {})[id];
