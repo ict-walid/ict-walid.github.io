@@ -94,6 +94,8 @@
     ev.preventDefault();
     ev.stopPropagation();
     busy[u] = true;
+    /* الطالب لازم يشوف إن فيه حاجة بتحصل بدل ما الزرار يبان مش شغال */
+    try { if (typeof t1FinishMsg === 'function') t1FinishMsg(u, '⏳ بنجهّز تصحيح المقالي… استنى ثواني والتسليم هيكمل.'); } catch (eM) { }
     askAI(items).then(function (scores) {
       merge(scores);
       busy[u] = false;
