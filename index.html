@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '402';
+  var BUILD = '403';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2386,13 +2386,13 @@ body.ict-preview #mark-notice{display:none!important}
     try {
       Array.prototype.forEach.call(document.querySelectorAll('button[onclick^="showT1Exam("],button[onclick^="showT1TermExam("]'), function (b) {
         var oc = b.getAttribute('onclick') || '';
-        var m = /showT1Exam\('([^']+)'/.exec(oc);
+        var m = /showT1Exam\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(oc);
         var k = m ? m[1] : 'term';
         var g = null;
         try { g = window.ictGradeCache ? window.ictGradeCache(String(k)) : null; } catch (e) { }
         var tag = b.querySelector('.ict-ex-grade');
         if (!g || typeof g.s !== 'number') { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); return; }
-        if (!tag) { tag = document.createElement('span'); tag.className = 'ict-ex-grade'; tag.style.cssText = 'display:block;margin-top:4px;font-size:11px;font-weight:900;color:#a7f3d0'; b.appendChild(tag); }
+        if (!tag) { tag = document.createElement('span'); tag.className = 'ict-ex-grade'; tag.style.cssText = 'display:block;margin-top:4px;font-size:11px;font-weight:900;color:#065f46'; b.appendChild(tag); }
         tag.textContent = 'نتيجتك: ' + (Math.round(g.s * 10) / 10) + ' / ' + (g.n || 50);
       });
     } catch (e) { }
