@@ -32,9 +32,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function n2a(v) {
-    return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[Number(d)]; });
-  }
+  /* أرقام إنجليزية زي باقي المنصة */
+  function n2a(v) { return String(v == null ? '' : v); }
   function devId() {
     try {
       var k = 'ict_dev_id';
