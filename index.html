@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '401';
+  var BUILD = '402';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1216,7 +1216,7 @@
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
   <script src="js/essay-words.js?v=2"></script>
   <script src="js/essay-grader.js?v=5"></script>
-  <script src="data/t1-exams.v3.js?v=25"></script>
+  <script src="data/t1-exams.v3.js?v=26"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
 <style>
