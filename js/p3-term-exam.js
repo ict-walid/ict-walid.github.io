@@ -58,7 +58,7 @@
     if (window.PREP3 && window.PREP3.lessons) return Promise.resolve(true);
     return new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'data/prep3-data.js?v=22';
+      s.src = 'data/prep3-data.js?v=23';
       s.onload = function () { res(!!(window.PREP3 && window.PREP3.lessons)); };
       s.onerror = function () { res(false); };
       document.head.appendChild(s);
