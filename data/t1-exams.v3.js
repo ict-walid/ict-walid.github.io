@@ -387,10 +387,25 @@ window.t1UnitShowStored = function (u) {
   } catch (e) { return false; }
 };
 
+/* رسالة تحت زرار التسليم: أي رفض لازم يقول سببه بدل ما الزرار يبان كأنه مش شغال */
+function t1FinishMsg(u, text) {
+  try {
+    var m = document.getElementById('ex-finish-msg-' + u);
+    if (m) m.textContent = text;
+  } catch (e) { }
+}
+
 async function examFinish(u, force) {
   var ex = window.__t1ex[u];
-  if (!ex || !ex.list.length) return;
-  if (ex.finished && ex.marks) return;
+  if (!ex || !ex.list.length) { t1FinishMsg(u, 'الاختبار لسه مش محمّل — افتحه من جديد من خريطة المنهج.'); return; }
+  if (ex.finished && ex.marks) {
+    /* متسلَّم قبل كده (ريفريش مثلًا): نعرض النتيجة بدل ما نرجع بصمت */
+    try {
+      var bx = document.getElementById('exam-result');
+      if (bx) { bx.classList.remove('hidden'); bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    } catch (e0) { }
+    return;
+  }
   var gi, gmissList = [];
   try { t1ClearMissing(); } catch (eC) {}
   for (gi = 0; gi < ex.list.length; gi++) {
@@ -409,7 +424,7 @@ async function examFinish(u, force) {
     return;
   }
   /* force = إعادة عرض نتيجة مسلَّمة بالفعل (بعد ريفريش) — مفيش تأكيد تسليم تاني */
-  if (!force && !confirm('تسليم الاختبار للتصحيح؟\nبعد التسليم الإجابات بتتقفل ويظهر التصحيح والدرجة، ومش هتقدر تغيّرها.')) return;
+  if (!force && !confirm('تسليم الاختبار للتصحيح؟\nبعد التسليم الإجابات بتتقفل ويظهر التصحيح والدرجة، ومش هتقدر تغيّرها.')) { t1FinishMsg(u, 'التسليم اتلغى — إجاباتك زي ما هي، اضغط «تسليم الاختبار للتصحيح» لما تكون جاهز.'); return; }
   var box = document.getElementById('exam-result');
   var picks = {}, texts = {}, i;
   for (i = 0; i < ex.list.length; i++) {
