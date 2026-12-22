@@ -22,7 +22,7 @@
   var orig = window.fetch;
   if (typeof orig !== 'function') return;
 
-  var MAX_PAR = 2;      /* أقصى نداءات سيرفر في نفس اللحظة */
+  var MAX_PAR = 4;      /* أقصى نداءات سيرفر في نفس اللحظة (كان 2، رفعناه لتقليل زمن التصحيح) */
   var RETRIES = 4;      /* عدد محاولات إعادة الإرسال لو السيرفر رد rate */
   var cur = 0, queue = [];
 
