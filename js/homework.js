@@ -168,14 +168,14 @@
       var top0 = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span></div>';
       /* «rate» رد السيرفر لما النداء يتكرر بسرعة — ده مش عطل، فبنعرض حالة «لسه مفيش واجب» */
       if (D.err && String(D.err) === 'rate') {
-        return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
+        return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — هيظهر هنا أول ما المستر ينزّل واجب.</div>';
       }
       if (D.err) {
         return top0 + '<div class="hw-note" style="margin-top:6px">مش قادر أجيب واجبك دلوقتي (' + String(D.err) + ') — ' +
           '<button type="button" data-hw-retry="1" style="border:0;background:none;color:#0f766e;font-weight:900;cursor:pointer;padding:0;font:inherit">إعادة المحاولة</button></div>';
       }
       if (!D.at || !D.atEmpty) return top0 + '<div class="hw-note" style="margin-top:6px">بنحمّل واجبك…</div>';
-      return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
+      return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — هيظهر هنا أول ما المستر ينزّل واجب.</div>';
     }
     var h = mine[0], extra = mine.length - 1;
     var _gen2 = String(h.lesson || '') === 'gen';
