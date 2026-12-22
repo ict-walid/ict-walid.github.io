@@ -1863,7 +1863,7 @@ body.ict-preview #mark-notice{display:none!important}
       if (!el.getAttribute('data-tdg')) el.setAttribute('data-tdg', classify(el));
     });
     try { hoistGrades(); } catch (eG) { }
-    if (bar && bar.parentNode === d) { place(); return; }
+    if (bar && bar.parentNode === d) { place(); try { apply(); } catch (eA) { } return; }
     bar = document.createElement('div');
     bar.id = 'td-tabs-bar';
     bar.style.cssText = 'position:sticky;top:0;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:8px;margin:0 0 4px;background:rgba(248,250,252,.96);border:1px solid #e2e8f0;border-radius:14px;backdrop-filter:blur(6px)';
