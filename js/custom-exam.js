@@ -233,7 +233,7 @@
     var withKey = !!S.key;
     /* تالتة إعدادي بياناتها بتتحمّل عند الحاجة، فبنحمّلها قبل ما نعرف الدروس */
     var prep = (S.section === 'p3')
-      ? X().loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function (ok) {
+      ? X().loadScriptOnce('data/prep3-data.js?v=21', 'PREP3').then(function (ok) {
         if (!ok || !window.PREP3) throw new Error('p3_data');
         return true;
       })
@@ -399,7 +399,7 @@
       '<input id="cxm-essay" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.essay) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة الاختيار من متعدد' +
       '<input id="cxm-mcq" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.mcq) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
-      '<label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">عدد أسئلة صح وخطأ' +
+      '<label id="cxm-tf-lab" class="text-xs font-extrabold text-slate-700 dark:text-slate-200"' + (S.section === 't1' ? ' style="display:none"' : '') + '>عدد أسئلة صح وخطأ' +
       '<input id="cxm-tf" type="text" inputmode="numeric" pattern="[0-9\u0660-\u0669]*" autocomplete="off" placeholder="0" value="' + num(S.counts.tf) + '" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold"></label>' +
       '</div>' +
       '<label class="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200"><input type="checkbox" id="cxm-key" class="w-4 h-4" checked> ضمّن مفتاح الإجابة</label>' +
@@ -415,10 +415,13 @@
     var sec = document.getElementById('cxm-section');
     if (sec) sec.addEventListener('change', function () {
       S.section = this.value; S.unit = '1'; resetLessons();
+      /* تانية بكالوريا مافيهاش أسئلة صح/غلط في بنكها — نخفي الخانة ونصفّرها */
+      var tfL = document.getElementById('cxm-tf-lab'); if (tfL) tfL.style.display = (this.value === 't1') ? 'none' : '';
+      if (this.value === 't1') { S.counts.tf = 0; var tfI = document.getElementById('cxm-tf'); if (tfI) tfI.value = '0'; }
       var u = document.getElementById('cxm-unit'); if (u) u.innerHTML = unitOptions();
       paintLessons();
       if (S.section === 'p3' && X()) {
-        X().loadScriptOnce('data/prep3-data.js?v=2', 'PREP3').then(function () {
+        X().loadScriptOnce('data/prep3-data.js?v=21', 'PREP3').then(function () {
           var u2 = document.getElementById('cxm-unit'); if (u2) u2.innerHTML = unitOptions();
           paintLessons();
         }, function () { });
