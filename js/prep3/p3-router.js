@@ -91,7 +91,9 @@
    عشان القسمين مايظهروش فوق بعض */
   var st = document.createElement('style');
   st.id = 'p3-router-style';
-  st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(#ict-wa-fab):not(script):not(style):not(link):not(template){display:none !important}';
+  st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(#ict-wa-fab):not(script):not(style):not(link):not(template){display:none !important}'
+    /* زرار الواتساب العائم لازم يبان فوق قسم تالتة إعدادي (القسم z-index 9999) */
+    + 'body.p3-mode #ict-wa-fab{display:flex !important;z-index:10000 !important}';
   (document.head || document.documentElement).appendChild(st);
 
 /* بنعيد الحساب كل مرة اللينك يتغيّر، أو الصفحة ترجع من الكاش، أو المستخدم يرجع للتاب */
