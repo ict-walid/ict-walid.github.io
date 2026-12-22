@@ -54,6 +54,8 @@
   function show(n) {
     /* وضع المعلم مش طالب: ممنوع تنبيه درجات طالب يظهر جوه جلسة المعلم */
     try { if (window.appState && appState.isTeacherMode) return; } catch (e) {}
+    /* لوحة المعلم مفتوحة = جلسة معلم: ممنوع شريط إشعار طالب فوق اللوحة */
+    try { var dsh = document.getElementById('section-teacher-dashboard'); if (dsh && !dsh.classList.contains('hidden') && dsh.offsetParent !== null) return; } catch (e) {}
     if (!n || !n.t || n.t <= seenAt()) return;
     if (Date.now() - Number(n.t) > 7 * 24 * 3600 * 1000) return; /* أقدم من أسبوع: بيتجاهل بصمت */
     var p3 = inPrep3();
