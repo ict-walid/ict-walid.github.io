@@ -85,8 +85,22 @@ function t1ExamStart(u) {
   });
 }
 
+/* بعد ريفريش في وسط الامتحان: السيرفر مش عارف إن الجلسة بدأت، فبنعيد تسجيل البداية
+   (من غير ما نستبدل أسئلة الطالب ولا إجاباته) عشان التسليم يتقبل. */
+var __examStartPinged = {};
+function t1PingExamStart(u) {
+  try {
+    var ex = window.__t1ex && window.__t1ex[u];
+    if (!ex || ex.finished || !ex.list || !ex.list.length) return;
+    if (__examStartPinged[u]) return;
+    __examStartPinged[u] = 1;
+    window.aSrv('examstart2', { u: String(u) });
+  } catch (e) { }
+}
+
 function showT1Exam(u, fresh) {
   var have = window.__t1ex && window.__t1ex[u] && window.__t1ex[u].list && window.__t1ex[u].list.length;
+  if (have) t1PingExamStart(u);
   if (!fresh && have) {
     appState.selectedLessonId = 't1-exam-' + u;
     if (appState.activeTab !== 'lessons') switchTab('lessons');
@@ -476,10 +490,10 @@ async function examFinish(u, force) {
   /* «خلّصت المحاولات» رد نهائي من السيرفر، مش خطأ شبكة — يتعرض على طول قبل أي إعادة محاولة،
      لأن إعادة الطلب بنفس البيانات بتتلغي (منع التكرار) فالرد كان بيضيع والطالب يشوف رسالة خطأ. */
   if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
-  if (d && d.error === 'need_examstart' && typeof t1ExamStart === 'function') {
+  if (d && d.error === 'need_examstart') {
     /* الريفريش بيضيّع سجل «الامتحان بدأ» على السيرفر، فالسيرفر بيرفض التسليم.
-       بنعيد بدء الجلسة (من غير ما نلمس إجابات الطالب) وبنحاول تاني مرة واحدة. */
-    try { await t1ExamStart(u); } catch (e0) { }
+       بنبعت examstart2 (تسجيل بداية بس، من غير ما نلمس إجابات الطالب) وبنحاول تاني. */
+    try { await window.aSrv('examstart2', { u: String(u) }); } catch (e0) { }
     try { d = await askExam(); } catch (e1b) { d = null; }
   }
   if (!d || !d.ok) { try { d = await askExam(); } catch (e2) { d = null; } }
