@@ -1449,8 +1449,16 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
           if (d && d.error === 'rate') rateNote(); else { if (b) { b.disabled = false; b.textContent = '📤 تسليم الدرس للتصحيح'; } var mbc = r.querySelector('.p3-finmsg'); if (mbc) mbc.textContent = 'التصحيح مش متاح دلوقتي — إجاباتك محفوظة زي ما هي. جرّب التسليم تاني بعد شوية.'; }
           return;
         }
-        try { window.__settleDbg = { tfN: Object.keys(d.tf || {}).length, tf0: (d.tf && d.tf['0']) || null, graded: d.graded, keys: Object.keys(d).join(',') }; } catch (eD) { }
-        Object.keys(d.tf || {}).forEach(function (k) { F.tf[k] = d.tf[k].correct; });
+        /* السيرفر بيرجّع أحيانًا right بس من غير correct — وقتها بنستنتج الإجابة الصح
+           من right + إجابة الطالب (صح/غلط ثنائي)، وإلا كل الأسئلة كانت بتتعرض «الصحيحة: غلط» */
+        Object.keys(d.tf || {}).forEach(function (k) {
+          var it = d.tf[k] || {}, c = it.correct;
+          if (c === undefined || c === null) {
+            var mineT = (Number(st.tf && st.tf[k]) === 1) ? 1 : 0;
+            c = it.right ? mineT : (1 - mineT);
+          }
+          F.tf[k] = (typeof c === 'boolean') ? (c ? 1 : 0) : Number(c);
+        });
         Object.keys(d.mcq || {}).forEach(function (k) { F.mcq[k] = d.mcq[k].correct; });
         F.right = d.right || 0; F.total = d.total || 0;
         try { mstLesson(F); } catch (eM) { }
