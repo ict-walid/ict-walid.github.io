@@ -2302,5 +2302,54 @@ body.ict-preview #mark-notice{display:none!important}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lock); else lock();
 })();
 </script>
+<script>
+/* بعد التسليم السيرفر بيرفض أي تسليم تاني، فمفيش دعوة لزرار «إعادة الأسئلة ومحو الإجابات».
+   بنخفي الزرار وبنغيّر الرسالة، وبنمنع الدالة نفسها لو اتنادت بأي طريقة تانية. */
+(function () {
+  'use strict';
+  if (window.__ictNoResubmit) return;
+  window.__ictNoResubmit = true;
+  function marksOf() { try { return (window.__ictMarks && window.__ictMarks.essay) || {}; } catch (e) { return {}; } }
+  function submitted(lid) {
+    if (!lid) return false;
+    var m = marksOf(), p = 'L:' + String(lid) + ':';
+    return Object.keys(m).some(function (k) { return k.indexOf(p) === 0; });
+  }
+  function wrap() {
+    try {
+      if (typeof window.aResetLesson === 'function' && !window.aResetLesson.__ictWrapped) {
+        var orig = window.aResetLesson;
+        var w = function (id) {
+          var lid = String(id || '').replace(/^assess-/, '');
+          if (submitted(lid)) { alert('الإجابات مقفولة بعد التسليم — لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.'); return; }
+          return orig.apply(this, arguments);
+        };
+        w.__ictWrapped = true;
+        window.aResetLesson = w;
+      }
+    } catch (e) { }
+  }
+  function fix() {
+    wrap();
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('button[onclick^="aResetLesson("]'), function (b) {
+        var mm = /aResetLesson\('([^']+)'\)/.exec(b.getAttribute('onclick') || '');
+        var lid = mm ? String(mm[1]).replace(/^assess-/, '') : '';
+        if (lid && submitted(lid)) { b.style.display = 'none'; b.setAttribute('data-ict-locked', '1'); }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('div'), function (d) {
+        var t = d.textContent || '';
+        if (t.indexOf('تم تسليم الدرس وتصحيحه') < 0) return;
+        if (t.length > 320 || d.querySelector('button')) return;
+        d.textContent = '✅ الإجابات مقفولة بعد التسليم — لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.';
+      });
+    } catch (e) { }
+  }
+  setInterval(fix, 900);
+  document.addEventListener('click', function () { setTimeout(fix, 150); }, true);
+  window.addEventListener('hashchange', function () { setTimeout(fix, 400); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
+</script>
 </body>
 </html>
