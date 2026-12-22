@@ -336,7 +336,8 @@ window.t1UnitShowSubmitted = function (u) {
     if (!box) return false;
     box.classList.remove('hidden');
     box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
-    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(m.total) + ' / ' + (m.max || 50) + '</div>'
+    box.innerHTML = '<div class="text-base font-extrabold">✅ تم التسليم بنجاح</div>'
+      + '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(m.total) + ' / ' + (m.max || 50) + '</div>'
       + '<div class="text-sm font-bold">الموضوعي: ' + t1FmtG(m.mcq) + ' / ' + (m.mcqMax || 25) + (m.nm ? ' (' + m.right + ' من ' + m.nm + ' سؤالًا)' : '') + '</div>'
       + '<div class="text-sm font-bold">المقالي: ' + t1FmtG(m.essay) + ' / ' + (m.essayMax || 25) + '</div>'
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
@@ -345,7 +346,7 @@ window.t1UnitShowSubmitted = function (u) {
     if (fb && fb.parentNode && fb.parentNode.parentNode) {
       var sbox = document.createElement('div');
       sbox.className = 'mt-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-200';
-      sbox.textContent = '✅ تم تسليم الاختبار وتصحيحه — الإجابات مقفولة والدرجة فوق.';
+      sbox.textContent = '✅ تم التسليم بنجاح — الإجابات مقفولة والدرجة ظهرت تحت.';
       try { fb.parentNode.parentNode.replaceChild(sbox, fb.parentNode); } catch (eR) {}
     }
     return true;
@@ -368,7 +369,8 @@ window.t1UnitShowStored = function (u) {
     box.classList.remove('hidden');
     if (sc && typeof sc.s === 'number') {
       box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
-      box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(sc.s) + ' / ' + (sc.n || 50) + '</div>'
+      box.innerHTML = '<div class="text-base font-extrabold">✅ تم التسليم بنجاح</div>'
+      + '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(sc.s) + ' / ' + (sc.n || 50) + '</div>'
         + '<div class="text-sm font-bold">دي الدرجة المسجّلة في حسابك وقت التسليم — الإجابات مقفولة.</div>';
     } else {
       box.className = 'p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200 space-y-1';
@@ -392,6 +394,32 @@ function t1FinishMsg(u, text) {
   try {
     var m = document.getElementById('ex-finish-msg-' + u);
     if (m) m.textContent = text;
+  } catch (e) { }
+}
+
+/* تأكيد التسليم جوه الصفحة: confirm() بتاع المتصفح بيتلغي لو مفيش تفاعل مباشر (زي ما بيحصل بعد
+   تصحيح المقالي)، فالزرار كان بيبان كأنه مش شغال. ده تأكيد واضح وزرارين. */
+function t1FinishAsk(u) {
+  try {
+    var old = document.getElementById('ex-finish-ask-' + u);
+    if (old) { old.parentNode.removeChild(old); }
+    var btn = document.querySelector('button[onclick^="examFinish(\'' + u + '\')"]');
+    if (!btn || !btn.parentNode) return;
+    var host = document.createElement('div');
+    host.id = 'ex-finish-ask-' + u;
+    host.style.cssText = 'margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d;text-align:center;font-weight:800;font-size:13px;color:#78350f;line-height:1.9';
+    host.innerHTML = '<div>متأكد إنك عايز تسلّم الاختبار؟ بعد التسليم الإجابات بتتقفل ومش هتقدر تغيّرها.</div>';
+    var yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = 'تأكيد التسليم';
+    yes.style.cssText = 'margin-top:8px;margin-inline-end:8px;padding:10px 18px;border-radius:12px;border:0;background:#059669;color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    var no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'إلغاء';
+    no.style.cssText = 'margin-top:8px;padding:10px 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    host.appendChild(yes); host.appendChild(no);
+    btn.parentNode.insertBefore(host, btn.nextSibling);
+    yes.onclick = function () { try { host.parentNode.removeChild(host); } catch (e) { } t1FinishMsg(u, '⏳ جاري التسليم...'); examFinish(u, true); };
+    no.onclick = function () { try { host.parentNode.removeChild(host); } catch (e) { } t1FinishMsg(u, 'التسليم اتلغى — إجاباتك زي ما هي، تقدر تعدّل وتضغط تسليم تاني.'); };
+    host.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) { }
 }
 
@@ -423,8 +451,8 @@ async function examFinish(u, force) {
     try { t1MarkMissing(u, gmissList); } catch (eM) {}
     return;
   }
-  /* force = إعادة عرض نتيجة مسلَّمة بالفعل (بعد ريفريش) — مفيش تأكيد تسليم تاني */
-  if (!force && !confirm('تسليم الاختبار للتصحيح؟\nبعد التسليم الإجابات بتتقفل ويظهر التصحيح والدرجة، ومش هتقدر تغيّرها.')) { t1FinishMsg(u, 'التسليم اتلغى — إجاباتك زي ما هي، اضغط «تسليم الاختبار للتصحيح» لما تكون جاهز.'); return; }
+  /* force = التسليم بعد تأكيد داخل الصفحة (مش confirm بتاع المتصفح: ساعات بيتلغي بصمت) */
+  if (!force) { t1FinishAsk(u); return; }
   var box = document.getElementById('exam-result');
   var picks = {}, texts = {}, i;
   for (i = 0; i < ex.list.length; i++) {
@@ -499,14 +527,15 @@ async function examFinish(u, force) {
     if (fbtn && fbtn.parentNode && fbtn.parentNode.parentNode) {
       var sbox = document.createElement('div');
       sbox.className = 'mt-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-200';
-      sbox.textContent = '✅ تم تسليم الاختبار وتصحيحه — الإجابات مقفولة والدرجة فوق.';
+      sbox.textContent = '✅ تم التسليم بنجاح — الإجابات مقفولة والدرجة ظهرت تحت.';
       fbtn.parentNode.parentNode.replaceChild(sbox, fbtn.parentNode);
     }
   } catch (e3) {}
   if (box) {
     box.classList.remove('hidden');
     box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
-    box.innerHTML = '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(d.total) + ' / ' + (d.max || 50) + '</div>'
+    box.innerHTML = '<div class="text-base font-extrabold">✅ تم التسليم بنجاح</div>'
+      + '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(d.total) + ' / ' + (d.max || 50) + '</div>'
       + '<div class="text-sm font-bold">الموضوعي: ' + t1FmtG(d.mcq) + ' / ' + (d.mcqMax || 25) + ' (' + d.right + ' من ' + d.nm + ' سؤالًا)</div>'
       + '<div class="text-sm font-bold">المقالي: ' + t1FmtG(d.essay) + ' / ' + (d.essayMax || 25) + '</div>'
       + (u === 'term' && d.attempt ? '<div class="text-sm font-extrabold">محاولة ' + d.attempt + ' من ' + (d.attempts || 3) + ' — متوسطك الحالي: ' + d.avg + ' من ' + (d.max || 80) + '</div>' : '')
