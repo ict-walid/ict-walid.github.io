@@ -43,7 +43,7 @@
    */
   var TEACHER = [
     'js/p3-attempts.js?v=6',
-    'js/hardest-questions.js?v=7',
+    'js/hardest-questions.js?v=8',
     'js/progress-board.js?v=20',
     'js/answers-view.js?v=28',
     'js/grades-export.js?v=6',
