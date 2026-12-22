@@ -1451,6 +1451,9 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
             F[t][k] = q.a; F.total++; if (isRight(q, st[t][k])) F.right++;
           });
         });
+        /* نفس تسجيل الأخطاء في مسار التصحيح المحلي (من غير سيرفر) —
+           من غيره أخطاء الدروس مش بتوصل «أخطائي» خالص */
+        try { mstLesson(); } catch (eM2) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw(); return;
       }
