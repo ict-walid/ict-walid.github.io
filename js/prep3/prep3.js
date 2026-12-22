@@ -1462,7 +1462,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         });
         Object.keys(d.mcq || {}).forEach(function (k) { F.mcq[k] = d.mcq[k].correct; });
         F.right = d.right || 0; F.total = d.total || 0;
-        try { mstLesson(F); } catch (eM) { }
+        /* الأخطاء بتتسجل من نتيجة السؤال الحقيقية اللي رجعت من التصحيح (right)
+           — نفس المصدر اللي الدرجة بتتحسب منه، مش من مقارنة ولا استنتاج */
+        var wrong = { tf: {}, mcq: {} };
+        Object.keys(d.tf || {}).forEach(function (k) { if (!(d.tf[k] && d.tf[k].right)) wrong.tf[k] = 1; });
+        Object.keys(d.mcq || {}).forEach(function (k) { if (!(d.mcq[k] && d.mcq[k].right)) wrong.mcq[k] = 1; });
+        try { mstLesson(F, wrong); } catch (eM) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw();
       };
@@ -1473,9 +1478,17 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
             F[t][k] = q.a; F.total++; if (isRight(q, st[t][k])) F.right++;
           });
         });
-        /* نفس تسجيل الأخطاء في مسار التصحيح المحلي (من غير سيرفر) —
-           من غيره أخطاء الدروس مش بتوصل «أخطائي» خالص */
-        try { mstLesson(F); } catch (eM2) { }
+        /* نفس تسجيل الأخطاء في مسار التصحيح المحلي (من غير سيرفر) */
+        var wrongL = { tf: {}, mcq: {} };
+        ['tf', 'mcq'].forEach(function (t) {
+          Object.keys(F[t] || {}).forEach(function (k) {
+            var qq = (l[t] || [])[Number(k)]; if (!qq || qq.a === undefined) return;
+            var mv = (t === 'tf') ? (Number(st[t] && st[t][k]) === 1 ? 1 : 0) : Number(st[t] && st[t][k]);
+            var cv = (t === 'tf') ? (qq.a ? 1 : 0) : Number(qq.a);
+            if (mv !== cv) wrongL[t][k] = 1;
+          });
+        });
+        try { mstLesson(F, wrongL); } catch (eM2) { }
         if (!first) { first = F; store('first_' + id, first); }
         fin = F; store('fin_' + id, F); applyFin(); r.scrollTop = 0; draw(); return;
       }
@@ -1502,22 +1515,20 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       attempt(2);
     }
     /* تسجيل الأسئلة الغلط في صفحة «أخطائي» (بعد التصحيح بس، ولما الإجابة الصح تكون معروفة) */
-    function mstLesson(Fx) {
+    function mstLesson(Fx, wrong) {
       try {
         if (typeof window.ictMistakeP3 !== 'function') return;
         var out = [];
         ['tf', 'mcq'].forEach(function (t) {
-          Object.keys(Fx[t] || {}).forEach(function (k) {
+          Object.keys((wrong && wrong[t]) || {}).forEach(function (k) {
             var q = (l[t] || [])[Number(k)]; if (!q) return;
-            var mineV = st[t] ? st[t][k] : undefined;
-            if (mineV === undefined) return;
-            /* المقارنة بالإجابة الصح اللي رجعت من التصحيح نفسه (F) — مش بدالة isRight
-               لأنها بتقرا التبويب المفتوح حاليًا، فكانت بتقارن صح/غلط بالاختياري وغلط */
-            var c = Number(Fx[t][k]);
-            if (isNaN(c)) return;
-            var mineC = (t === 'tf') ? (Number(mineV) === 1 ? 1 : 0) : Number(mineV);
-            if (mineC === c) return;
-            out.push({ lesson: l, q: q.q, a: (t === 'tf' ? (c === 1 ? 'صح' : 'غلط') : String((q.o || [])[c] || '')), n: q.n || '', src: 'lesson' });
+            var c = Number(Fx[t] && Fx[t][k]);
+            if (isNaN(c)) c = null;
+            out.push({
+              lesson: l, q: q.q,
+              a: (t === 'tf') ? (c === 1 ? 'صح' : (c === 0 ? 'غلط' : '')) : (c === null ? '' : String((q.o || [])[c] || '')),
+              n: q.n || '', src: 'lesson'
+            });
           });
         });
         window.ictMistakeP3(out);
