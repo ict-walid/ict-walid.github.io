@@ -34,6 +34,15 @@
   window.__ictStkLoaded = true;
 
   var S = String(window.SERVER_URL || '').replace(/\/+$/, ''); /* لينك سكربت السيرفر */
+  /* حسابات مستثناة من لوحة الصدارة (حسابات تجريبية مش طلاب حقيقيين).
+     أي حساب اسمه أو إيميله فيه واحد من الدوال دي بيتشال من الترتيب. */
+  var ICT_STK_EXCLUDE = ['muse-test', 'muse test', 'musetest'];
+  function ictStkExcluded(r) {
+    var t = String((r && (r.n || r.e || r.name || r.email)) || '').toLowerCase();
+    if (!t) return false;
+    for (var i = 0; i < ICT_STK_EXCLUDE.length; i++) { if (t.indexOf(ICT_STK_EXCLUDE[i]) >= 0) return true; }
+    return false;
+  }
   var GOALS = [5, 10, 15, 20];   /* الاختيارات اللي بتظهر للطالب في الهدف اليومي */
   var DEF_GOAL = 10;             /* الهدف الافتراضي لأي طالب جديد */
   var DAYCAP = 400;              /* سقف أمان لعدد أسئلة اليوم الواحد */
@@ -159,7 +168,7 @@
     '#ict-stk-card .stk-soft{font-size:15px;font-weight:800;line-height:1.6;display:inline-block;max-width:100%}' +
     '#ict-stk-card .stk-bar{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:8px 0 6px}' +
     '#ict-stk-card .stk-bar span{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#0891b2);border-radius:99px;transition:width .35s}' +
-    '#ict-stk-card .stk-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}' +
+    '#ict-stk-card .stk-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}' +
     '#ict-stk-card .stk-goal{font-size:11px;font-weight:800;padding:5px 0;border-radius:99px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;width:100%;min-width:0;text-align:center;box-sizing:border-box}' +
     '#ict-stk-card .stk-goal.on{background:#0f766e;border-color:#0f766e;color:#fff}' +
     '#ict-stk-card .stk-board{margin-top:18px;border-top:1px dashed #cbd5e1;padding-top:14px}' +
@@ -205,7 +214,7 @@
     var week = srv ? num(srv.week) : 0;
     var rank = srv ? num(srv.rank) : 0;
     var total = srv ? num(srv.total) : 0;
-    var top = (srv && srv.top && srv.top.length) ? srv.top : [];
+    var top = (srv && srv.top && srv.top.length) ? srv.top.filter(function (r) { return !ictStkExcluded(r); }) : [];
 
     var h = '<div class="stk-head"><h3>🔥 إنجازك اليومي</h3>' +
       '<span class="stk-note">' + (t.w.kind === 'd' ? 'محفوظ على الجهاز ده' : 'محفوظ في حسابك — بيظهر على أي جهاز') + '</span></div>';
