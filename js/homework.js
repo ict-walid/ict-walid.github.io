@@ -196,7 +196,12 @@
         out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
         out += '<span class="hw-late" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)">لسه محلتش</span>';
       } else {
-        out += '<a class="hw-go" href="' + (sec === 'p3' ? '#prep3/exam' : '#exam') + '">افتح الامتحان ←</a>';
+        /* تانية بكالوريا: قسم الامتحانات جوّه تاب «الأسئلة» — مفيش عنوان #exam */
+        if (sec === 'p3') {
+          out += '<a class="hw-go" href="#prep3/exam">افتح الامتحان ←</a>';
+        } else {
+          out += '<a class="hw-go" href="#practice" data-hw-exam="1" onclick="try{switchTab(\'practice\');setTimeout(function(){var bs=[].slice.call(document.querySelectorAll(\'#section-practice button\'));var b=bs.filter(function(x){return /الاختبار النهائي|الاختبارات الشاملة/.test(x.textContent);})[0];if(b)b.click();},350);}catch(e){}return false;">افتح الامتحان ←</a>';
+        }
         out += '<span class="hw-late" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)">لسه محلتش</span>';
       }
       if (h.note) { /* ملاحظة المعلم ظاهرة فوق خلاص */ }
