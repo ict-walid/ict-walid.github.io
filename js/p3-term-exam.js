@@ -177,26 +177,69 @@
     o.innerHTML = h;
 
     var cl = document.getElementById('p3te-close'); if (cl) cl.onclick = close;
-    var ag = document.getElementById('p3te-again'); if (ag) ag.onclick = start;
+    var ag = document.getElementById('p3te-again'); if (ag) ag.onclick = function () { start(true); };
     var sub = document.getElementById('p3te-sub'); if (sub) sub.onclick = submit;
     o.querySelectorAll('[data-pick]').forEach(function (b) {
       b.onclick = function () {
         if (S.graded) return;
         var n = Number(b.getAttribute('data-pick'));
         S.picks[n] = Number(b.getAttribute('data-oi'));
+        saveLocal();
         render();
       };
     });
     o.querySelectorAll('[data-txt]').forEach(function (t) {
-      t.oninput = function () { S.texts[Number(t.getAttribute('data-txt'))] = t.value; };
+      t.oninput = function () { S.texts[Number(t.getAttribute('data-txt'))] = t.value; saveLocal(); };
     });
     window.scrollTo(0, 0);
   }
-  function start() {
+  /* ---------- حفظ الورقة على الجهاز (والسيرفر بياخدها من هنا) ----------
+     عشان الريفريش ما يضيّعش الورقة، ولما يفتح من جهاز تاني يكمّل من حيث وقف. */
+  var LKEY = 'p3_term';
+  function refsOf(items) {
+    return (items || []).map(function (it) { return { kind: it.kind, lid: it.lid, idx: it.idx, n: it.n }; });
+  }
+  function saveLocal() {
+    try {
+      if (!S.open || !S.items || !S.items.length) return;
+      localStorage.setItem(LKEY, JSON.stringify({
+        refs: refsOf(S.items), picks: S.picks, texts: S.texts, graded: S.graded,
+        res: S.items.map(function (it) { return { n: it.n, right: it.right, correct: it.correct }; }),
+        at: Date.now()
+      }));
+    } catch (e) { }
+  }
+  /* بترجّع الورقة المحفوظة (بنفس الأسئلة بالظبط) — مش بتولّد ورقة جديدة */
+  function restoreLocal() {
+    var sv = null;
+    try { sv = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { sv = null; }
+    if (!sv || !sv.refs || !sv.refs.length) return false;
+    var ls = (window.PREP3 && window.PREP3.lessons) || [], byId = {};
+    ls.forEach(function (l) { byId[l.id] = l; });
+    var items = [], resBy = {};
+    (sv.res || []).forEach(function (r) { if (r && r.n !== undefined) resBy[r.n] = r; });
+    for (var i = 0; i < sv.refs.length; i++) {
+      var rf = sv.refs[i], l = byId[rf.lid];
+      if (!l) return false;
+      var q = (rf.kind === 'mcq' ? (l.mcq || []) : (l.essay || []))[rf.idx];
+      if (!q) return false;
+      var it = { kind: rf.kind, lid: rf.lid, idx: rf.idx, n: rf.n, q: q };
+      var r0 = resBy[rf.n];
+      if (r0) { if (r0.right !== undefined) it.right = r0.right; if (r0.correct !== undefined) it.correct = r0.correct; }
+      items.push(it);
+    }
+    S.items = items; S.picks = sv.picks || {}; S.texts = sv.texts || {};
+    S.graded = sv.graded || null; S.open = true;
+    return true;
+  }
+  function start(fresh) {
     loadP3().then(function (ok) {
       if (!ok) { alert('بيانات تالتة إعدادي مش بتحمّل دلوقتي — اتأكد من النت وجرب تاني.'); return; }
+      /* كمّل الورقة اللي بدأها لو موجودة — إلا لو الطالب طلب ورقة جديدة */
+      if (!fresh && restoreLocal()) { render(); return; }
       S.items = buildPaper();
       S.picks = {}; S.texts = {}; S.graded = null; S.open = true;
+      saveLocal();
       render();
     });
   }
@@ -277,6 +320,7 @@
       });
       essayScore = Math.round(essayScore * 10) / 10;
       S.graded = { mcqScore: mcqScore, essayScore: essayScore, total: Math.round((mcqScore + essayScore) * 10) / 10, max: MCQ_N * MCQ_MARK + ESSAY_N * ESSAY_MARK, essays: essaysMap };
+      try { saveLocal(); } catch (eSL) { }
       S.busy = false;
       try { saveResult(S.graded); } catch (eS) { }
       render();
@@ -328,10 +372,21 @@
 
   /* ---------- الكارت في صفحة الاختبار ---------- */
   function inP3Exam() { return /^#prep3\/exam/.test(location.hash || ''); }
+  function hasSaved() {
+    try {
+      var sv = JSON.parse(localStorage.getItem(LKEY) || 'null');
+      return !!(sv && sv.refs && sv.refs.length && !sv.graded);
+    } catch (e) { return false; }
+  }
+  /* الورقة المحفوظة بتظهر في الكارت: الطالب بيكمّل اللي بدأه بدل ما يبدأ من الأول */
+  function paintCard(card) {
+    var b = card.querySelector('#p3te-start');
+    if (b && hasSaved()) b.textContent = 'كمّل الامتحان اللي بدأته';
+  }
   function mount() {
     var old = document.getElementById('p3te-btn-card');
     if (!inP3Exam()) { if (old) old.remove(); return; }
-    if (old) return;
+    if (old) { paintCard(old); return; }
     var wrap = document.querySelector('#prep3-root .p3-wrap') || document.querySelector('.p3-wrap');
     if (!wrap) return;
     css();
@@ -341,7 +396,8 @@
       '<p>امتحان إضافي على كل دروس الترم الأول: ٢٠ سؤال اختيار من متعدد + ١٠ أسئلة مقالية، بيتولّد بأسئلة مختلفة كل مرة، وبيتصحح فورًا وبيوريك الإجابات الصح.</p>' +
       '<button type="button" id="p3te-start">ابدأ الامتحان</button>';
     wrap.insertBefore(card, wrap.firstChild);
-    document.getElementById('p3te-start').onclick = start;
+    document.getElementById('p3te-start').onclick = function () { start(false); };
+    paintCard(card);
   }
   setInterval(function () { if (!document.hidden) { try { mount(); } catch (e) { } } }, 1200);
   window.addEventListener('hashchange', function () { setTimeout(function () { try { mount(); } catch (e) { } }, 400); });
