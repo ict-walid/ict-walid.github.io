@@ -91,7 +91,7 @@
    عشان القسمين مايظهروش فوق بعض */
   var st = document.createElement('style');
   st.id = 'p3-router-style';
-  st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(script):not(style):not(link):not(template){display:none !important}';
+  st.textContent = 'body.p3-mode > *:not(#p3):not(#p3-loading):not(#side-open-btn):not(#ict-wa-fab):not(script):not(style):not(link):not(template){display:none !important}';
   (document.head || document.documentElement).appendChild(st);
 
 /* بنعيد الحساب كل مرة اللينك يتغيّر، أو الصفحة ترجع من الكاش، أو المستخدم يرجع للتاب */
