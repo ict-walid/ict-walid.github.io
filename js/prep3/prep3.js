@@ -1670,13 +1670,6 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         var msg = ok ? '✓ إجابة صحيحة' : (keyed ? '✗ إجابة غير صحيحة. الصحيحة: ' + (t === 'tf' ? (q.a ? 'صح' : 'غلط') : LET[q.a] + ') ' + esc(q.o[q.a])) : '✗ إجابة غير صحيحة. هتشوف الإجابة الصح بعد ما تسلّم الدرس كله.');
         h += '<div class="p3-fb ' + (ok ? 'ok' : 'bad') + '">' + msg;
         if (q.n) h += '<div style="margin-top:6px;font-weight:600">' + esc(q.n) + '</div>';
-        /* مفيش شرح مكتوب لكل سؤال في بيانات المنهج، فبنوّدي الطالب لشرح الدرس نفسه
-           بدل ما يفضل واقف عند «إجابة غير صحيحة» من غير أي تفسير */
-        /* رقم صفحة كتاب المدرسة: معلومة من المصدر نفسه (كل سؤال في بيانات المنهج معاه p) */
-        if (!ok && q.p !== undefined && q.p !== null && String(q.p).trim() !== '') {
-          h += '<div style="margin-top:6px;font-size:12px;font-weight:800;color:#0f766e">📖 صفحة الكتاب: <span dir="ltr">' + esc(n2a(q.p)) + '</span></div>';
-        }
-        if (!ok) h += '<div style="margin-top:8px"><button type="button" class="p3-btn lite" data-main="explain" style="font-size:12px;padding:7px 12px">📖 افتح شرح الدرس</button></div>';
         h += '</div>';
       }
       return h + '</div>';
@@ -1878,7 +1871,7 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
         var right = 0;
         pq.forEach(function (it, n) { if (pans[n] !== undefined && pans[n] === keyOf(it)) right++; });
         var pct = pq.length ? Math.round(right * 100 / pq.length) : 0;
-        var msg = pct >= 75 ? 'مستواك في الدرس ده كويس، خلّي الجولة الجاية تأكيد.' : (pct >= 50 ? 'تمام، محتاج تثبيت شوية في اللي غلط تحته.' : 'راجع الدرس وبعدها اعمل جولة تانية — الإجابة الصح والشرح تحت كل سؤال.');
+        var msg = pct >= 75 ? 'مستواك في الدرس ده كويس، خلّي الجولة الجاية تأكيد.' : (pct >= 50 ? 'تمام، محتاج تثبيت شوية في اللي غلط تحته.' : 'راجع الدرس وبعدها اعمل جولة تانية — الإجابة الصح تحت كل سؤال.');
         h += '<div class="p3-box p3-pres' + (pct >= 50 ? '' : ' low') + '"><div class="p3-pres-n"><b>' + n2a(right) + '</b><span>من ' + n2a(pq.length) + '</span></div>' +
           '<div class="p3-pres-t"><strong>نتيجة الجولة ' + n2a(pct) + '٪</strong><span>' + msg + '</span><div class="p3-bar"><span style="width:' + pct + '%"></span></div></div></div>';
       } else {
