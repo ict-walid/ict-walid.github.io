@@ -19,6 +19,10 @@
    */
   var SEEN_KEY = 'ict_notice_seen_v1';
   var OFF_KEY = 'ict_notice_off_v1';
+  /* المفاتيح بتتقري لكل حساب لوحده، عشان طالبين على نفس المتصفح ميشوفوش حالة بعض */
+  function ukey(base) {
+    try { var u = me(); return base + (u && u.uid ? '_' + u.uid : ''); } catch (e) { return base; }
+  }
   var open = false, panel = null, btn = null, badge = null, timer = null;
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -67,7 +71,7 @@
         out.push({ id: 'exam' + k, ver: 'v1', icon: '📝', title: 'شامل ' + k + ' جاهز', sub: 'خلصت دروس الفصل — جرّب الامتحان الشامل.', act: function () { try { switchTab('practice'); } catch (e) { } } });
       }
     });
-    var seen = lsGet(SEEN_KEY, {});
+    var seen = lsGet(ukey(SEEN_KEY), {});
     Object.keys(su).forEach(function (k) {
       var g = su[k]; if (!g) return;
       var ts = num(g.ts);
@@ -78,18 +82,18 @@
     return out;
   }
   function visible(list) {
-    var off = lsGet(OFF_KEY, {});
+    var off = lsGet(ukey(OFF_KEY), {});
     return list.filter(function (a) { return off[a.id] !== a.ver; });
   }
   function markSeen(list) {
-    var u = me(), su = srvUnits(u), seen = lsGet(SEEN_KEY, {});
+    var u = me(), su = srvUnits(u), seen = lsGet(ukey(SEEN_KEY), {});
     list.forEach(function (a) {
       if (a.id.indexOf('grade') === 0) {
         var k = a.id.replace(/^grade/, '').replace(/\d{6,}$/, '');
         if (su[k]) seen[k] = num(su[k].ts);
       }
     });
-    lsSet(SEEN_KEY, seen);
+    lsSet(ukey(SEEN_KEY), seen);
   }
 
   function css() {
@@ -132,17 +136,25 @@
     if (!open) return;
     css();
     if (!panel) { panel = document.createElement('div'); panel.id = 'ntc-panel'; document.body.appendChild(panel); }
-    var h = '<h4>🔔 التنبيهات</h4>';
+    var h = '<h4>🔔 التنبيهات</h4>' +
+      (list.length ? '<button type="button" id="ntc-all" style="display:block;width:calc(100% - 8px);margin:0 4px 8px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer">✅ تعليم الكل كمقروء</button>' : '');
     if (!list.length) h += '<div class="ntc-e">مفيش تنبيهات دلوقتي — كل حاجة تمام ✅</div>';
     list.forEach(function (a, i) {
       h += '<div class="ntc-a" data-i="' + i + '"><span class="ntc-i">' + a.icon + '</span><span><span class="ntc-t">' + esc(a.title) + '</span><br><span class="ntc-s">' + esc(a.sub) + '</span></span><button type="button" class="ntc-x" data-x="' + i + '" aria-label="إخفاء التنبيه">✕</button></div>';
     });
     panel.innerHTML = h;
+    var allBtn = document.getElementById('ntc-all');
+    if (allBtn) allBtn.onclick = function () {
+      var off = lsGet(ukey(OFF_KEY), {});
+      list.forEach(function (a) { off[a.id] = a.ver; });
+      lsSet(ukey(OFF_KEY), off);
+      render();
+    };
     Array.prototype.forEach.call(panel.querySelectorAll('.ntc-a'), function (el) {
       el.onclick = function (ev) {
         var i = Number(el.getAttribute('data-i'));
         if (ev && ev.target && ev.target.getAttribute && ev.target.getAttribute('data-x') !== null) {
-          var off = lsGet(OFF_KEY, {}); off[list[i].id] = list[i].ver; lsSet(OFF_KEY, off);
+          var off = lsGet(ukey(OFF_KEY), {}); off[list[i].id] = list[i].ver; lsSet(ukey(OFF_KEY), off);
           render(); return;
         }
         try { list[i].act(); } catch (e) { }
