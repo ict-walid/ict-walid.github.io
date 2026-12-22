@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '375';
+  var BUILD = '423';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -138,7 +138,7 @@
     if (!/^#prep3/.test(location.hash || '')) return;
     try { performance.mark('p3-boot'); } catch (e) {}
     /* تحميل ملفات القسم بدري بالتوازي مع باقي الصفحة (النسخ هنا لازم تتبع نسخ prep3-lazy و prep3.js) */
-    var pre = ['js/prep3/prep3.js?v=115', 'data/prep3-data.js?v=18'];
+    var pre = ['js/prep3/prep3.js?v=123', 'data/prep3-data.js?v=20'];
     for (var i = 0; i < pre.length; i++) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'script'; l.href = pre[i];
@@ -800,7 +800,7 @@
           <input type="number" id="rc-count" min="1" max="100" value="5" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm font-bold" >
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition">إنشاء أكواد جديدة</button>
           <button type="button" onclick="copyAllRegCodes()" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-700 font-extrabold text-sm">نسخ كل الأكواد</button>
-          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير ملف CSV</button>
+          <button type="button" onclick="exportRegCodesCsv()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-200 font-extrabold text-sm">تصدير الأكواد CSV</button>
         </form>
         <div id="rc-list"></div>
       </div>
@@ -1216,7 +1216,7 @@
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
   <script src="js/essay-words.js?v=2"></script>
   <script src="js/essay-grader.js?v=5"></script>
-  <script src="data/t1-exams.v3.js?v=23"></script>
+  <script src="data/t1-exams.v3.js?v=29"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
 <style>
@@ -1256,20 +1256,21 @@ html.dark #auth-portal-section form{background:#1e293b!important}
 
 <script src="js/app.v7.js?v=85"></script>
   <script src="js/server-config.js?v=11"></script>
+  <script src="js/p3-sync.js?v=1" defer></script>
   <script src="js/lazy-heavy.js?v=7"></script>
 <script src="js/deleted-guard.js?v=4" defer></script>
     <script src="js/t2-exam.js?v=3" defer></script>
   <script src="js/nav-resume.js?v=23" defer></script>
-  <script src="js/exam-persist.js?v=23" defer></script>
-  <script src="js/answer-lock.js?v=12" defer></script>
+  <script src="js/exam-persist.js?v=24" defer></script>
+  <script src="js/answer-lock.js?v=13" defer></script>
   <script src="js/score-guard.js?v=26"></script>
   <script src="js/exam-export.js?v=5"></script>
   <script src="js/term2-state.js?v=2" defer></script>
   <script src="js/custom-exam.js?v=10" defer></script>
-  <script src="js/p3-term-exam.js?v=7" defer></script>
+  <script src="js/p3-term-exam.js?v=10" defer></script>
   <script src="js/p3-term-board.js?v=2" defer></script>
   <script src="js/lesson-qr.js?v=2" defer></script>
-  <script src="js/student-paper.js?v=2" defer></script>
+  <script src="js/student-paper.js?v=3" defer></script>
   <script src="js/result-card.js?v=4" defer></script>
   <script src="js/offline-study.js?v=2" defer></script>
   <script src="js/need-attention.js?v=4" defer></script>
@@ -1278,28 +1279,28 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/install-app.js?v=5" defer></script>
   <script src="js/teacher-install.js?v=3" defer></script>
   <script src="js/announce-card.js?v=5" defer></script>
-  <script src="js/mistakes.js?v=18" defer></script>
+  <script src="js/mistakes.js?v=19" defer></script>
   <script src="js/sw-reg.js?v=2" defer></script>
   <script src="js/search.js?v=7" defer></script>
 <script src="js/streak.js?v=8" defer></script>
-<script src="js/homework.js?v=13" defer></script>
+<script src="js/homework.js?v=20" defer></script>
 <script src="js/mastery.js?v=1" defer></script>
 <script src="js/video-mcq.js?v=2" defer></script>
 <script src="js/review.js?v=4" defer></script>
-  <script src="js/ai-essay.js?v=4" defer></script>
+  <script src="js/ai-essay.js?v=6" defer></script>
   <script src="js/student-marks.js?v=5" defer></script>
   <script src="js/exam-guard.js?v=5" defer></script>
   <script src="js/lesson-gate.js?v=6" defer></script>
   <script src="js/answer-split.js?v=2" defer></script>
-  <script src="js/video-slot.js?v=12" defer></script>
+  <script src="js/video-slot.js?v=13" defer></script>
   <script src="js/view-only.js?v=11" defer></script>
   <script src="js/qtime.js?v=3" defer></script>
   <script src="js/net-status.js?v=5" defer></script>
-  <script src="js/mark-notice.js?v=6" defer></script>
-  <script src="js/2b-route.js?v=8" defer></script>
+  <script src="js/mark-notice.js?v=7" defer></script>
+  <script src="js/2b-route.js?v=9" defer></script>
   <script src="js/sidebar-collapse.js?v=5" defer></script>
   <script src="js/reveal-scroll.js?v=2" defer></script>
-  <script src="js/prep3/p3-router.js?v=9" defer></script>
+  <script src="js/prep3/p3-router.js?v=12" defer></script>
   <script src="js/prep3-lazy.js?v=70" defer></script>
     <script src="js/p3-tools-label.js?v=3" defer></script>
 
@@ -1611,6 +1612,31 @@ html.dark #auth-portal-section form{background:#1e293b!important}
 </script>
 
 
+<style>
+/* الحالة المتعلمة في أي سؤال اختيار: لازم تغلب كلاسات الأساس (bg-white / border-slate-300)
+   لأن كلاسات التحديد بتتضاف بعدها من غير ما تشيل الأساس، فكانت الإجابة متعلمة في البيانات
+   ومش باينة في الشاشة. القاعدة دي بأولوية عالية وبتغطي الدروس والتدريبات والشامل. */
+button[data-opt].bg-blue-100{background-color:#dbeafe!important;border-color:#3b82f6!important;color:#1e3a8a!important}
+button[data-opt].bg-teal-50{background-color:#ccfbf1!important;border-color:#0d9488!important;color:#134e4a!important}
+button[data-opt].bg-emerald-100{background-color:#d1fae5!important;border-color:#10b981!important;color:#064e3b!important}
+button[data-opt].bg-red-100,button[data-opt].bg-rose-50{background-color:#fee2e2!important;border-color:#ef4444!important;color:#7f1d1d!important}
+html.dark button[data-opt].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
+html.dark button[data-opt].bg-teal-50,html.dark button[data-opt].bg-emerald-100{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
+html.dark button[data-opt].bg-red-100,html.dark button[data-opt].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
+/* اختيارات تدريبات بنك الأسئلة (gq-*) — نفس مشكلة الأساس bg-slate-50 / border-slate-200 */
+button[id^="gq-"].bg-blue-100{background-color:#dbeafe!important;border-color:#3b82f6!important;color:#1e3a8a!important}
+button[id^="gq-"].bg-teal-50{background-color:#ccfbf1!important;border-color:#0d9488!important;color:#134e4a!important}
+button[id^="gq-"].bg-rose-50{background-color:#fee2e2!important;border-color:#ef4444!important;color:#7f1d1d!important}
+html.dark button[id^="gq-"].bg-blue-100{background-color:rgba(30,58,138,.55)!important;border-color:#60a5fa!important;color:#dbeafe!important}
+html.dark button[id^="gq-"].bg-teal-50{background-color:rgba(6,78,59,.55)!important;border-color:#34d399!important;color:#d1fae5!important}
+html.dark button[id^="gq-"].bg-rose-50{background-color:rgba(127,29,29,.55)!important;border-color:#f87171!important;color:#fee2e2!important}
+</style>
+<style>
+/* أدوات الطالب في الهيدر (إنجازك + أخطائي) بتختفي في وضع المعلم — بقاعدة CSS
+   واحدة عشان الكارت ميتنطش بين مواضع كل ما الهيدر يتعاد رسمه. */
+body.ict-hide-student-tools #header-progress-pill,
+body.ict-hide-student-tools #mst-btn{display:none!important}
+</style>
 <script>
 /* وضع المعلم: أدوات الطالب (إنجازك + أخطائي) بتتشال من الهيدر — مش شغله */
 (function () {
@@ -1618,17 +1644,17 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   function apply() {
     var t = false;
     try { t = !!(window.appState && appState.isTeacherMode); } catch (e) {}
-    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم */
-    try { if (!(window.appState && appState.currentUser)) t = true; } catch (e2) { t = true; }
+    /* «إنجازك» رقم حساب المستخدم الحالي بس: مفيش حساب طالب مفتوح = مفيش رقم.
+       ملحوظة: appState معرّف بـconst فمش موجود على window — لازم نقراه بالاسم. */
+    var __st = null;
+    try { __st = (typeof appState !== 'undefined' && appState) ? appState : (window.appState || null); } catch (eS) { __st = window.appState || null; }
+    if (!__st || !__st.currentUser) t = true;
     /* لوحة المعلم مفتوحة (حتى من غير علم المعلم) = وضع معلم برضه */
     if (!t) { try { var d = document.getElementById('section-teacher-dashboard'); t = !!(d && !d.classList.contains('hidden')); } catch (e) { } }
-    var ids = ['header-progress-pill', 'mst-btn'];
-    for (var i = 0; i < ids.length; i++) {
-      var el = document.getElementById(ids[i]);
-      if (!el) continue;
-      if (t) { el.style.display = 'none'; el.setAttribute('data-tmode-hidden', '1'); }
-      else if (el.getAttribute('data-tmode-hidden') === '1') { el.style.display = ''; el.removeAttribute('data-tmode-hidden'); }
-    }
+    /* قاعدة CSS واحدة بدل تغيير display كل شوية — ده اللي كان بيخلي «أخطائي» يتنط */
+    try { document.body.classList.toggle('ict-hide-student-tools', !!t); } catch (e0) { }
+    if (t) { try { document.body.setAttribute('data-ict-teacher', '1'); } catch (e1) { } }
+    else { try { document.body.removeAttribute('data-ict-teacher'); } catch (e2) { } }
   }
   /* مراقبة فورية: أول ما لوحة المعلم تفتح أو الهيدر يتعاد رسمه، بنطبّق على طول.
      (الـinterval لوحده بيتأخر في التابات اللي مش في المقدمة) */
@@ -1638,6 +1664,205 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('hashchange', apply);
+})();
+</script>
+<style>
+/* كارت كلمة مرور المعلم يتخفي بقاعدة CSS (مش style مباشر) عشان منطق البوابة
+   اللي بيعيد ضبط style كل 600ms مايقدرش يرجّعه — وده اللي كان بيظهره في المعاينة. */
+body.ict-no-teacher-card #form-teacher-login{display:none!important}
+body.ict-no-teacher-card #teacher-login-card{display:none!important}
+/* المعاينة = صفحة طالب بالظبط: بوابة الدخول كلها مش ظاهرة (كانت بتسيب مربع فاضي) */
+body.ict-preview #auth-portal-section{display:none!important}
+body.ict-preview #mark-notice{display:none!important}
+/* فهرس الدرس: العنوان كان بيتقطع («...والتحول الاجتما») — بنسمح بسطرين ونلفّ الكلام */
+#lesson-toc a,#lesson-toc li{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.65}
+#lesson-toc ul{list-style:none;padding-inline-start:0}
+</style>
+<script>
+/* مفيش أي كنترول معلم في صفحة طالب/معاينة:
+   زرار «حذف» الفيديو وأي أداة رفع أو كارت كلمة مرور المعلم بتتشال
+   لو الجلسة مش معلم حقيقي. (كانت بتظهر للطالب الحقيقي جوه كارت الفيديو.) */
+(function () {
+  'use strict';
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  /* وضع معاينة المعلم: الجلسة معلم حقيقي + حساب معاينة — المعاينة تبان زي الطالب
+     بالظبط، فمفيش أي كنترول معلم فيها (كارت كلمة المرور / زرار الحذف). */
+  function isPreview() {
+    var s = st();
+    try { return !!(s && s.currentUser && String(s.currentUser.username) === 'mr_walid_preview'); } catch (e) { return false; }
+  }
+  function isTeacher() {
+    if (isPreview()) return false;
+    var s = st();
+    if (s && s.isTeacherMode) return true;
+    try { if (document.getElementById('section-teacher-dashboard') && !document.getElementById('section-teacher-dashboard').classList.contains('hidden')) return true; } catch (e) { }
+    return false;
+  }
+  function clean() {
+    if (isTeacher()) return;
+    try { [].slice.call(document.querySelectorAll('.vs-del,[data-vs-del]')).forEach(function (b) { b.remove(); }); } catch (e) { }
+    /* كارت كلمة مرور المعلم يتخفي بس لما يكون فيه جلسة طالب/معاينة مفتوحة —
+       الزائر لازم يشوفه عشان المعلم يقدر يدخل. */
+    try {
+      var s2 = st();
+      var hasSession = !!(s2 && s2.currentUser);
+      var tl = document.getElementById('form-teacher-login');
+      /* كارت المعلم بيتخفي في وضع المعاينة بس. جلسة طالب عادية على teacher.html
+         لازم تشوف كارت «الصفحة دي للمعلم فقط» + فورم كلمة المرور، مش صفحة فاضية. */
+      var prev = isPreview();
+      try { document.body.classList.toggle('ict-no-teacher-card', prev); } catch (eCls) { }
+      try { document.body.classList.toggle('ict-preview', prev); } catch (eCls2) { }
+      if (tl && prev) tl.style.setProperty('display', 'none', 'important');
+      /* ممنوع كلمة مرور المعلم تفضل مكتوبة في الخانة بعد الدخول */
+      /* بنفضّي الخانة بعد ما المعلم يدخل فعلاً — مش وهي جلسة طالب مفتوحة،
+         وإلا كانت بتفضّي كلمة المرور قبل ما يضغط «فتح لوحة الطلاب». */
+      try {
+        var pwf = document.getElementById('teacher-passcode');
+        var sT = st();
+        if (pwf && (prev || (sT && sT.isTeacherMode))) pwf.value = '';
+      } catch (ePw) { }
+      /* كارت بوابة المعلم كله (العنوان + الخانة + الزر) يتشال في المعاينة */
+      if (isPreview()) {
+        try {
+          var f2 = document.getElementById('form-teacher-login');
+          if (f2) { var card = f2.closest('.rounded-2xl, .rounded-3xl, div'); if (card && card !== f2 && !card.querySelector('#form-student-login')) card.style.setProperty('display', 'none', 'important'); }
+        } catch (e4) { }
+      }
+    } catch (e2) { }
+    try { var up = document.getElementById('vs-upload-card'); if (up) up.remove(); } catch (e3) { }
+  }
+  setInterval(clean, 1200);
+  document.addEventListener('click', function () { setTimeout(clean, 80); }, true);
+  window.addEventListener('hashchange', function () { setTimeout(clean, 300); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean); else clean();
+})();
+</script>
+<script>
+/* البند: بعد الريفريش الإجابة المختارة كانت ترجع فاضية والعداد لسه شايفها محلولة.
+   السبب إن أسئلة التقييم بتترسم قبل ما appState.solvedAssess يوصل (أو بيوصل بعد الرسم)،
+   فالخيار المحفوظ مابيتلوّنش. الملف ده بيلوّن الاختيار المحفوظ بس — قراءة وعرض،
+   مفيش أي تغيير في الحفظ ولا في التصحيح ولا في العدّاد. */
+(function () {
+  'use strict';
+  if (window.__apPicks) return;
+  window.__apPicks = true;
+  var MARK = /bg-blue-100|bg-red-100|bg-emerald-100/;
+
+  function state() {
+    try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { }
+    return window.appState || null;
+  }
+
+  function paint() {
+    var st = state();
+    if (!st) return;
+    var sa = st.solvedAssess || {};
+    var keys = Object.keys(sa);
+    if (!keys.length) return;
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k];
+      if (id.indexOf('essay:') === 0) continue;
+      var box = document.getElementById(id + '-mc');
+      if (!box) continue;
+      var btns = box.querySelectorAll('button[data-opt]');
+      if (!btns.length) continue;
+      var marked = false;
+      for (var i = 0; i < btns.length; i++) { if (MARK.test(btns[i].className)) { marked = true; break; } }
+      if (marked) continue;
+      var pick = sa[id];
+      var b = box.querySelector('button[data-opt="' + pick + '"]');
+      if (!b) continue;
+      b.className += ' bg-blue-100 dark:bg-blue-900/40 border-blue-500 text-blue-900 dark:text-blue-100';
+    }
+  }
+
+  /* ------- تدريبات بنك الأسئلة (gq-*): الاختيار ماكانش بيتحفظ أصلاً -------
+     answerGradedQuestion كان بيحفظ السؤال في solvedPractice بس (العداد)، ومابيحفظش
+     الاختيار نفسه — فالريفريش كان يرجّع السؤال فاضي والعداد لسه شايفه محلول.
+     بنحفظ الاختيار محليًا (مش بنلمس التصحيح ولا الدرجة) وبنرجّع تلوينه بعد الريفريش. */
+  var PKEY = 'ict_gp_pick_v1_';
+
+  function userKey() {
+    var st = state();
+    try {
+      var u = st && st.currentUser;
+      return u ? String(u.uid || u.username || '') : '';
+    } catch (e) { return ''; }
+  }
+  function picksRead() {
+    var k = userKey();
+    if (!k) return {};
+    try { return JSON.parse(localStorage.getItem(PKEY + k) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function picksWrite(o) {
+    var k = userKey();
+    if (!k) return;
+    try { localStorage.setItem(PKEY + k, JSON.stringify(o)); } catch (e) { }
+  }
+  function saveGradedPick(ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('button[id^="gq-"][id*="-opt-"]') : null;
+    if (!t) return;
+    var m = /^gq-(.+)-opt-(\d+)$/.exec(t.id || '');
+    if (!m) return;
+    var o = picksRead();
+    o[m[1]] = parseInt(m[2], 10);
+    picksWrite(o);
+  }
+  function paintGraded() {
+    var picks = picksRead();
+    var ids = Object.keys(picks);
+    if (!ids.length) return;
+    for (var k = 0; k < ids.length; k++) {
+      var qid = ids[k];
+      var fb = document.getElementById('gq-fb-' + qid);
+      if (!fb) continue;
+      var card = fb.parentNode;
+      if (!card) continue;
+      var btns = card.querySelectorAll('button[id^="gq-"]');
+      if (!btns.length) continue;
+      var marked = false;
+      for (var i = 0; i < btns.length; i++) {
+        var c = btns[i].className || '';
+        if (/border-teal-600|bg-teal-50|bg-rose-50|bg-blue-100/.test(c)) { marked = true; break; }
+      }
+      if (marked) continue;
+      var b = document.getElementById('gq-' + qid + '-opt-' + picks[qid]);
+      if (!b) continue;
+      b.className += ' bg-blue-100 dark:bg-blue-900/40 border-blue-500 text-blue-900 dark:text-blue-100';
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+      fb.textContent = 'إجابتك المحفوظة من قبل — اختار إجابة تانية لو عايز تعيد التصحيح.';
+      fb.classList.remove('hidden');
+    }
+  }
+
+  function schedule() { clearTimeout(schedule.__t); schedule.__t = setTimeout(paintAll, 120); }
+  /* بوكس فشل قديم بيفضل معلّق تحت سؤال اتصحح بعد كده — بنشيله أول ما السؤال يبقى متصحح */
+  function clearStaleErrors() {
+    try {
+      var fbs = document.querySelectorAll('[id^="gq-fb-"]');
+      for (var i = 0; i < fbs.length; i++) {
+        var fb = fbs[i];
+        if (!fb || !/مش قادر|تعذر|خطأ داخلي/.test(String(fb.textContent || ''))) continue;
+        var card = fb.parentNode;
+        if (!card) continue;
+        var btns = card.querySelectorAll('button[id^="gq-"]');
+        var graded = false;
+        for (var j = 0; j < btns.length; j++) {
+          if (/border-teal-600|bg-teal-50|bg-rose-50/.test(btns[j].className || '')) { graded = true; break; }
+        }
+        if (!graded) continue;
+        fb.classList.add('hidden');
+        fb.textContent = '';
+      }
+    } catch (e) { }
+  }
+  function paintAll() { try { paint(); } catch (e) { } try { paintGraded(); } catch (e2) { } try { clearStaleErrors(); } catch (e3) { } }
+  document.addEventListener('click', saveGradedPick, true);
+  setInterval(paintAll, 1500);
+  document.addEventListener('click', schedule, true);
+  window.addEventListener('hashchange', function () { setTimeout(paintAll, 350); });
+  window.addEventListener('assess-graded', schedule);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAll); else paintAll();
 })();
 </script>
 <script>
@@ -1729,6 +1954,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
         var d = snap.data() || {};
         marks = { essay: d.essayMarks || {}, exam: d.examMarks || {} };
         uid = u;
+        try { window.__ictMarks = marks; } catch (eMk) { }   /* يستخدمها حارس «الدرس المسلَّم» */
         paint();
       }).catch(function () { setTimeout(load, 2500); });
     } catch (e) { setTimeout(load, 2500); }
@@ -1828,6 +2054,364 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   }
   setInterval(fix, 2000);
   window.addEventListener('hashchange', function () { setTimeout(fix, 500); });
+})();
+</script>
+<script>
+/* 🎯 امتحنّي — تانية بكالوريا (زي تالتة إعدادي):
+   10 أسئلة اختيار من بنك الدرس نفسه، تصحيح من السيرفر (assesslesson)، والجولة عايشة في الذاكرة بس:
+   مابتتكتبش في إجابات الدرس ولا في درجته — تدريب مش تسليم. */
+(function () {
+  'use strict';
+  if (window.__t1Prac) return;
+  window.__t1Prac = true;
+  var N = 10;
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  function lessonId() { var s = st(); try { return s ? String(s.selectedLessonId || '') : ''; } catch (e) { return ''; } }
+  function bank(lid) { try { return (typeof T1_QUESTIONS !== 'undefined' && T1_QUESTIONS[lid]) || []; } catch (e) { return []; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var S = { items: [], picks: {}, done: false, busy: false, lid: '' };
+  function collect(lid) {
+    var out = [];
+    bank(lid).forEach(function (x, i) {
+      if (x && x.qtype === 'موضوعي' && x.mcq && x.mcq.opts && x.mcq.opts.length >= 2) out.push({ i: i, stem: x.mcq.stem, opts: x.mcq.opts });
+    });
+    return shuffle(out).slice(0, N);
+  }
+  function overlay() {
+    var o = document.getElementById('t1prac-ov');
+    if (o) return o;
+    o = document.createElement('div');
+    o.id = 't1prac-ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    o.innerHTML = '<div id="t1prac-card" style="background:#fff;color:#0f172a;max-width:760px;width:100%;border-radius:18px;padding:16px;font-family:Cairo,system-ui,Arial,sans-serif"></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function (e) { if (e.target === o) close(); });
+    return o;
+  }
+  function close() { var o = document.getElementById('t1prac-ov'); if (o) o.remove(); S.items = []; S.picks = {}; S.done = false; }
+  function render() {
+    overlay();
+    var c = document.getElementById('t1prac-card');
+    var letters = ['أ', 'ب', 'ج', 'د'];
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+      '<b style="font-size:15px">🎯 امتحنّي — الدرس ' + esc(S.lid) + '</b>' +
+      '<button type="button" id="t1prac-x" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer">✕ إغلاق</button></div>' +
+      '<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:10px">' + S.items.length + ' أسئلة اختيار — تدريب سريع، مش بيدخل في درجة الدرس ولا تسليمه.</div>';
+    S.items.forEach(function (it, k) {
+      var v = S.picks[it.i];
+      h += '<div style="border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:10px">' +
+        '<div style="font-size:13px;font-weight:800;margin-bottom:6px">' + (k + 1) + '. ' + esc(it.stem) + '</div>';
+      it.opts.forEach(function (o, oi) {
+        var on = v === oi;
+        h += '<button type="button" data-p="' + it.i + '" data-o="' + oi + '" style="display:block;width:100%;text-align:right;margin-bottom:5px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;' +
+          (on ? 'background:#dbeafe;border:1px solid #3b82f6;color:#1e3a8a' : 'background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a') + '">' + letters[oi] + ' - ' + esc(o) + '</button>';
+      });
+      h += '<div id="t1prac-fb-' + it.i + '" style="font-size:12px;font-weight:800;margin-top:4px"></div></div>';
+    });
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' +
+      '<button type="button" id="t1prac-go" style="background:#0d9488;color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer">صحّح الجولة</button>' +
+      '<span id="t1prac-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>';
+    c.innerHTML = h;
+    c.querySelector('#t1prac-x').onclick = close;
+    Array.prototype.forEach.call(c.querySelectorAll('button[data-p]'), function (b) {
+      b.onclick = function () {
+        if (S.done) return;
+        S.picks[parseInt(b.getAttribute('data-p'), 10)] = parseInt(b.getAttribute('data-o'), 10);
+        render();
+      };
+    });
+    c.querySelector('#t1prac-go').onclick = grade;
+  }
+  function grade() {
+    if (S.busy || S.done) return;
+    if (!Object.keys(S.picks).length) { var m0 = document.getElementById('t1prac-msg'); if (m0) m0.textContent = 'اختار إجابة واحدة على الأقل.'; return; }
+    S.busy = true;
+    var msg = document.getElementById('t1prac-msg');
+    if (msg) msg.textContent = '⏳ بجاري التصحيح…';
+    var cs = window.cloudStore;
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var tkP = Promise.resolve('');
+    try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
+    tkP.then(function (tk) {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'assesslesson', lesson: S.lid, picks: S.picks, token: tk, dev: dev }), redirect: 'follow' });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      S.busy = false;
+      if (!j || !j.ok || !j.items) { if (msg) msg.textContent = 'مش قادر أصحّح دلوقتي — جرّب تاني.'; return; }
+      S.done = true;
+      var right = 0, total = 0;
+      S.items.forEach(function (it) {
+        var it2 = j.items[String(it.i)];
+        if (!it2) return;
+        total++;
+        var fb = document.getElementById('t1prac-fb-' + it.i);
+        var ok = it2.right === true;
+        if (ok) right++;
+        if (fb) { fb.textContent = ok ? '✔ صح' : '✘ غلط'; fb.style.color = ok ? '#047857' : '#b91c1c'; }
+      });
+      if (msg) msg.textContent = 'نتيجتك: ' + right + ' من ' + total + ' — تدريب مش درجة.';
+    }).catch(function () { S.busy = false; if (msg) msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني.'; });
+  }
+  function open(lid) {
+    var items = collect(lid);
+    if (!items.length) { alert('مفيش أسئلة اختيار كفاية على الدرس ده.'); return; }
+    S = { items: items, picks: {}, done: false, busy: false, lid: lid };
+    render();
+  }
+  function mount() {
+    var area = document.getElementById('lesson-content-area');
+    if (!area) return;
+    var lid = lessonId();
+    var btn = document.getElementById('t1prac-btn');
+    var ok = /^\d+-\d+$/.test(lid) && area.children.length;
+    if (!ok) { if (btn) btn.remove(); return; }
+    if (btn && btn.getAttribute('data-lid') === lid) return;
+    if (btn) btn.remove();
+    btn = document.createElement('button');
+    btn.id = 't1prac-btn';
+    btn.type = 'button';
+    btn.setAttribute('data-lid', lid);
+    btn.textContent = '🎯 امتحنّي (10 أسئلة على الدرس)';
+    btn.style.cssText = 'display:inline-block;margin:0 0 12px;background:#0d9488;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer';
+    btn.onclick = function () { open(lid); };
+    area.insertBefore(btn, area.firstChild);
+  }
+  setInterval(mount, 1500);
+  window.addEventListener('hashchange', function () { setTimeout(mount, 500); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>
+<script>
+/* تصحيح التدريبات (gq) من غير طابور aSrv: كان بيرجّع null لو نفس الطلب اتكرر في 20 ثانية،
+   فالطالب كان بيشوف «مش قادر أوصل للسيرفر» والإجابة بتتقفل من غير تصحيح.
+   هنا بننادي السيرفر مباشرة بمحاولة إعادة واحدة، ولو فشل بنسيب الإجابة مفتوحة. */
+(function () {
+  'use strict';
+  if (window.__gqDirect) return;
+  window.__gqDirect = true;
+  var busy = {};
+  function esc(t) { return String(t == null ? '' : t); }
+  function paint(qId, idx, it) {
+    var correct = Number(it.correctIndex);
+    for (var i = 0; ; i++) {
+      var b = document.getElementById('gq-' + qId + '-opt-' + i);
+      if (!b) break;
+      if (i === correct) b.className = 'w-full p-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50 dark:bg-teal-950/50 text-teal-950 dark:text-teal-200 text-right text-xs sm:text-sm font-extrabold';
+      else if (i === idx) b.className = 'w-full p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-right text-xs sm:text-sm font-bold';
+      else b.className = 'w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 text-right text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300';
+    }
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (fb) {
+      var why = it.right === true ? String(it.why || '') : String((it.whyWrong && it.whyWrong[String(idx)]) || it.why || '');
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed ' +
+        (it.right === true ? 'bg-teal-50 dark:bg-teal-950/60 border border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-200'
+                           : 'bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200');
+      fb.textContent = (it.right === true ? '✓ إجابة صحيحة! ' : '✘ إجابة غير صحيحة. ') + why;
+      fb.classList.remove('hidden');
+    }
+  }
+  function fail(qId) {
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (!fb) return;
+    fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+    fb.textContent = 'مش قادر أوصل للسيرفر للتصحيح دلوقتي — الإجابة لسه مفتوحة، اضغط على اختيار تاني للمحاولة.';
+    fb.classList.remove('hidden');
+  }
+  function call(qId, idx) {
+    var cs = window.cloudStore;
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var tkP = Promise.resolve('');
+    try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
+    return tkP.then(function (tk) {
+      var answers = {}; answers[qId] = idx;
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'graded', answers: answers, token: tk, dev: dev }), redirect: 'follow' });
+    }).then(function (r) { return r.json(); });
+  }
+  window.answerGradedQuestion = function (qId, idx) {
+    if (busy[qId]) return;
+    busy[qId] = true;
+    var fb = document.getElementById('gq-fb-' + qId);
+    if (fb) {
+      fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+      fb.textContent = '⏳ جاري التصحيح...';
+      fb.classList.remove('hidden');
+    }
+    call(qId, idx).catch(function () {
+      return new Promise(function (r) { setTimeout(r, 1300); }).then(function () { return call(qId, idx); });
+    }).then(function (j) {
+      busy[qId] = false;
+      var it = j && j.ok && j.items ? j.items[qId] : null;
+      if (!it || typeof it.correctIndex !== 'number') { fail(qId); return; }
+      paint(qId, idx, it);
+    }).catch(function () { busy[qId] = false; fail(qId); });
+  };
+})();
+</script>
+<script>
+/* الدرس المسلَّم يفضل مسلَّم بعد الريفريش:
+   الحالة محفوظة (aLessonSummary)، لكن الرسم بيسبق تحميلها فالزرار كان بيرجع شغال
+   والخانات مفتوحة — يعني الطالب يقدر يعدّل ويسلّم تاني وتدرجات المقالي تتبهدل.
+   هنا بنقفل الواجهة لما السجل يقول إن الدرس متصحح — عرض بس، مفيش أي كتابة. */
+(function () {
+  'use strict';
+  if (window.__subLock) return;
+  window.__subLock = true;
+  function st() { try { if (typeof appState !== 'undefined' && appState) return appState; } catch (e) { } return window.appState || null; }
+  function lid() { var s = st(); try { return s ? String(s.selectedLessonId || '') : ''; } catch (e) { return ''; } }
+  function summary(prefix) { try { return (typeof window.aLessonSummary === 'function') ? window.aLessonSummary(prefix) : null; } catch (e) { return null; } }
+
+  function lock() {
+    var id = lid();
+    if (!/^\d+-\d+$/.test(id)) return;
+    var graded = false;
+    ['assess-', 'comp-'].forEach(function (p) { var s = summary(p + id); if (s && s.graded) graded = true; });
+    /* التسليم ممكن يكون من جهاز تاني: لو على حساب الطالب درجة مقالي للدرس ده يبقى اتسلّم */
+    if (!graded) {
+      try {
+        var m = window.__ictMarks && window.__ictMarks.essay;
+        if (m) {
+          var pref = 'L:' + id + ':';
+          for (var k in m) { if (m.hasOwnProperty(k) && String(k).indexOf(pref) === 0) { graded = true; break; } }
+        }
+      } catch (eM) { }
+    }
+    if (!graded) return;
+    var area = document.getElementById('lesson-content-area');
+    if (!area) return;
+    Array.prototype.forEach.call(area.querySelectorAll('button'), function (b) {
+      var t = String(b.textContent || '');
+      if (t.indexOf('تسليم الدرس') === -1) return;
+      if (b.getAttribute('data-sub-locked') === '1') return;
+      b.setAttribute('data-sub-locked', '1');
+      b.disabled = true;
+      b.style.opacity = '.55';
+      b.style.cursor = 'default';
+      b.textContent = '✓ تم تسليم الدرس — متاح للمراجعة بس';
+      var note = document.createElement('div');
+      note.textContent = 'الدرس ده اتسلّم واتصحح. تقدر تراجع إجاباتك ودرجاتك، ومش متاح تعديل أو تسليم تاني.';
+      note.style.cssText = 'margin-top:8px;font-size:12px;font-weight:800;color:#0f766e';
+      b.parentNode.insertBefore(note, b.nextSibling);
+    });
+    Array.prototype.forEach.call(area.querySelectorAll('textarea[id$="-eta"]'), function (ta) { ta.readOnly = true; ta.style.background = '#f8fafc'; });
+  }
+  setInterval(lock, 1200);
+  window.addEventListener('hashchange', function () { setTimeout(lock, 500); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lock); else lock();
+})();
+</script>
+<script>
+/* بعد التسليم السيرفر بيرفض أي تسليم تاني، فمفيش دعوة لزرار «إعادة الأسئلة ومحو الإجابات».
+   بنخفي الزرار وبنغيّر الرسالة، وبنمنع الدالة نفسها لو اتنادت بأي طريقة تانية. */
+(function () {
+  'use strict';
+  if (window.__ictNoResubmit) return;
+  window.__ictNoResubmit = true;
+  function marksOf() { try { return (window.__ictMarks && window.__ictMarks.essay) || {}; } catch (e) { return {}; } }
+  function submitted(lid) {
+    if (!lid) return false;
+    var m = marksOf(), p = 'L:' + String(lid) + ':';
+    return Object.keys(m).some(function (k) { return k.indexOf(p) === 0; });
+  }
+  function wrap() {
+    try {
+      if (typeof window.aResetLesson === 'function' && !window.aResetLesson.__ictWrapped) {
+        var orig = window.aResetLesson;
+        var w = function (id) {
+          var lid = String(id || '').replace(/^assess-/, '');
+          if (submitted(lid)) { alert('الإجابات مقفولة بعد التسليم — لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.'); return; }
+          return orig.apply(this, arguments);
+        };
+        w.__ictWrapped = true;
+        window.aResetLesson = w;
+      }
+    } catch (e) { }
+  }
+  function fix() {
+    wrap();
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('button[onclick^="aResetLesson("]'), function (b) {
+        var mm = /aResetLesson\('([^']+)'\)/.exec(b.getAttribute('onclick') || '');
+        var lid = mm ? String(mm[1]).replace(/^assess-/, '') : '';
+        if (lid && submitted(lid)) { b.style.display = 'none'; b.setAttribute('data-ict-locked', '1'); }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('div'), function (d) {
+        var t = d.textContent || '';
+        if (t.indexOf('تم تسليم الدرس وتصحيحه') < 0) return;
+        if (t.length > 320 || d.querySelector('button')) return;
+        d.textContent = '✅ تم تسليم الدرس بنجاح — الإجابات مقفولة والدرجة ظهرت. لو محتاج تعيد، كلّم المعلم يفتحلك إعادة التسليم.';
+      });
+    } catch (e) { }
+  }
+  /* ===== توحيد التسليم: تأكيد جوه الصفحة بدل ديالوج المتصفح =====
+     ديالوج confirm بيتلغي بصمت في حالات كتير (بعد انتظار، أو من غير تفاعل مباشر)،
+     فالتسليم كان بيقف من غير أي رسالة. هنا بنعرض تأكيد واضح وزرارين، وبنكمّل التسليم
+     بنفس مسار الكود القديم (بنجاوب confirm بـtrue مرة واحدة بس). */
+  var origConfirm = window.confirm, armed = false, lastBtn = null, askBox = null;
+  function dropAsk() { try { if (askBox && askBox.parentNode) askBox.parentNode.removeChild(askBox); } catch (e) { } askBox = null; }
+  function showAsk(btn) {
+    dropAsk();
+    if (!btn || !btn.parentNode) return;
+    var host = document.createElement('div');
+    host.style.cssText = 'margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d;text-align:center;font-weight:800;font-size:13px;color:#78350f;line-height:1.9';
+    host.innerHTML = '<div>متأكد إنك عايز تسلّم؟ بعد التسليم الإجابات بتتقفل ومش هتقدر تغيّرها.</div>';
+    var yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = 'تأكيد التسليم';
+    yes.style.cssText = 'margin-top:8px;margin-inline-end:8px;padding:10px 18px;border-radius:12px;border:0;background:#059669;color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    var no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'إلغاء';
+    no.style.cssText = 'margin-top:8px;padding:10px 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit';
+    host.appendChild(yes); host.appendChild(no);
+    btn.parentNode.insertBefore(host, btn.nextSibling);
+    askBox = host;
+    yes.onclick = function () { var b = btn; dropAsk(); armed = true; try { b.click(); } catch (e) { } };
+    no.onclick = function () { dropAsk(); };
+    try { host.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
+  }
+  window.confirm = function (msg) {
+    var m = String(msg || '');
+    if (armed) { armed = false; return true; }
+    if (/تسليم (الدرس|الاختبار|الإجابات)|تسليم إجاباتك/.test(m)) { showAsk(lastBtn); return false; }
+    return origConfirm.apply(window, arguments);
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (b) lastBtn = b;
+  }, true);
+
+  /* درجة كل امتحان شامل تظهر على كارته في القائمة (من كاش الدرجة اللي جه من السيرفر) */
+  function paintExamGrades() {
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('button[onclick^="showT1Exam("],button[onclick^="showT1TermExam("]'), function (b) {
+        var oc = b.getAttribute('onclick') || '';
+        var m = /showT1Exam\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(oc);
+        var k = m ? m[1] : 'term';
+        var g = null;
+        try { g = window.ictGradeCache ? window.ictGradeCache(String(k)) : null; } catch (e) { }
+        /* لو الدرجة اتاخدت على جهاز تاني، الكاش المحلي فاضي — بنقراها من سجل الطالب نفسه */
+        if (!g) {
+          try {
+            var u0 = (typeof appState !== 'undefined' && appState) ? appState.currentUser : null;
+            var e0 = u0 && u0.examScores ? u0.examScores[String(k)] : null;
+            if (e0 && !e0.reset && e0.s !== undefined && e0.s !== null && Number(e0.n) > 0) g = { s: Number(e0.s), n: Number(e0.n) };
+          } catch (e2) { }
+        }
+        var tag = b.querySelector('.ict-ex-grade');
+        if (!g || typeof g.s !== 'number') { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); return; }
+        if (!tag) { tag = document.createElement('span'); tag.className = 'ict-ex-grade'; tag.style.cssText = 'display:block;margin-top:4px;font-size:11px;font-weight:900;color:#065f46'; b.appendChild(tag); }
+        tag.textContent = 'نتيجتك: ' + (Math.round(g.s * 10) / 10) + ' / ' + (g.n || 50);
+      });
+    } catch (e) { }
+  }
+  setInterval(paintExamGrades, 1500);
+
+  setInterval(fix, 900);
+  document.addEventListener('click', function () { setTimeout(fix, 150); }, true);
+  window.addEventListener('hashchange', function () { setTimeout(fix, 400); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
 })();
 </script>
 </body>
