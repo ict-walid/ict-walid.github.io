@@ -683,7 +683,23 @@ function wireCodeScreen() {
 }
 
 function wireStudentButtons() {
-  const s = () => { if (confirm('تسليم الإجابات الآن؟ مش هتقدر تعدّل بعد كده.')) doSubmit(false); };
+  const s = () => {
+    /* تأكيد جوه الصفحة: ديالوج confirm بيتلغي بصمت وساعتها التسليم بيقف من غير رسالة */
+    if (document.getElementById('qz-ask')) return;
+    const host = document.createElement('div');
+    host.id = 'qz-ask';
+    host.style.cssText = 'margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d;text-align:center;font-weight:800;font-size:14px;color:#78350f';
+    host.innerHTML = '<div>متأكد إنك عايز تسلّم الإجابات؟ مش هتقدر تعدّل بعد كده.</div>';
+    const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = 'تأكيد التسليم';
+    yes.style.cssText = 'margin-top:8px;margin-inline-end:8px;padding:10px 18px;border-radius:12px;border:0;background:#059669;color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit';
+    const no = document.createElement('button'); no.type = 'button'; no.textContent = 'إلغاء';
+    no.style.cssText = 'margin-top:8px;padding:10px 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit';
+    host.appendChild(yes); host.appendChild(no);
+    const anchorBtn = document.getElementById('btn-submit') || document.getElementById('btn-submit2');
+    (anchorBtn ? anchorBtn.parentNode : document.body).appendChild(host);
+    yes.onclick = () => { host.remove(); doSubmit(false); };
+    no.onclick = () => { host.remove(); };
+  };
   $('btn-submit').onclick = s;
   $('btn-submit2').onclick = s;
 }
