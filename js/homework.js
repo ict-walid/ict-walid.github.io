@@ -178,8 +178,9 @@
       return top0 + '<div class="hw-note" style="margin-top:6px">لسه مفيش واجب عليك دلوقتي — أول ما المعلم يضيف واجب هيظهر هنا بمعاده.</div>';
     }
     var h = mine[0], extra = mine.length - 1;
-    var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span><span class="hw-when">' + esc(left(h.due)) +
-      (h.due ? (' · <span class="hw-dt" dir="ltr">' + esc(when(h.due)) + '</span>') : '') + '</span></div>';
+    var _gen2 = String(h.lesson || '') === 'gen';
+    var out = '<div class="hw-top"><span class="hw-tag">📌 واجب الأسبوع</span>' + (_gen2 ? '' : ('<span class="hw-when">' + esc(left(h.due)) +
+      (h.due ? (' · <span class="hw-dt" dir="ltr">' + esc(when(h.due)) + '</span>') : '') + '</span>')) + '</div>';
     out += '<h3>' + esc(h.title || h.lesson) + '</h3>';
     if (h.note) out += '<div class="hw-note">' + esc(h.note) + '</div>';
     out += '<div class="hw-acts">';
@@ -187,7 +188,7 @@
       out += '<span class="hw-ok">✓ سلّمت الواجب' + (h.doneAt ? (' — ' + when(h.doneAt)) : '') + '</span>';
       if (h.late) out += '<span class="hw-late">اتسلّم بعد المعاد</span>';
     } else {
-      out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
+      if (h.lesson && String(h.lesson) !== 'gen') out += '<a class="hw-go" href="' + esc(lessonHref(sec, h.lesson)) + '">افتح الدرس وحلّه ←</a>';
       out += '<button type="button" class="hw-done" data-hw="' + esc(h.id) + '">سلّمت الواجب ✓</button>';
     }
     out += '</div>';
@@ -337,8 +338,10 @@
       return '<div style="margin-top:12px;font-size:12px;color:#64748b;font-weight:700">لسه مفيش واجبات.</div>';
     }
     return '<div style="margin-top:12px">' + D.tlist.map(function (h) {
+      var _gen = String(h.lesson || '') === 'gen';
+      var _sub = [(!_gen && h.lesson) ? esc(h.lesson) : '', (!_gen && h.due) ? when(h.due) : '', h.open ? '' : 'مقفول'].filter(Boolean).join(' · ');
       return '<div class="hwr"><span>' + (h.sec === 'p3' ? 'تالتة إعدادي' : 'تانية بكالوريا') + ' · ' + esc(h.title || h.lesson) +
-        '<br><small>' + esc(h.lesson) + ' · ' + (h.due ? when(h.due) : 'من غير معاد') + (h.open ? '' : ' · مقفول') + '</small></span>' +
+        (_sub ? '<br><small>' + _sub + '</small>' : '') + '</span>' +
         '<span style="display:flex;gap:6px"><button type="button" class="hwb" data-hw-toggle="' + esc(h.id) + '">' + (h.open ? 'اقفل' : 'افتح') + '</button>' +
         '<button type="button" class="hwd" data-hw-del="' + esc(h.id) + '">حذف</button></span></div>';
     }).join('') + '</div>';
@@ -374,15 +377,12 @@
 
   function shellHTML() {
     return '<h3>📌 الواجب الأسبوعي</h3>' +
-      '<div style="font-size:12px;color:#64748b;font-weight:700">اختار القسم والدرس والمعاد، والواجب يظهر للطلاب في أول صفحتهم.</div>' +
+      '<div style="font-size:12px;color:#64748b;font-weight:700">اختار القسم، واكتب نص الواجب في العنوان والملاحظة — الواجب يظهر لطلاب القسم ده بس في أول صفحتهم.</div>' +
       '<div class="hwf">' +
       '<select id="hw-sec"><option value="t2">تانية بكالوريا</option><option value="p3">تالتة إعدادي</option></select>' +
-      '<select id="hw-lesson" title="اختر الدرس"><option value="">اختر الدرس…</option></select>' +
-      '<input id="hw-title" placeholder="عنوان الواجب (اختياري)">' +
-      '<input id="hw-due" type="text" inputmode="numeric" dir="ltr" placeholder="25/12/2026 — 18:00" title="المعاد بصيغة يوم/شهر/سنة — الساعة">' +
+      '<input id="hw-title" placeholder="عنوان الواجب (نص الواجب نفسه)">' +
       '</div>' +
-      '<div style="font-size:11px;color:#64748b;font-weight:700;margin-top:4px">المعاد بصيغة يوم/شهر/سنة — الساعة (مثال: 25/12/2026 — 18:00)</div>' +
-      '<textarea id="hw-note" rows="2" placeholder="ملاحظة للطلاب (اختياري)"></textarea>' +
+      '<textarea id="hw-note" rows="3" placeholder="تفاصيل الواجب / ملاحظة للطلاب (اختياري)"></textarea>' +
       '<div style="margin-top:10px"><button type="button" id="hw-save">أضف الواجب</button> <span id="hw-msg" style="font-size:12px;font-weight:800;color:#0f766e"></span></div>' +
       '<div id="hw-rows"></div>';
   }
@@ -437,15 +437,24 @@
     var lesson = ((document.getElementById('hw-lesson') || {}).value || '').trim();
     var title = ((document.getElementById('hw-title') || {}).value || '').trim();
     var note = ((document.getElementById('hw-note') || {}).value || '').trim();
-    var dueRaw = (document.getElementById('hw-due') || {}).value || '';
     var msg = document.getElementById('hw-msg');
-    if (!lesson) { if (msg) msg.textContent = 'اكتب كود الدرس.'; return; }
-    if (!dueRaw) { if (msg) msg.textContent = 'حدد المعاد.'; return; }
-    var due = parseDue(dueRaw);
-    if (!due) { if (msg) msg.textContent = 'المعاد مش مفهوم — اكتبه زي المثال: 25/12/2026 — 18:00'; return; }
+    /* الواجب بقى من غير درس ومن غير معاد: نص الواجب في العنوان والملاحظة */
+    if (!title && !note) { if (msg) msg.textContent = 'اكتب نص الواجب في العنوان أو الملاحظة.'; return; }
+    if (!title) title = note.slice(0, 80);
+    var due = 0;
     if (msg) msg.textContent = 'بنحفظ…';
     tokenP().then(function (tk) {
-      return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due });
+      return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: lesson, title: title, note: note, due: due })
+        .then(function (j) {
+          /* السيرفر الحالي بيرفض الواجب من غير درس/معاد: بنعيد المحاولة بقيم مخفية
+             (الدرس 'gen' والمعاد بعيد) والواجهة بتخفي الدرس والمعاد لما يكونوا كده */
+          if (j && !j.ok && (j.error === 'no_lesson' || j.error === 'no_due')) {
+            var far = Date.now() + 3650 * 24 * 3600 * 1000;
+            return post({ action: 'progress', hw: 'teacher.hw.save', token: tk, sec: sec, lesson: 'gen', title: title, note: note, due: far })
+              .then(function (j2) { if (j2 && j2.ok) j2._gen = true; return j2; });
+          }
+          return j;
+        });
     }).then(function (j) {
       if (j && j.ok) {
         /* الصف بيظهر فورًا من رد السيرفر، والقايمة بتتحدث في الخلفية بعد كده */
@@ -453,7 +462,7 @@
         paintRows();
         var m = document.getElementById('hw-msg');
         if (m) m.textContent = 'تم إضافة الواجب ✓';
-        ['hw-lesson', 'hw-title', 'hw-note', 'hw-due'].forEach(function (id) {
+        ['hw-title', 'hw-note'].forEach(function (id) {
           var e = document.getElementById(id); if (e) e.value = '';
         });
         D.tat = 0;
