@@ -1486,8 +1486,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
             var q = (l[t] || [])[Number(k)]; if (!q) return;
             var mineV = st[t] ? st[t][k] : undefined;
             if (mineV === undefined) return;
-            if (isRight(q, mineV)) return;
+            /* المقارنة بالإجابة الصح اللي رجعت من التصحيح نفسه (F) — مش بدالة isRight
+               لأنها بتقرا التبويب المفتوح حاليًا، فكانت بتقارن صح/غلط بالاختياري وغلط */
             var c = Number(F[t][k]);
+            if (isNaN(c)) return;
+            var mineC = (t === 'tf') ? (Number(mineV) === 1 ? 1 : 0) : Number(mineV);
+            if (mineC === c) return;
             out.push({ lesson: l, q: q.q, a: (t === 'tf' ? (c === 1 ? 'صح' : 'غلط') : String((q.o || [])[c] || '')), n: q.n || '', src: 'lesson' });
           });
         });
