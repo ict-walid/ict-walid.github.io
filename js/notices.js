@@ -81,8 +81,27 @@
     });
     return out;
   }
+  /* حالة «مقروء» بتتحفظ على سجل الطالب كمان (مش المتصفح بس) عشان تفضل من أي جهاز */
+  function cloudOff() {
+    try {
+      var u = me();
+      return (u && u.noticeOff && typeof u.noticeOff === 'object') ? u.noticeOff : {};
+    } catch (e) { return {}; }
+  }
+  function saveCloudOff(off) {
+    try {
+      var cs = window.cloudStore, u = me();
+      if (!cs || !u || !u.uid || typeof cs.doc !== 'function' || typeof cs.updateDoc !== 'function') return;
+      var ref = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', u.uid);
+      var pr = cs.updateDoc(ref, { noticeOff: off });
+      if (pr && pr.catch) pr.catch(function () { });
+      u.noticeOff = off;
+    } catch (e) { }
+  }
   function visible(list) {
     var off = lsGet(ukey(OFF_KEY), {});
+    var co = cloudOff();
+    Object.keys(co).forEach(function (k) { if (off[k] === undefined) off[k] = co[k]; });
     return list.filter(function (a) { return off[a.id] !== a.ver; });
   }
   function markSeen(list) {
@@ -148,13 +167,14 @@
       var off = lsGet(ukey(OFF_KEY), {});
       list.forEach(function (a) { off[a.id] = a.ver; });
       lsSet(ukey(OFF_KEY), off);
+      saveCloudOff(off);
       render();
     };
     Array.prototype.forEach.call(panel.querySelectorAll('.ntc-a'), function (el) {
       el.onclick = function (ev) {
         var i = Number(el.getAttribute('data-i'));
         if (ev && ev.target && ev.target.getAttribute && ev.target.getAttribute('data-x') !== null) {
-          var off = lsGet(ukey(OFF_KEY), {}); off[list[i].id] = list[i].ver; lsSet(ukey(OFF_KEY), off);
+          var off = lsGet(ukey(OFF_KEY), {}); off[list[i].id] = list[i].ver; lsSet(ukey(OFF_KEY), off); saveCloudOff(off);
           render(); return;
         }
         try { list[i].act(); } catch (e) { }
