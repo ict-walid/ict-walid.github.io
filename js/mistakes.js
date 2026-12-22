@@ -83,6 +83,20 @@
     try { if (acct()) return false; } catch (e) { return false; }
     return (Date.now() - settleAt) < 8000;
   }
+  /* عدد الأخطاء المحفوظة على حسابات على الجهاز ده (مش الحساب الحالي) */
+  function otherAccountCount() {
+    var n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(AKEY) !== 0) continue;
+        if (k === AKEY + acct()) continue;
+        var a = readRaw(k);
+        if (a && a.length) n += a.length;
+      }
+    } catch (e) { }
+    return n;
+  }
   function retryLoad() {
     settleAt = Date.now(); readErr = false;
     try { updateBadge(); } catch (e) { }
@@ -258,6 +272,14 @@
       }
       if (pendingAuth()) {
         return '<div class="mst-empty">بنجهّز أخطاءك…<br><span style="font-weight:700;font-size:12.5px">بنستنى حسابك يفتح — الصفحة هتتحدّث لوحدها.</span></div>';
+      }
+      /* مش عارفين حساب الطالب بس فيه أخطاء محفوظة على حساب على الجهاز ده:
+         ممنوع نقول «مفيش أخطاء» — دي كانت بتبان كأن الأخطاء اتمسحت. */
+      var other = otherAccountCount();
+      if (other) {
+        return '<div class="mst-empty">أخطاؤك محفوظة على حسابك (' + other + ' سؤال) — سجّل الدخول عشان تشوفها.<br>' +
+          '<span style="font-weight:700;font-size:12.5px">لو إنت مسجل بالفعل، اضغط تحديث.</span></div>' +
+          '<div class="mst-clr"><button type="button" id="mst-retry" style="border-color:#cbd5e1;color:#334155">🔄 تحديث</button></div>';
       }
       return '<div class="mst-empty">مفيش أخطاء متسجلة لحد دلوقتي 👌<br><span style="font-weight:700;font-size:12.5px">أول ما تسلّم درس أو امتحان، أي سؤال تغلط فيه هيظهر هنا بالإجابة الصح.</span></div>' +
         '<div class="mst-clr"><button type="button" id="mst-retry" style="border-color:#cbd5e1;color:#334155">🔄 تحديث</button></div>';
