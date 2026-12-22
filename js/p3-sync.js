@@ -24,6 +24,7 @@
   var WAIT = 1500;                  /* بنستنى ثانية ونص بعد آخر تغيير قبل الإرسال */
 
   var timers = {}, queue = {}, busy = false, loadedOnce = false, applying = false;
+  var flushTmr = null, failN = 0, loading = false, loadRetryN = 0, readyDone = false;
   var codeAt = '';
 
   function code() { try { return localStorage.getItem('p3code') || ''; } catch (e) { return ''; } }
@@ -55,7 +56,7 @@
   /* ---------- الإرسال ---------- */
   /* بيقرا آخر قيمة من المتصفح لكل مفتاح اتغيّر، ويبعتها في طلب واحد */
   function flush() {
-    if (busy || applying) return;
+    if (busy || applying || loading) return;
     var keys = Object.keys(queue);
     if (!keys.length) return;
     var patch = {}, t = Date.now();
@@ -75,24 +76,34 @@
     var c = code(); if (c) body.code = c;
     post(body).then(function (d) {
       busy = false;
-      if (d && d.ok) {
+      /* الحفظ ما اتمش غير لما السيرفر يقول ok + saved (زي ما هو مكتوب في السيرفر) */
+      var saved = !!(d && d.ok && (d.saved === undefined || Number(d.saved) > 0));
+      if (saved) {
+        failN = 0;
         var m = times();
         Object.keys(patch).forEach(function (k) { m[k] = patch[k].t; });
         setTimes(m);
         return;
       }
-      /* فشل: بنرجّع المفاتيح للطابور ونعيد المحاولة بهدوء */
+      /* فشل: المفاتيح ترجع للطابور، وإعادة المحاولة بـbackoff (مش رش) */
       Object.keys(patch).forEach(function (k) { queue[k] = 1; });
-      setTimeout(flush, 8000);
+      var wait = Math.min(30000, 2000 * Math.pow(2, Math.min(failN, 4)));
+      failN++;
+      setTimeout(flush, wait);
     }, function () {
       busy = false;
       Object.keys(patch).forEach(function (k) { queue[k] = 1; });
-      setTimeout(flush, 8000);
+      var wait = Math.min(30000, 2000 * Math.pow(2, Math.min(failN, 4)));
+      failN++;
+      setTimeout(flush, wait);
     });
   }
+  /* مؤقّت واحد للكل: كل تغييرات الطالب في نفس اللحظة بتتلم في طلب واحد
+     (كان كل مفتاح بيعمل مؤقّته، فطلع ١٦ نداء في ٦ ثواني) */
   function schedule(k) {
-    if (timers[k]) clearTimeout(timers[k]);
-    timers[k] = setTimeout(function () { timers[k] = null; flush(); }, WAIT);
+    queue[k] = 1;
+    if (flushTmr) clearTimeout(flushTmr);
+    flushTmr = setTimeout(function () { flushTmr = null; flush(); }, WAIT);
   }
 
   /* ---------- الاعتراض: أي كتابة على مفاتيح تالتة إعدادي ---------- */
@@ -144,17 +155,41 @@
     if (changed) setTimes(t);
     return changed;
   }
+  /* وعد بيتحل أول ما أول قراءة تخلص (نجحت أو فشلت) — امتحان تالتة إعدادي
+     بيستناه قبل ما يعمل جلسة جديدة، عشان مايكتبش فوق جلسة السيرفر. */
+  var pendingCb = [];
+  var readyResolve = null;
+  window.p3SyncReady = new Promise(function (res) { readyResolve = res; });
+  function markReady() { if (!readyDone) { readyDone = true; try { readyResolve(true); } catch (e) { } } }
   function loadOnce(cb) {
-    if (!SERVER) { if (cb) cb(false); return; }
-    if (loadedOnce) { if (cb) cb(false); return; }
-    loadedOnce = true;
+    if (!SERVER) { if (cb) cb(false); markReady(); return; }
+    if (loadedOnce) { if (cb) cb(false); markReady(); return; }
+    if (loading) { if (cb) pendingCb.push(cb); return; }
+    loading = true;
     codeAt = code();
     var body = { action: 'ans', op: 'load', dev: dev() };
     if (codeAt) body.code = codeAt;
     post(body).then(function (d) {
-      var changed = !!(d && d.ok && apply(d.rec));
-      if (cb) cb(changed);
-    }, function () { if (cb) cb(false); });
+      loading = false;
+      if (d && d.ok) {
+        loadedOnce = true;          /* بس بعد نجاح فعلي — كانت بتتعلّم قبل النداء */
+        loadRetryN = 0;
+        var changed = apply(d.rec);
+        markReady();
+        var cbs = pendingCb; pendingCb = [];
+        cbs.forEach(function (f) { try { f(changed); } catch (e) { } });
+        if (cb) cb(changed);
+        return;
+      }
+      retryLoad();
+      if (cb) cb(false);
+    }, function () { loading = false; retryLoad(); if (cb) cb(false); });
+  }
+  /* إعادة محاولة القراءة بـbackoff: 2s، 4s، 8s، 16s، 30s (بدل ما تفشل مرة وتقف) */
+  function retryLoad() {
+    loadRetryN = Math.min(loadRetryN + 1, 5);
+    var wait = Math.min(30000, 1000 * Math.pow(2, loadRetryN));
+    setTimeout(function () { loadOnce(refresh); }, wait);
   }
 
   /* القسم بيرسم قبل ما الرد يوصل، فبنعيد رسمه مرة واحدة بس لو الإجابات اتغيّرت */
