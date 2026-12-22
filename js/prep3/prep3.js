@@ -69,6 +69,13 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return srvFetch(body, 10000); });
     });
   }
+  function tokP() {
+    try {
+      var cs = window.cloudStore, cu = cs && cs.auth && cs.auth.currentUser;
+      if (!cu || typeof cu.getIdToken !== 'function') return Promise.resolve('');
+      return cu.getIdToken().then(function (t) { return t || ''; }).catch(function () { return ''; });
+    } catch (e) { return Promise.resolve(''); }
+  }
   function srv(action, payload) {
     if (!SERVER) return Promise.resolve(null);
     var body = { action: action };
@@ -78,7 +85,12 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     if (action !== 'state' && action !== 'code') {
       try { var pc = localStorage.getItem('p3code'); if (pc) body.code = pc; } catch (e) { }
     }
-    return srvTry(body)
+    /* توكن الحساب: من غيره السيرفر بيرد graded:false (تصحيح من غير مفاتيح)،
+       فالإجابات الصح والشرح وأخطاء الدرس كلها كانت بتضيع للطالب المسجل بحساب */
+    return tokP().then(function (tk) {
+      if (tk) body.token = tk;
+      return srvTry(body);
+    })
       .then(function (d) {
         /* الكود مش سليم أو القسم اتقفل: بنرجّعه لشاشة الكود */
         if (d && d.error === 'need_code') {
