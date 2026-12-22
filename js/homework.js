@@ -236,12 +236,14 @@
       if (want) {
         hit = cand.filter(function (b) { var t = hwNorm(b.textContent); return t === want || t.indexOf(want) > -1 || want.indexOf(t) > -1; })[0] || null;
         if (!hit) {
-          var m = want.match(/\u0634\u0627\u0645\u0644 ?([0-9]+)/);
-          if (m) hit = cand.filter(function (b) { return hwNorm(b.textContent).replace(/ /g, '').indexOf('\u0634\u0627\u0645\u0644' + m[1]) > -1; })[0] || null;
+          /* رقم الامتحان: «شامل 2» أو «حل الاختبار الشامل رقم 2» */
+          var m = want.match(/(?:\u0634\u0627\u0645\u0644|\u0627\u0645\u062a\u062d\u0627\u0646)[^0-9]{0,20}([0-9]+)/) || want.match(/\u0631\u0642\u0645\s*([0-9]+)/);
+          if (m) hit = cand.filter(function (b) { var t = hwNorm(b.textContent); return /\u0634\u0627\u0645\u0644/.test(t) && new RegExp('(^|[^0-9])' + m[1] + '([^0-9]|$)').test(t); })[0] || null;
         }
         if (!hit && /\u0646\u0647\u0627\u0626\u064a/.test(want)) hit = cand.filter(function (b) { return /\u0646\u0647\u0627\u0626\u064a/.test(hwNorm(b.textContent)); })[0] || null;
         if (!hit && /\u0634\u0627\u0645\u0644 \u0627\u0644\u062a\u0631\u0645/.test(want)) hit = cand.filter(function (b) { return /\u0634\u0627\u0645\u0644 \u0627\u0644\u062a\u0631\u0645/.test(hwNorm(b.textContent)); })[0] || null;
       }
+      if (!hit) hit = cand.filter(function (b) { var t = hwNorm(b.textContent); return /\u0634\u0627\u0645\u0644/.test(t) && /[0-9]/.test(t); })[0] || null;
       if (!hit) hit = cand.filter(function (b) { return /\u0634\u0627\u0645\u0644|\u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631/.test(b.textContent); })[0] || null;
       if (hit) { try { hit.click(); } catch (e) { } return; }
       if (tries < 6) setTimeout(go, 350);
