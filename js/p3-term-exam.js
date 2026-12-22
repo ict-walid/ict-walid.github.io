@@ -1,15 +1,15 @@
 /* =====================================================================
-   شامل الترم الأول — تالتة إعدادي (6 اختياري + 14 مقالي = 20 سؤال)
+   شامل الترم الأول — تالتة إعدادي (10 اختياري + 10 مقالي = 20 سؤال، ساعة)
    ---------------------------------------------------------------------
    امتحان إضافي في قسم تالتة إعدادي، بيظهر في صفحة الاختبار زي باقي
    الامتحانات، ومتاح للزوار (القسم مفتوح للجميع).
    • الورقة بتتولّد عشوائيًا من بنك أسئلة تالتة إعدادي (التقييمات الوزارية)
-     في كل محاولة: 20 سؤال = 6 اختيار من متعدد + 14 مقالي (مواصفة الوزارة: 70٪ مقالي).
+     في كل محاولة: 20 سؤال = 10 اختيار من متعدد + 10 مقالي، والزمن ساعة (60 دقيقة).
    • التصحيح بنفس أوامر السيرفر الموجودة، من غير أي تعديل على Apps Script:
        - الاختياري: أمر lesson بيرجّع الإجابة الصح لكل سؤال.
        - المقالي: أمر essay بيرجّع التغطية (covered / total) والإجابة
          النموذجية بعد محاولة الطالب.
-   • الدرجة: 6×1.5 للاختياري + 14×1.5 للمقالي = 30 (نفس الدرجة الكلية القديمة).
+   • الدرجة: 20 درجة (درجة لكل سؤال: 10 اختياري + 10 مقالي).
    ===================================================================== */
 (function () {
   'use strict';
@@ -18,12 +18,14 @@
 
   /*
      إعدادات الورقة — عدّل من هنا:
-     MCQ_N = عدد أسئلة الاختيار (6)، ESSAY_N = عدد المقالي (14) ⇒ 20 سؤال.
-     MCQ_MARK وESSAY_MARK = درجة كل سؤال (1.5 و1.5) ⇒ الدرجة الكلية 30.
+     MCQ_N = عدد أسئلة الاختيار (10)، ESSAY_N = عدد المقالي (10) ⇒ 20 سؤال.
+     MCQ_MARK وESSAY_MARK = درجة كل سؤال (1 و1) ⇒ الدرجة الكلية 20.
+     MINS = زمن الامتحان بالدقايق (60).
      بعد التعديل زوّد ?v= بتاع الملف في index.html و teacher.html.
    */
-  var MCQ_N = 6, ESSAY_N = 14, MCQ_MARK = 1.5, ESSAY_MARK = 1.5;
-  var S = { items: [], picks: {}, texts: {}, busy: false, graded: null, open: false };
+  var MCQ_N = 10, ESSAY_N = 10, MCQ_MARK = 1, ESSAY_MARK = 1;
+  var MINS = 60;   /* زمن الامتحان بالدقايق — مواصفة الوزارة: ساعة واحدة */
+  var S = { items: [], picks: {}, texts: {}, busy: false, graded: null, open: false, deadline: 0, expired: false };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -70,7 +72,7 @@
     return a;
   }
   /*
-     بتولّد ورقة جديدة عشوائيًا من بنك أسئلة تالتة إعدادي: 6 اختياري + 14 مقالي،
+     بتولّد ورقة جديدة عشوائيًا من بنك أسئلة تالتة إعدادي: 10 اختياري + 10 مقالي،
      بترتيب مختلف كل محاولة عشان الطالب مايحفظش الإجابات.
    */
   function buildPaper() {
@@ -132,7 +134,7 @@
     var mcq = S.items.filter(function (x) { return x.kind === 'mcq'; });
     var ess = S.items.filter(function (x) { return x.kind === 'essay'; });
     var g = S.graded;
-    var h = '<div class="hd"><b>🎓 شامل الترم الأول — تالتة إعدادي</b><button class="x" id="p3te-close">✕ إغلاق</button></div><div class="wrap">';
+    var h = '<div class="hd"><b>🎓 شامل الترم الأول — تالتة إعدادي</b><span id="p3te-timer" style="font-weight:900;font-size:12px;background:#0f766e;color:#fff;border-radius:999px;padding:4px 10px;margin-inline-start:auto"></span><button class="x" id="p3te-close">✕ إغلاق</button></div><div class="wrap">';
     if (g) {
       h += '<div class="res"><div style="font-weight:800;font-size:14px">نتيجتك</div>' +
         '<div class="big">' + n2a(g.total) + ' / ' + n2a(g.max) + '</div>' +
@@ -202,7 +204,7 @@
     try {
       if (!S.open || !S.items || !S.items.length) return;
       localStorage.setItem(LKEY, JSON.stringify({
-        refs: refsOf(S.items), picks: S.picks, texts: S.texts, graded: S.graded,
+        refs: refsOf(S.items), picks: S.picks, texts: S.texts, graded: S.graded, dl: S.deadline,
         res: S.items.map(function (it) { return { n: it.n, right: it.right, correct: it.correct }; }),
         at: Date.now()
       }));
@@ -229,6 +231,7 @@
     }
     S.items = items; S.picks = sv.picks || {}; S.texts = sv.texts || {};
     S.graded = sv.graded || null; S.open = true;
+    S.deadline = Number(sv.dl) || (Date.now() + MINS * 60000); S.expired = false;
     return true;
   }
   function start(fresh) {
@@ -238,6 +241,7 @@
       if (!fresh && restoreLocal()) { render(); return; }
       S.items = buildPaper();
       S.picks = {}; S.texts = {}; S.graded = null; S.open = true;
+      S.deadline = Date.now() + MINS * 60000; S.expired = false;
       saveLocal();
       render();
     });
@@ -391,13 +395,29 @@
     css();
     var card = document.createElement('div');
     card.id = 'p3te-btn-card';
-    card.innerHTML = '<h3>🎓 شامل الترم الأول (6 اختياري + 14 مقالي)</h3>' +
-      '<p>امتحان على كل دروس الترم الأول: 20 سؤال (6 أسئلة اختيار من متعدد + 14 سؤال مقالي)، بيتولّد بأسئلة مختلفة كل مرة، وبيتصحح فورًا وبيوريك الإجابات الصح.</p>' +
+    card.innerHTML = '<h3>🎓 شامل الترم الأول (10 اختياري + 10 مقالي — ساعة)</h3>' +
+      '<p>امتحان على كل دروس الترم الأول: 20 سؤال (10 اختيار من متعدد + 10 مقالي) في 60 دقيقة، الدرجة من 20، بيتولّد بأسئلة مختلفة كل مرة، وبيتصحح فورًا وبيوريك الإجابات الصح.</p>' +
       '<button type="button" id="p3te-start">ابدأ الامتحان</button>';
     wrap.insertBefore(card, wrap.firstChild);
     document.getElementById('p3te-start').onclick = function () { start(false); };
     paintCard(card);
   }
+  /* المؤقّت: بيعرض الوقت المتبقي (60 دقيقة) وبيسلّم تلقائيًا لما الوقت يخلص */
+  function tickTimer() {
+    var el = document.getElementById('p3te-timer');
+    if (!el) return;
+    if (S.graded) { el.textContent = 'انتهى — النتيجة ظاهرة'; return; }
+    if (!S.deadline) return;
+    var left = Math.max(0, Math.round((S.deadline - Date.now()) / 1000));
+    var mm = Math.floor(left / 60), ss = left % 60;
+    el.textContent = '⏱ ' + mm + ':' + (ss < 10 ? '0' + ss : ss) + ' من ' + MINS + ' دقيقة';
+    if (left <= 0 && !S.expired) {
+      S.expired = true;
+      el.textContent = '⏱ انتهى الوقت';
+      try { submit(); } catch (e) { }
+    }
+  }
+  setInterval(function () { try { tickTimer(); } catch (e) { } }, 1000);
   setInterval(function () { if (!document.hidden) { try { mount(); } catch (e) { } } }, 1200);
   window.addEventListener('hashchange', function () { setTimeout(function () { try { mount(); } catch (e) { } }, 400); });
   window.ictP3TermExam = { start: start, build: buildPaper };
