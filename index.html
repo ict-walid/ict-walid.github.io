@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '433';
+  var BUILD = '434';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -201,6 +201,11 @@
   <link rel="stylesheet" href="css/sidebar.css?v=9">
   <link rel="stylesheet" href="css/motion.css?v=1">
 <style id="cnt-ltr">.cnt{direction:ltr;unicode-bidi:isolate;display:inline-block}#stat-lessons,#stat-cards,#stat-practice,#fc-counter{direction:ltr;unicode-bidi:isolate}@media (max-width:480px){#brand-title{font-size:11px !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;line-height:1.2 !important;word-break:normal}header #header-account-btn{margin-inline:0}}</style>
+<style id="ict-cards-gap">
+/* فاصل واضح بين كروت مؤشرات الإنجاز الأربعة (كانت لازقة) */
+div.grid.grid-cols-2.lg\:grid-cols-4.gap-4{gap:14px !important;margin-bottom:18px}
+@media (max-width:420px){div.grid.grid-cols-2.lg\:grid-cols-4.gap-4{gap:10px !important}}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
 
@@ -1282,7 +1287,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/mistakes.js?v=19" defer></script>
   <script src="js/sw-reg.js?v=2" defer></script>
   <script src="js/search.js?v=7" defer></script>
-<script src="js/streak.js?v=8" defer></script>
+<script src="js/streak.js?v=9" defer></script>
 <script src="js/homework.js?v=21" defer></script>
 <script src="js/mastery.js?v=1" defer></script>
 <script src="js/video-mcq.js?v=2" defer></script>
