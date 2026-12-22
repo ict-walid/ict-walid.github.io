@@ -268,6 +268,15 @@
     S.busy = true;
     var btn = document.getElementById('p3te-sub');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التصحيح…'; }
+    /* مؤشّر تقدّم: الطالب يشوف التصحيح بيتحرك مش معلّق */
+    var essDone = 0;
+    function prog() {
+      var el = document.getElementById('p3te-msg');
+      if (!el) return;
+      el.style.color = '#0f766e';
+      el.textContent = '⏳ بنصحّح إجاباتك… ' + essDone + ' من ' + ess.length;
+    }
+    prog();
 
     /* الاختياري: مجموعة لكل درس */
     var byLesson = {};
@@ -302,6 +311,7 @@
 
     Promise.all([keysP, Promise.all(ess.map(function (x) {
       return srv('essay', { lesson: x.lid, i: x.idx, text: String(S.texts[x.n] || '') }).then(function (d) {
+        essDone++; try { prog(); } catch (eP) { }
         return { n: x.n, covered: (d && d.covered) || 0, total: (d && d.total) || 0, model: (d && d.model) || '' };
       });
     }))]).then(function (res) {
