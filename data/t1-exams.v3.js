@@ -219,7 +219,7 @@ function t1MarkMissing(u, list) {
       var tag = document.createElement('div');
       tag.className = 't1-miss-tag';
       tag.style.cssText = 'margin-top:8px;font-weight:800;font-size:12px;color:#b91c1c';
-      tag.textContent = it.type === 'essay' ? ('ناقص — س' + num + ': اكتب ١٠ كلمات حقيقية على الأقل') : ('ناقص — س' + num + ': اختر إجابة');
+      tag.textContent = it.type === 'essay' ? ('ناقص — س' + num + ': اكتب 10 كلمات حقيقية على الأقل') : ('ناقص — س' + num + ': اختر إجابة');
       card.appendChild(tag);
     }
   });
@@ -490,7 +490,7 @@ async function examFinish(u, force) {
   }
   if (gmissList.length > 0) {
     var gm = document.getElementById('ex-finish-msg-' + u);
-    if (gm) gm.textContent = 'مش هينفع تسلّم: فاضل ' + gmissList.length + ' سؤال — أرقامهم: ' + gmissList.join('، ') + '. كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).';
+    if (gm) gm.textContent = 'مش هينفع تسلّم: فاضل ' + gmissList.length + ' سؤال — أرقامهم: ' + gmissList.join('، ') + '. كل سؤال مقالي لازم 10 كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).';
     try { t1MarkMissing(u, gmissList); } catch (eM) {}
     return;
   }
@@ -554,7 +554,7 @@ async function examFinish(u, force) {
     if (box) {
       box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
       box.innerHTML = '<div class="text-base font-extrabold">مش هينفع تسلّم: فاضل ' + _mList.length + ' سؤال — أرقامهم: ' + _mList.join('، ') + '.</div>'
-        + '<div class="text-sm font-bold">كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).</div>';
+        + '<div class="text-sm font-bold">كل سؤال مقالي لازم 10 كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).</div>';
     }
     try { t1MarkMissing(u, _mList); } catch (eM2) {}
     var gm2 = document.getElementById('ex-finish-msg-' + u);
@@ -674,7 +674,7 @@ function renderT1Exam(u) {
       <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${u === 'term' ? '🎓 اختبار شامل للترم الأول' : '📝 شامل ' + u + ' — ' + T1_EXAM_UNIT_NAME[u]}</h2>
       <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">${u === 'term' ? ex.list.length + ' سؤالًا: ' + nm + ' اختياري + ' + ne + ' مقالي — 20 سؤالًا من كل وحدة من الوحدات الأربع (15 اختياري + 5 مقالي)، موزعة على الدروس (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.' : ex.list.length + ' سؤالًا: ' + nm + ' موضوعي + ' + ne + ' مقالي، من تقييمات دروس الوحدة (' + Object.keys(per).map(k => k + ': ' + per[k]).join('، ') + '). الأسئلة عشوائية ومرتبة من الأسهل للأصعب في كل قسم.'}</p>
       ${u === 'term' ? '<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200">🏆 <strong>شرط شهادة التقدير:</strong> احصل على 76 من 80 على الأقل (95٪) في هذا الاختبار لتحصل فورًا على <strong>شهادة تقدير رسمية قابلة للطباعة باسمك</strong> من <span dir="ltr">Mr/Walid Mahmoud</span>.</div>' : ''}
-      <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الدرجة من ${u === 'term' ? '80: ٦٠ للموضوعي و٢٠ للمقالي' : '50: ٢٥ للموضوعي و٢٥ للمقالي'}. المقالي يُصحح بالعناصر: لكل سؤال عناصر مطلوبة بصيغ مقبولة متعددة، وتأخذ درجتك على قدر ما تغطيه منها بأي صياغة صحيحة. الإجابة النموذجية تظهر بعد كتابة إجابتك فقط، ولا يمكن تسليم الاختبار قبل الإجابة على جميع الأسئلة. التصحيح الآلي تقريبي وليس بديلًا عن المدرس.</p>
+      <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الدرجة من ${u === 'term' ? '80: 60 للموضوعي و20 للمقالي' : '50: 25 للموضوعي و25 للمقالي'}. المقالي يُصحح بالعناصر: لكل سؤال عناصر مطلوبة بصيغ مقبولة متعددة، وتأخذ درجتك على قدر ما تغطيه منها بأي صياغة صحيحة. الإجابة النموذجية تظهر بعد كتابة إجابتك فقط، ولا يمكن تسليم الاختبار قبل الإجابة على جميع الأسئلة. التصحيح الآلي تقريبي وليس بديلًا عن المدرس.</p>
       <button id="ex-new-${u}" onclick="showT1Exam('${u}', true)" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold ${ex.finished ? 'hidden' : ''}">🔀 اختبار جديد (أسئلة مختلفة)</button>
     </div>
     <div class="text-sm font-extrabold text-blue-900 dark:text-blue-300">القسم الأول: أسئلة موضوعية (${nm})</div>
