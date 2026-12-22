@@ -76,7 +76,7 @@
          اللي بيتحفظ هنا سجل الإجابات بس (عشان مراجعة المعلم)، من غير أي رقم درجة. */
       logs[u] = { t: Date.now(), list: list, res: res, ans: ans, rt: rt, es: es, ver: mk ? 2 : 1 };
       cu.examLog = logs; try { var cs2 = window.cloudStore, au2 = cs2 && cs2.auth && cs2.auth.currentUser; if (cs2 && cs2.ready && cs2.db && au2 && au2.uid) { var w2 = {}; w2['cx.examLog.' + u] = logs[u]; var p2 = cs2.updateDoc(cs2.doc(cs2.db, 'artifacts', cs2.appId, 'public', 'data', 'students', au2.uid), w2); if (p2 && p2.catch) p2.catch(function () {}); } } catch (e4) {}
-      try { if (mk && typeof mk.total === 'number') cacheGrade(u, { s: mk.total, n: 50, t: logs[u].t }); } catch (e5) {}
+      try { if (mk && typeof mk.total === 'number') cacheGrade(u, { s: mk.total, n: (mk && mk.max) ? mk.max : (u === 'term' ? 80 : 50), t: logs[u].t }); } catch (e5) {}
       saveState();
     } catch (e) {}
   }
