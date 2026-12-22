@@ -476,6 +476,12 @@ async function examFinish(u, force) {
   /* «خلّصت المحاولات» رد نهائي من السيرفر، مش خطأ شبكة — يتعرض على طول قبل أي إعادة محاولة،
      لأن إعادة الطلب بنفس البيانات بتتلغي (منع التكرار) فالرد كان بيضيع والطالب يشوف رسالة خطأ. */
   if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
+  if (d && d.error === 'need_examstart' && typeof t1ExamStart === 'function') {
+    /* الريفريش بيضيّع سجل «الامتحان بدأ» على السيرفر، فالسيرفر بيرفض التسليم.
+       بنعيد بدء الجلسة (من غير ما نلمس إجابات الطالب) وبنحاول تاني مرة واحدة. */
+    try { await t1ExamStart(u); } catch (e0) { }
+    try { d = await askExam(); } catch (e1b) { d = null; }
+  }
   if (!d || !d.ok) { try { d = await askExam(); } catch (e2) { d = null; } }
   if (d && d.error === 'attempts_done') { showAttemptsDone(d); return; }
   /* لو السيرفر قال «خلّصت المحاولات» ده رد نهائي مش خطأ شبكة — بنعرضه على طول
@@ -555,6 +561,19 @@ async function examFinish(u, force) {
 
 function renderT1Exam(u) {
   const ex = window.__t1ex[u] || { u: u, list: [], res: {}, ans: {}, picks: {}, finished: false, pending: true };
+  /* الخانات المقالية بترجع فاضية بعد الريفريش، فبنملأها من الحالة المحفوظة */
+  setTimeout(function () {
+    try {
+      if (!ex || !ex.ans || !ex.list) return;
+      ex.list.forEach(function (it, i) {
+        if (it.type !== 'essay') return;
+        var ta = document.getElementById(it.id + '-ta');
+        if (!ta) return;
+        var v = String(ex.ans[i] || '');
+        if (v && !ta.value) { ta.value = v; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { } }
+      });
+    } catch (e) { }
+  }, 120);
   /* أي إعادة رسم بعد التسليم لازم ترجّع التصحيح، مش تمسحه */
   if (ex.finished && ex.items) setTimeout(function () { try { t1PaintCorrection(u, { items: ex.items }); } catch (e) {} }, 60);
   setTimeout(function () { try { t1EssayPaint(); } catch (e) {} }, 80);
@@ -588,7 +607,7 @@ function renderT1Exam(u) {
     return `<div class="${cls} ex-essay-card">
         <div class="text-[11px] font-extrabold text-blue-800 dark:text-blue-300">${i + 1} • مقالي • ${u === 'term' ? 'الوحدة ' + it.lid.split('-')[0] + ' • ' : ''}الدرس ${it.lid}</div>
         <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtml(it.x.q)}</p>
-        <textarea id="${it.id}-ta" rows="4" placeholder="اكتب إجابتك هنا..." class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed"></textarea>
+        <textarea id="${it.id}-ta" rows="4" placeholder="اكتب إجابتك هنا..." data-t1val="${escapeHtml(String((ex.ans && ex.ans[i]) || ''))}" class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed"></textarea>
         <button id="${it.id}-bt" onclick="examCheckEssay('${u}', ${i})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">حفظ إجابتي</button>
         <div id="${it.id}-fb" class="hidden"></div></div>`;
   };
