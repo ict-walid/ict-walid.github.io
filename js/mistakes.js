@@ -50,8 +50,10 @@
     } catch (e) { return ''; }
   }
   function sKey(a) { return a ? AKEY + a : KEY; }
+  var readErr = false;   /* فشل قراءة حقيقية ≠ «مفيش أخطاء» */
   function readRaw(k) {
-    try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { readErr = true; return []; }
   }
   function writeRaw(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
   function mKey(e) { return (e.g || '') + '|' + (e.l || '') + '|' + String(e.q || ''); }
@@ -71,6 +73,22 @@
   function read() { return readRaw(sKey(acct())); }
   function write(a) { writeRaw(sKey(acct()), a); }
   function mine(e) { if (acct()) return true; return !e.uid; }
+
+  /* «لسه بنستنى الجلسة» ≠ «مفيش أخطاء».
+     appState.currentUser بيتحدد بعد التحديث بعد ما Firebase يرد، وقبلها
+     acct() بترجع '' — فالصفحة كانت بتقول «مفيش أخطاء» لطالب عنده أخطاء
+     على حسابه. بنستنى لحد 8 ثواني وبعدها نعتبره زائر (تالتة إعدادي بالكود). */
+  var settleAt = Date.now();
+  function pendingAuth() {
+    try { if (acct()) return false; } catch (e) { return false; }
+    return (Date.now() - settleAt) < 8000;
+  }
+  function retryLoad() {
+    settleAt = Date.now(); readErr = false;
+    try { updateBadge(); } catch (e) { }
+    if (OVER) paint();
+  }
+  window.ictMistakesRetry = retryLoad;
 
   /* نقل أخطاء الجهاز لحساب الطالب مرة واحدة: بس اللي مسجلة بنفس
      الحساب، وبعدها بتتشال من الجهاز. أخطاء الزائر وأخطاء حساب تاني
@@ -234,7 +252,15 @@
   function body() {
     var all = read().filter(mine);
     if (!all.length) {
-      return '<div class="mst-empty">مفيش أخطاء متسجلة لحد دلوقتي 👌<br><span style="font-weight:700;font-size:12.5px">أول ما تسلّم درس أو امتحان، أي سؤال تغلط فيه هيظهر هنا بالإجابة الصح.</span></div>';
+      if (readErr) {
+        return '<div class="mst-empty">⚠️ مش قادرين نقرا أخطاءك من المتصفح.<br><span style="font-weight:700;font-size:12.5px">جرّب تاني، ولو المشكلة استمرت افتح تاب جديد.</span></div>' +
+          '<div class="mst-clr"><button type="button" id="mst-retry">🔄 إعادة المحاولة</button></div>';
+      }
+      if (pendingAuth()) {
+        return '<div class="mst-empty">بنجهّز أخطاءك…<br><span style="font-weight:700;font-size:12.5px">بنستنى حسابك يفتح — الصفحة هتتحدّث لوحدها.</span></div>';
+      }
+      return '<div class="mst-empty">مفيش أخطاء متسجلة لحد دلوقتي 👌<br><span style="font-weight:700;font-size:12.5px">أول ما تسلّم درس أو امتحان، أي سؤال تغلط فيه هيظهر هنا بالإجابة الصح.</span></div>' +
+        '<div class="mst-clr"><button type="button" id="mst-retry" style="border-color:#cbd5e1;color:#334155">🔄 تحديث</button></div>';
     }
     all.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     var byG = { t2: [], p3: [] };
@@ -267,6 +293,8 @@
     if (!OVER) return;
     var b = OVER.querySelector('.mst-wrap');
     if (b) b.innerHTML = body();
+    var rt = OVER.querySelector('#mst-retry');
+    if (rt) rt.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); retryLoad(); };
     var c = OVER.querySelector('#mst-clear');
     if (c) c.onclick = function () {
       var a = acct();
@@ -423,12 +451,27 @@
     };
     window.applyStudentSession.__mst = true;
   }
+  /* أول ما نعرف مين الطالب: ننقل أخطاء الجهاز لحسابه ونحدّث العداد والصفحة.
+     كان بيحصل إن الصفحة تفضل على «صفر» لأن الجلسة اتحددت بعد الرسم. */
+  var wasAcct = '', wasPending = true;
+  setInterval(function () {
+    try {
+      var a = acct(), p = pendingAuth();
+      if (a === wasAcct && p === wasPending) return;
+      wasAcct = a; wasPending = p;
+      try { if (a) migrate(); } catch (e0) { }
+      updateBadge();
+      if (OVER) paint();
+    } catch (e) { }
+  }, 900);
+
   function boot() {
     style();
     headerBtn();
     watchAuthVisibility();
     hookExam();
     hookSession();
+    try { wasAcct = acct(); wasPending = pendingAuth(); } catch (e0) { }
     updateBadge();
     try { if (location.hash === '#mistakes') open(); } catch (e) { }
     setTimeout(function () { try { migrate(); updateBadge(); } catch (e) { } }, 1500);
