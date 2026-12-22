@@ -200,6 +200,11 @@
     return '#lessons';
   }
 
+  /* بعد أي إعادة رسم: قول لفلتر تابات لوحة المعلم يطبّق الفلترة تاني */
+  function tabRefresh() {
+    try { document.dispatchEvent(new CustomEvent('ict-tabfilter-refresh')); } catch (e) { }
+  }
+
   function paintCard() {
     var el = document.getElementById(CARD);
     if (!el) return;
@@ -208,10 +213,11 @@
       if (el.style.display !== 'none') { el.style.display = 'none'; el.innerHTML = ''; el.removeAttribute('data-sig'); }
       return;
     }
-    if (el.getAttribute('data-sig') === html) { el.style.display = ''; return; }
+    if (el.getAttribute('data-sig') === html) { el.style.display = ''; tabRefresh(); return; }
     el.setAttribute('data-sig', html);
     el.style.display = '';
     el.innerHTML = html;
+    tabRefresh();
   }
 
   /* مين الطالب؟ بنستنى جلسة الدخول تخلص الأول، عشان السيرفر ما يردش فاضي
@@ -392,6 +398,7 @@
     }
     el.style.display = '';
     paintRows();
+    tabRefresh();
   }
 
   function tLoad(force) {
