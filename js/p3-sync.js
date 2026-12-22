@@ -116,6 +116,13 @@
 
   /* ---------- القراءة من السيرفر ---------- */
   /* بيحط اللي على السيرفر في المتصفح لو السيرفر أحدث. بيرجّع true لو حاجة اتغيّرت */
+  /* مفتاح من غير بادئة من الـWATCH ممنوع يتكتب: الحماية دي بتضمن إن
+     المزامنة عمرها ما تلمس سجل «أخطائي» (ict_mst_v1_*) أو أي مفتاح تاني. */
+  function watched(k) {
+    k = String(k || '');
+    for (var i = 0; i < WATCH.length; i++) { if (k.indexOf(WATCH[i]) === 0) return true; }
+    return false;
+  }
   function apply(rec) {
     if (!rec || typeof rec !== 'object') return false;
     var t = times(), changed = false;
@@ -125,6 +132,7 @@
         if (k === 'ts' || k.charAt(0) === '_') return;
         var e = rec[k];
         if (!e || typeof e !== 'object' || e.v === undefined) return;
+        if (!watched(k)) return;
         var st = Number(e.t) || 0;
         if (st <= (Number(t[k]) || 0)) return;
         try { rawSet.call(window.localStorage, k, JSON.stringify(e.v)); } catch (err) { }
