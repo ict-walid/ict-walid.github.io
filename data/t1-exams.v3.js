@@ -263,7 +263,14 @@ function examCheckEssay(u, i) {
   }
 }
 
-function examEssayEach(ex) { var n = ex.list.filter(function (it) { return it.type === 'essay'; }).length; return n ? 25 / n : 0; }
+function examEssayEach(ex) {
+  /* درجة السؤال المقالي = أقصى درجة للمقالي على عدد أسئلته (من السيرفر).
+     قبل كده كانت 25 ثابتة، فلو السيرفر بيقول المقالي من 20 كان الطالب
+     ممكن يجيب 25 في خانة من 20. */
+  var n = ex.list.filter(function (it) { return it.type === 'essay'; }).length;
+  var max = (ex && ex.marks && Number(ex.marks.essayMax)) || 25;
+  return n ? max / n : 0;
+}
 function examRound(v) { return Math.round(v * 100) / 100; }
 var EXAM_LETTERS = ['أ', 'ب', 'ج', 'د'];
 
@@ -373,7 +380,7 @@ window.t1UnitShowSubmitted = function (u) {
     box.classList.remove('hidden');
     box.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 space-y-1';
     box.innerHTML = '<div class="text-base font-extrabold">✅ تم التسليم بنجاح</div>'
-      + '<div class="text-base font-extrabold">النتيجة: ' + t1FmtG(m.total) + ' / ' + (m.max || 50) + '</div>'
+      + '<div class="text-base font-extrabold">النتيجة: ' + Math.round(Number(m.total)) + ' / ' + Math.round(Number(m.max) || 50) + '</div>'
       + '<div class="text-sm font-bold">الموضوعي: ' + t1FmtG(m.mcq) + ' / ' + (m.mcqMax || 25) + (m.nm ? ' (' + m.right + ' من ' + m.nm + ' سؤالًا)' : '') + '</div>'
       + '<div class="text-sm font-bold">المقالي: ' + t1FmtG(m.essay) + ' / ' + (m.essayMax || 25) + '</div>'
       + '<div class="text-sm font-bold">التصحيح كامل تحت كل سؤال.</div>';
