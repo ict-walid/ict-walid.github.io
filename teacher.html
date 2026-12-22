@@ -1845,9 +1845,18 @@ body.ict-preview #mark-notice{display:none!important}
     return 'other';
   }
 
+  function ensureStyle() {
+    if (document.getElementById('td-tabs-style')) return;
+    var st = document.createElement('style');
+    st.id = 'td-tabs-style';
+    st.textContent = '.tdg-off{display:none!important}';
+    document.head.appendChild(st);
+  }
+
   function build() {
     var d = dash();
     if (!d || d.classList.contains('hidden')) return;
+    ensureStyle();
     var kids = [].slice.call(d.children);
     kids.forEach(function (el) {
       if (el.id === 'td-tabs-bar') return;
@@ -1932,7 +1941,8 @@ body.ict-preview #mark-notice{display:none!important}
     EXTRA.forEach(function (o) {
       if (!o || !o.el || o.el === d || o.el.contains(d)) return;
       var showX = (cur === 'all') || (o.g === cur);
-      o.el.style.display = showX ? '' : 'none';
+      /* كلاس بـ!important: الكروت دي بترجع تظهر لو اتخفينا بالـinline style */
+      if (showX) o.el.classList.remove('tdg-off'); else o.el.classList.add('tdg-off');
     });
     if (bar) [].slice.call(bar.querySelectorAll('[data-tdt]')).forEach(function (b) {
       var on = b.getAttribute('data-tdt') === cur;
