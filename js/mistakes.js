@@ -234,12 +234,12 @@
   function body() {
     var all = read().filter(mine);
     if (!all.length) {
-      return '<div class="mst-empty">مفيش أخطاء متسجلة لحد دلوقتي 👌<br><span style="font-weight:700;font-size:12.5px">أول ما تسلّم درس أو امتحان، أي سؤال تغلط فيه هيظهر هنا بالإجابة الصح والشرح.</span></div>';
+      return '<div class="mst-empty">مفيش أخطاء متسجلة لحد دلوقتي 👌<br><span style="font-weight:700;font-size:12.5px">أول ما تسلّم درس أو امتحان، أي سؤال تغلط فيه هيظهر هنا بالإجابة الصح.</span></div>';
     }
     all.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     var byG = { t2: [], p3: [] };
     all.forEach(function (e) { (byG[e.g] === undefined ? (byG[e.g] = []) : byG[e.g]).push(e); });
-    var h = '<div class="mst-intro">كل سؤال غلط في أي درس أو امتحان بيتجمع هنا لوحده، بالإجابة الصح والشرح، ومقسّم بالمادة والوحدة. عدد الأخطاء المحفوظة: <b>' + all.length + '</b>. ' + (acct() ? 'محفوظة في حسابك، فهتظهرلك على أي جهاز تدخل منه.' : 'محفوظة على الجهاز ده.') + '</div>';
+    var h = '<div class="mst-intro">كل سؤال غلط في أي درس أو امتحان بيتجمع هنا لوحده، بالإجابة الصح، ومقسّم بالمادة والوحدة. عدد الأخطاء المحفوظة: <b>' + all.length + '</b>. ' + (acct() ? 'محفوظة في حسابك، فهتظهرلك على أي جهاز تدخل منه.' : 'محفوظة على الجهاز ده.') + '</div>';
     [['t2', 'تانية بكالوريا'], ['p3', 'تالتة إعدادي']].forEach(function (g) {
       var list = byG[g[0]] || [];
       if (!list.length) return;
