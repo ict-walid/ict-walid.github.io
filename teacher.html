@@ -1884,11 +1884,17 @@ body.ict-preview #mark-notice{display:none!important}
     var d = dash();
     if (!d) return;
     var out = [];
+    function ok(el) {
+      /* ممنوع نلمس اللوحة نفسها أو أي حاجة جواها شريط التابات — ده اللي كان بيخفّي اللوحة كلها */
+      if (!el || el === d || el.contains(d) || !d.contains(el)) return false;
+      if (bar && el.contains(bar)) return false;
+      return true;
+    }
     function byHead(re, g) {
       var hs = [].slice.call(d.querySelectorAll('h2,h3')).filter(function (h) { return re.test(String(h.textContent || '')); });
       if (!hs.length) return;
-      var c = hs[0].closest('div.rounded-2xl,div.rounded-3xl,section');
-      if (c && out.every(function (o) { return o.el !== c; })) out.push({ el: c, g: g });
+      var c = hs[0].closest('div.rounded-2xl,div.rounded-3xl');
+      if (ok(c) && out.every(function (o) { return o.el !== c; })) out.push({ el: c, g: g });
     }
     byHead(/الواجب الأسبوعي/, 'hw');
     byHead(/الاختبار الموقوت/, 'hw');
@@ -1924,6 +1930,7 @@ body.ict-preview #mark-notice{display:none!important}
       el.style.display = show ? '' : 'none';
     });
     EXTRA.forEach(function (o) {
+      if (!o || !o.el || o.el === d || o.el.contains(d)) return;
       var showX = (cur === 'all') || (o.g === cur);
       o.el.style.display = showX ? '' : 'none';
     });
