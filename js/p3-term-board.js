@@ -24,7 +24,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function n2a(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[Number(d)]; }); }
+  function n2a(v) { return String(v == null ? '' : v); }   /* أرقام إنجليزية زي باقي المنصة */
   function when(ts) {
     var d = new Date(Number(ts) || 0);
     if (!d.getTime()) return '—';
