@@ -547,7 +547,7 @@
     if (!m) return;
     var o = document.getElementById('p3mx-overlay');
     if (!o) { o = document.createElement('div'); o.id = 'p3mx-overlay'; document.body.appendChild(o); }
-    o.style.display = 'block';
+    o.style.setProperty('display','block','important');
     var g = S.graded;
     var h = '<div class="hd"><b>📄 ' + title() + '</b><button class="x" id="p3mx-close">✕ إغلاق</button></div><div class="wrap">';
     if (g) {
