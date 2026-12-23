@@ -483,21 +483,22 @@
   /* الدرجة على حساب الطالب + تسجيل للمعلم */
   function saveAccount() {
     var g = S.graded, m = model(S.key);
-    if (!g) return Promise.resolve();
+    if (!g) return Promise.resolve(false);
     var name = 'نموذج ' + (m ? m.name : S.key);
-    var jobs = [];
+    var saved = Promise.resolve(false);
     try {
       var cs = window.cloudStore, au = cs && cs.auth && cs.auth.currentUser;
-      if (cs && cs.db && au && au.uid && cs.ready) {
+      if (cs && cs.db && au && au.uid) {
         var w = {};
         w['cx.p3Models.' + S.key] = { s: g.total, mcq: g.mcqScore, essay: g.essayScore, t: MAX, at: Date.now() };
-        var p = cs.updateDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', au.uid), w);
-        if (p && p.catch) p.catch(function () { });
+        w['cx.examLog.p3m-' + S.key] = { t: Date.now(), s: g.total, n: MAX, kind: 'p3model', key: S.key };
+        saved = cs.updateDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', au.uid), w)
+          .then(function () { return true; }, function () { return false; });
       }
-    } catch (e) { }
+    } catch (e) { saved = Promise.resolve(false); }
     /* سجل المعلم: نفس سجل محاولات تالتة إعدادي */
-    jobs.push(srv('p3log', { n: name, r: g.total, t: MAX, p: 'p3m-' + S.key }));
-    return Promise.all(jobs).catch(function () { });
+    var logged = srv('p3log', { n: name, r: g.total, t: MAX, p: 'p3m-' + S.key });
+    return Promise.all([saved, logged]).then(function (r) { S.graded.saved = !!r[0]; return !!r[0]; }, function () { return false; });
   }
 
   /* ---------- الواجهة ---------- */
@@ -652,12 +653,15 @@
     };
     saveLocal();
     saveAccount().then(function () {
-      try {
-        var cs = window.cloudStore, au = cs && cs.auth && cs.auth.currentUser;
-        S.graded.saved = !!(au && au.uid);
-      } catch (e) { }
       S.busy = false;
       render();
+      try {
+        var au = window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser;
+        if (au && !S.graded.saved) {
+          var w = document.querySelector('#p3mx-overlay .res div[style*="ddd6fe"]');
+          if (w) w.textContent = 'اتحفظت على الجهاز — مقدرناش نسجلها على حسابك دلوقتي، جرّب تحدّث الصفحة وتسجّل دخول.';
+        }
+      } catch (e) { }
     });
   }
 
