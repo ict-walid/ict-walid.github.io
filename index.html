@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '458';
+  var BUILD = '459';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2420,7 +2420,11 @@ body.ict-preview #mark-notice{display:none!important}
         var tag = b.querySelector('.ict-ex-grade');
         if (!g || typeof g.s !== 'number') { if (tag && tag.parentNode) tag.parentNode.removeChild(tag); return; }
         if (!tag) { tag = document.createElement('span'); tag.className = 'ict-ex-grade'; tag.style.cssText = 'display:block;margin-top:4px;font-size:11px;font-weight:900;color:#065f46'; b.appendChild(tag); }
-        tag.textContent = 'نتيجتك: ' + (Math.round(g.s * 10) / 10) + ' / ' + (g.n || 50);
+        /* 459: شامل الترم من 80 — الكاش القديم كان مسجل 50 فالكارت كان بيقول 5 / 50 */
+        var nmax = Number(g.n) || 0;
+        if (k === 'term' && nmax < 80) nmax = 80;
+        if (!nmax) nmax = 50;
+        tag.textContent = 'نتيجتك: ' + (Math.round(g.s * 10) / 10) + ' / ' + nmax;
       });
     } catch (e) { }
   }
