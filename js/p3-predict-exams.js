@@ -471,13 +471,17 @@
   }
 
   /* ---------- الحفظ ---------- */
-  function loadLocal() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function uid() {
+    try { var cs = window.cloudStore, au = cs && cs.auth && cs.auth.currentUser; return au && au.uid ? String(au.uid) : ''; } catch (e) { return ''; }
+  }
+  function lkey() { var u = uid(); return u ? (LKEY + '_' + u) : LKEY; }
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(lkey()) || '{}') || {}; } catch (e) { return {}; } }
   function saveLocal() {
     try {
       var o = loadLocal();
       S.saved[S.key] = { s: S.graded.total, mcq: S.graded.mcqScore, essay: S.graded.essayScore, t: MAX, at: Date.now() };
       o[S.key] = S.saved[S.key];
-      localStorage.setItem(LKEY, JSON.stringify(o));
+      localStorage.setItem(lkey(), JSON.stringify(o));
     } catch (e) { }
   }
   /* الدرجة على حساب الطالب + تسجيل للمعلم */
@@ -515,12 +519,17 @@
       '#p3mx-overlay{position:fixed;inset:0;display:block!important;z-index:2147483300;background:#f8fafc;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
       '#p3mx-overlay .wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}' +
       '#p3mx-overlay .hd{position:sticky;top:0;background:#4c1d95;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:0 0 14px 14px;z-index:5}' +
-      '#p3mx-overlay .hd b{font-size:14px}' +
-      '#p3mx-overlay .x{border:0;background:#5b21b6;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12px;font-family:inherit}' +
+      '#p3mx-overlay .hd b{font-size:14px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}' +
+      '#p3mx-overlay .x{flex:0 0 auto;border:0;background:#5b21b6;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12px;font-family:inherit}' +
       '#p3mx-overlay .q{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin:10px 0}' +
       '#p3mx-overlay .qn{font-size:11px;font-weight:800;color:#7c3aed;margin-bottom:4px}' +
       '#p3mx-overlay .qt{font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.9}' +
-      '#p3mx-overlay .o{display:block;width:100%;text-align:right;margin-top:6px;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;font-weight:700;color:#0f172a;cursor:pointer;font-family:inherit;line-height:1.7}' +
+      '#p3mx-overlay .o{display:flex;align-items:center;gap:9px;width:100%;text-align:right;margin-top:6px;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;font-weight:700;color:#0f172a;cursor:pointer;font-family:inherit;line-height:1.7}' +
+      '#p3mx-overlay .rd{flex:0 0 auto;width:16px;height:16px;border-radius:50%;border:2px solid #94a3b8;background:#fff}' +
+      '#p3mx-overlay .o.sel .rd{border-color:#7c3aed;background:#7c3aed;box-shadow:inset 0 0 0 3px #fff}' +
+      '#p3mx-overlay .o.ok .rd{border-color:#16a34a;background:#16a34a;box-shadow:inset 0 0 0 3px #fff}' +
+      '#p3mx-overlay .o.bad .rd{border-color:#dc2626;background:#dc2626;box-shadow:inset 0 0 0 3px #fff}' +
+      '#p3mx-overlay .ot{flex:1 1 auto}' +
       '#p3mx-overlay .o.sel{background:#ede9fe;border-color:#7c3aed;color:#4c1d95}' +
       '#p3mx-overlay .o.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}' +
       '#p3mx-overlay .o.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}' +
@@ -570,7 +579,7 @@
         var cls = 'o';
         if (g) { if (oi === q.a) cls += ' ok'; else if (pick === oi) cls += ' bad'; }
         else if (pick === oi) cls += ' sel';
-        h += '<button type="button" class="' + cls + '" data-mcq="' + n + '" data-oi="' + oi + '">' + rich(op) + '</button>';
+        h += '<button type="button" class="' + cls + '" data-mcq="' + n + '" data-oi="' + oi + '"><span class="rd"></span><span class="ot">' + rich(op) + '</span></button>';
       });
       if (g && q.why) h += '<div class="fb ' + (pick === q.a ? 'ok' : 'bad') + '">' + (pick === q.a ? '✔ صح' : '✘ غلط — الصح: ' + esc((q.o || [])[q.a] || '')) + ' — ' + rich(q.why) + '</div>';
       h += '</div>';
@@ -673,7 +682,8 @@
 
   function inP3Exam() { return /^#prep3\/exam/.test(location.hash || ''); }
   function paintCard(card) {
-    var saved = loadLocal();
+    /* البِيل بدرجة الطالب بيظهر للطالب اللي داخل بحسابه بس — مش للزائر ومش لحساب تاني */
+    var saved = uid() ? loadLocal() : {};
     [].slice.call(card.querySelectorAll('[data-k]')).forEach(function (b) {
       var k = b.getAttribute('data-k');
       var r = saved[k];
