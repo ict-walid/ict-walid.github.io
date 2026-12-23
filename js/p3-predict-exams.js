@@ -546,7 +546,12 @@
     var m = model(S.key);
     if (!m) return;
     var o = document.getElementById('p3mx-overlay');
-    if (!o) { o = document.createElement('div'); o.id = 'p3mx-overlay'; document.body.appendChild(o); }
+    if (!o) {
+      o = document.createElement('div'); o.id = 'p3mx-overlay';
+      /* جوه حاوية القسم مش تحت body مباشرة: راوتر تالتة إعدادي بيخفي أي عنصر غريب تحت body */
+      var host = document.querySelector('#prep3-root .p3-wrap') || document.querySelector('.p3-wrap') || document.body;
+      host.appendChild(o);
+    }
     o.style.setProperty('display','block','important');
     var g = S.graded;
     var h = '<div class="hd"><b>📄 ' + title() + '</b><button class="x" id="p3mx-close">✕ إغلاق</button></div><div class="wrap">';
