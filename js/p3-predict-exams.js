@@ -512,7 +512,7 @@
       '#p3mx-card .row{display:flex;flex-wrap:wrap;gap:8px}' +
       '#p3mx-card .row button{border:1px solid #7c3aed;background:#f5f3ff;color:#5b21b6;font-weight:800;font-size:13px;padding:9px 14px;border-radius:12px;cursor:pointer;font-family:Cairo,sans-serif}' +
       '#p3mx-card .row button.done{background:#ede9fe}' +
-      '#p3mx-overlay{position:fixed;inset:0;z-index:2147483300;background:#f8fafc;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
+      '#p3mx-overlay{position:fixed;inset:0;display:block!important;z-index:2147483300;background:#f8fafc;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
       '#p3mx-overlay .wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}' +
       '#p3mx-overlay .hd{position:sticky;top:0;background:#4c1d95;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:0 0 14px 14px;z-index:5}' +
       '#p3mx-overlay .hd b{font-size:14px}' +
@@ -547,6 +547,7 @@
     if (!m) return;
     var o = document.getElementById('p3mx-overlay');
     if (!o) { o = document.createElement('div'); o.id = 'p3mx-overlay'; document.body.appendChild(o); }
+    o.style.display = 'block';
     var g = S.graded;
     var h = '<div class="hd"><b>📄 ' + title() + '</b><button class="x" id="p3mx-close">✕ إغلاق</button></div><div class="wrap">';
     if (g) {
