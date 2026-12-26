@@ -558,7 +558,9 @@
       (o.text
         ? '<div class="text-xs sm:text-sm leading-7 text-slate-800 dark:text-slate-100 whitespace-pre-line" dir="auto">' + esc(o.text) + '</div>'
         : '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">لم يكتب إجابة على هذا السؤال.</div>') +
-      (o.note ? '<div class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 pt-1" dir="auto">🤖 ملاحظة التصحيح: ' + esc(o.note) + '</div>' : '') +
+      (o.note ? (/مراجعة/.test(String(o.note))
+        ? '<div class="text-[11px] font-extrabold text-rose-800 dark:text-rose-300 pt-1 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2 py-1" dir="auto">⚠ إجابة مشكوك فيها — راجعها: ' + esc(String(o.note).replace(/⚠ مراجعة:\s*/, '')) + '</div>'
+        : '<div class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 pt-1" dir="auto">🤖 ملاحظة التصحيح: ' + esc(o.note) + '</div>') : '') +
       '</div>' +
       '<details data-av-key="' + esc(o.key) + '"' + (S.open[o.key] ? ' open' : '') + ' class="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40">' +
       '<summary class="cursor-pointer list-none px-2.5 py-2 text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200"><span class="av-chev">▼</span> الإجابة النموذجية</summary>' +
