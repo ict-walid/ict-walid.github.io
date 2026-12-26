@@ -56,12 +56,38 @@
      الدالة اللي كل حاجة بتنادي عليها: ictRealWords(text) ⇒ {ok, count, min, words}.
      ok=true معناها إن الطالب كتب إجابة كفاية والاختيار بيتحسب.
    */
+  /* حشو: كلمات مش إجابة حقيقية لوحدها */
+  var FILL = {'لا':1,'مش':1,'مفيش':1,'مافيش':1,'اعرف':1,'عارف':1,'معرفش':1,'عرفش':1,'حاجه':1,'شي':1,'ده':1,'دي':1,'كده':1,'معلش':1,'انا':1,'هو':1,'هي':1,'احنا':1,'في':1,'من':1,'علي':1,'الي':1,'او':1,'ثم':1,'بس':1,'بقي':1,'خلاص':1,'كلام':1,'فاضي':1,'عرف':1,'حل':1,'سؤال':1};
+
+  /* إجابة مشكوك فيها: نفس الجملة متكررة أو كلام حشو. بترجع '' لو الإجابة عادية */
+  function flag(text) {
+    var raw = String(text == null ? '' : text);
+    var n = norm(raw);
+    if (!n) return '';
+    var all = n.split(' ').filter(function (w) { return !!w; });
+    var total = all.length;
+    var uniq = words(raw);
+    if (total < 10) return '';
+    var sents = raw.split(/[.!?\u061F\u060C;\n\r]+/).map(function (s) { return norm(s); }).filter(function (s) { return s && s.split(' ').length >= 2; });
+    var seen = {}, rep = 0, i;
+    for (i = 0; i < sents.length; i++) {
+      if (seen[sents[i]]) rep += sents[i].split(' ').length; else seen[sents[i]] = 1;
+    }
+    if (rep >= 8 && rep >= total * 0.5) return 'تكرار';
+    if (total >= 20 && uniq.length / total < 0.3) return 'تكرار';
+    var real = uniq.filter(function (w) { return !FILL[w]; });
+    if (real.length < 4) return 'كلام فاضي';
+    return '';
+  }
+
   function check(text) {
     var list = words(text);
-    return { count: list.length, ok: list.length >= MIN, min: MIN, words: list };
+    var fl = flag(text);
+    return { count: list.length, ok: list.length >= MIN && fl === '', min: MIN, words: list, flag: fl };
   }
 
   window.ICT_MIN_WORDS = MIN;
   window.ictRealWords = check;            /* ictRealWords(text) => {ok, count, min, words} */
+  window.ictEssayFlag = flag;          /* ictEssayFlag(text) => '' | 'تكرار' | 'كلام فاضي' */
   window.ictRealWordList = words;
 })();
