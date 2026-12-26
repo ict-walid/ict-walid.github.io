@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '466';
+  var BUILD = '467';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -1204,10 +1204,10 @@
        • رقم ?v= في آخر كل لينك هو رقم إصدار الملف عشان المتصفح ما يفضلش
          يشغّل نسخة قديمة من الكاش. أي ملف بتعدّله: زوّد الرقم بتاعه واحد.
        • data/t1-questions.js فيه بنك الأسئلة، وjs/app.v7.js فيه المنطق والمحتوى. -->
-  <script src="js/essay-words.js?v=2"></script>
+  <script src="js/essay-words.js?v=3"></script>
   <script src="js/essay-grader.js?v=3"></script>
   <script src="data/t1-questions.js?v=4"></script>
-  <script src="data/t1-exams.v3.js?v=33"></script>
+  <script src="data/t1-exams.v3.js?v=34"></script>
   
 <!-- بوابة الدخول: ما تظهرش غير بعد ما نعرف فيه جلسة ولا لأ (BUILD 302) -->
 <style>html.auth-pending #auth-portal-section{display:none!important}
@@ -1310,7 +1310,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/grades-export.js?v=5"></script>
   <script src="js/ai-essay.js?v=6"></script>
   <script src="js/progress-board.js?v=20"></script>
-  <script src="js/answers-view.js?v=31"></script>
+  <script src="js/answers-view.js?v=32"></script>
   <script src="js/student-marks.js?v=5"></script>
   <script src="js/exam-guard.js?v=5"></script>
   <script src="js/lesson-gate.js?v=6"></script>
