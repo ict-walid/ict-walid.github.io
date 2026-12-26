@@ -48,19 +48,20 @@
       body: JSON.stringify(body), redirect: 'follow'
     }).then(function (r) { return r.json(); }).catch(function () { return null; });
   }
+  function dataReady() { return !!((window.PREP3 && window.PREP3.lessons && window.PREP3.lessons.length) || window.P3_MODELS); }
   function loadP3() {
-    if (window.PREP3 && window.PREP3.lessons) return Promise.resolve(true);
+    if (dataReady()) return Promise.resolve(true);
     return new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'data/prep3-data.js?v=23';
-      s.onload = function () { res(!!(window.PREP3 && window.PREP3.lessons)); };
-      s.onerror = function () { res(false); };
+      s.src = 'data/prep3-data.js?v=25';
+      s.onload = function () { res(dataReady()); };
+      s.onerror = function () { res(dataReady()); };
       document.head.appendChild(s);
     });
   }
   function byLesson() {
     var m = {};
-    (window.PREP3.lessons || []).forEach(function (l) { m[l.id] = l; });
+    ((window.PREP3 && window.PREP3.lessons) || []).forEach(function (l) { m[l.id] = l; });
     return m;
   }
   /* بيبني ورق النموذج بالترتيب الثابت اللي في MODELS */
@@ -205,15 +206,16 @@
     return true;
   }
   function start(mi, fresh) {
-    loadP3().then(function (ok) {
+    loadP3().catch(function () { return false; }).then(function (ok) {
       if (!ok) { alert('بيانات تالتة إعدادي مش بتحمّل دلوقتي — اتأكد من النت وجرب تاني.'); return; }
       if (!fresh && restoreLocal()) { render(); return; }
       S.model = mi;
       S.items = buildPaper(mi);
       S.picks = {}; S.texts = {}; S.graded = null; S.open = true;
       S.deadline = 0; S.expired = false;
+      if (!S.items.length) { alert('مش قادر أحمّل أسئلة النموذج ده — جرّب تحدّث الصفحة (اسحب لتحت) وجرب تاني.'); return; }
       saveLocal(); render();
-    });
+    }).catch(function () { alert('حصلت مشكلة وأنا بفتح النموذج — جرّب تحدّث الصفحة.'); });
   }
 
   function submit() {
@@ -326,10 +328,22 @@
       b.onclick = function () { start(mi, false); };
     } else b.style.display = 'none';
   }
+  function bindCard(card) {
+    if (!card) return;
+    [].slice.call(card.querySelectorAll('[data-m]')).forEach(function (b) {
+      b.onclick = function () {
+        var mi = Number(b.getAttribute('data-m'));
+        var sv = null;
+        try { sv = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { }
+        var cont = !!(sv && sv.mi === mi && !sv.graded);
+        start(mi, !cont);
+      };
+    });
+  }
   function mount() {
     var old = document.getElementById('p3pe-card');
     if (!inP3Exam()) { if (old) old.remove(); return; }
-    if (old) { paintCard(old); return; }
+    if (old) { paintCard(old); bindCard(old); return; }
     var wrap = document.querySelector('#prep3-root .p3-wrap') || document.querySelector('.p3-wrap');
     if (!wrap) return;
     css();
@@ -342,15 +356,7 @@
       '<div class="row">' + btns + '</div>' +
       '<div class="row" style="margin-top:8px"><button type="button" id="p3pe-resume" style="display:none"></button></div>';
     wrap.insertBefore(card, wrap.firstChild);
-    card.querySelectorAll('[data-m]').forEach(function (b) {
-      b.onclick = function () {
-        var mi = Number(b.getAttribute('data-m'));
-        var sv = null;
-        try { sv = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { }
-        var cont = !!(sv && sv.mi === mi && !sv.graded);
-        start(mi, !cont);
-      };
-    });
+    bindCard(card);
     paintCard(card);
   }
 
