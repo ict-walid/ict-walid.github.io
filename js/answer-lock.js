@@ -116,7 +116,7 @@ document.addEventListener('click', function (ev) {
       if (gm) {
         if (gm.dataset.ictBase === undefined) gm.dataset.ictBase = gm.textContent;
         gm.textContent = missList.length > 0
-          ? ('فاضل ' + missList.length + ' سؤال — أرقامهم: ' + missList.join('، ') + '. كل سؤال مقالي لازم ١٠ كلمات حقيقية على الأقل.')
+          ? ('فاضل ' + missList.length + ' سؤال — أرقامهم: ' + missList.join('، ') + '. كل سؤال مقالي لازم ١٠ كلمات حقيقية مختلفة على الأقل — من غير تكرار لنفس الجملة أو كلام حشو.')
           : gm.dataset.ictBase;
       }
     }
