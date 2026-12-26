@@ -721,11 +721,14 @@
       if (noSavedAnswers) {
         head += srvChip + chip('الإجابات مش محفوظة', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200');
       } else {
-      head += chip('الدرجة: ' + rep.total + ' / 50', 'bg-blue-100 text-blue-900') +
+      /* الدرجة المعتمدة هي درجة السيرفر (اللي في جدول الدرجات). حساب اللوحة للعرض بس. */
+      head += (srvU0
+          ? chip('الدرجة المعتمدة (السيرفر): ' + (Math.round(Number(srvU0.s) * 10) / 10) + ' / ' + (Number(srvU0.t) || 50), 'bg-emerald-100 text-emerald-900')
+          : chip('الدرجة: ' + rep.total + ' / 50 — حساب اللوحة (للعرض فقط)', 'bg-blue-100 text-blue-900')) +
         chip('درجة الاختياري: ' + rep.mcqRight + ' من ' + rep.mt, 'bg-blue-100 text-blue-900') +
         chip('موضوعي ' + rep.mcqRight + '/' + rep.mt + ' (' + rep.mcqMarks + '/25)', 'bg-teal-100 text-teal-900') +
-        chip('مقالي ' + rep.essayMarks + '/25', 'bg-teal-100 text-teal-900');
-      if (rep.stored && (Math.abs(rep.stored.s - rep.total) > 0.01)) head += chip('⚠ المسجلة ' + rep.stored.s + '/' + rep.stored.n + ' — المحسوبة ' + rep.total + '/50', 'bg-rose-100 text-rose-900');
+        chip('مقالي ' + rep.essayMarks + '/25 — حساب اللوحة', 'bg-teal-100 text-teal-900');
+      if (srvU0 && Math.abs(Number(srvU0.s) - rep.total) > 0.01) head += chip('⚠ فرق: السيرفر ' + (Math.round(Number(srvU0.s) * 10) / 10) + ' / ' + (Number(srvU0.t) || 50) + ' — حساب اللوحة ' + rep.total + '/50 (للعرض فقط)', 'bg-rose-100 text-rose-900');
       }
     } else {
       head += rep.storedPct !== null ? chip('درجة السيرفر: ' + rep.storedCount + ' / ' + rep.n + ' (' + rep.storedPct + '٪)', 'bg-blue-100 text-blue-900') : chip('درجة السيرفر غير متاحة', 'bg-slate-200 text-slate-700');
