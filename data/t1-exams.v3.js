@@ -230,7 +230,7 @@ function t1MarkMissing(u, list) {
       var tag = document.createElement('div');
       tag.className = 't1-miss-tag';
       tag.style.cssText = 'margin-top:8px;font-weight:800;font-size:12px;color:#b91c1c';
-      tag.textContent = it.type === 'essay' ? ('ناقص — س' + num + ': اكتب 10 كلمات حقيقية على الأقل') : ('ناقص — س' + num + ': اختر إجابة');
+      tag.textContent = it.type === 'essay' ? ('ناقص — س' + num + ': اكتب 10 كلمات مختلفة على الأقل من غير تكرار') : ('ناقص — س' + num + ': اختر إجابة');
       card.appendChild(tag);
     }
   });
@@ -501,7 +501,7 @@ async function examFinish(u, force) {
   }
   if (gmissList.length > 0) {
     var gm = document.getElementById('ex-finish-msg-' + u);
-    if (gm) gm.textContent = 'مش هينفع تسلّم: فاضل ' + gmissList.length + ' سؤال — أرقامهم: ' + gmissList.join('، ') + '. كل سؤال مقالي لازم 10 كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).';
+    if (gm) gm.textContent = 'مش هينفع تسلّم: فاضل ' + gmissList.length + ' سؤال — أرقامهم: ' + gmissList.join('، ') + '. كل سؤال مقالي لازم 10 كلمات حقيقية مختلفة على الأقل — من غير تكرار لنفس الجملة أو كلام حشو.';
     try { t1MarkMissing(u, gmissList); } catch (eM) {}
     return;
   }
@@ -565,7 +565,7 @@ async function examFinish(u, force) {
     if (box) {
       box.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 space-y-1';
       box.innerHTML = '<div class="text-base font-extrabold">مش هينفع تسلّم: فاضل ' + _mList.length + ' سؤال — أرقامهم: ' + _mList.join('، ') + '.</div>'
-        + '<div class="text-sm font-bold">كل سؤال مقالي لازم 10 كلمات حقيقية على الأقل (مش رموز ولا أرقام ولا كلمة مكررة).</div>';
+        + '<div class="text-sm font-bold">كل سؤال مقالي لازم 10 كلمات حقيقية مختلفة على الأقل — من غير تكرار لنفس الجملة أو كلام حشو.</div>';
     }
     try { t1MarkMissing(u, _mList); } catch (eM2) {}
     var gm2 = document.getElementById('ex-finish-msg-' + u);
