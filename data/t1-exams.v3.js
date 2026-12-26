@@ -508,7 +508,7 @@ async function examFinish(u, force) {
   /* force = التسليم بعد تأكيد داخل الصفحة (مش confirm بتاع المتصفح: ساعات بيتلغي بصمت) */
   if (!force) { t1FinishAsk(u); return; }
   var box = document.getElementById('exam-result');
-  var picks = {}, texts = {}, i;
+  var picks = {}, texts = {}, qs = {}, i;
   for (i = 0; i < ex.list.length; i++) {
     var it = ex.list[i];
     if (it.type === 'mcq') { if (ex.picks && ex.picks[i] !== undefined) picks[i] = ex.picks[i]; }
@@ -516,6 +516,7 @@ async function examFinish(u, force) {
       var ta = document.getElementById(it.id + '-ta');
       var v = ta ? String(ta.value || '') : String((ex.ans && ex.ans[i]) || '');
       if (v.trim()) texts[i] = v;
+      try { qs[i] = String((it.x && (it.x.q || it.x.stem || it.x.question)) || '').slice(0, 300); } catch (eQ) { }
     }
   }
   if (box) {
@@ -524,7 +525,7 @@ async function examFinish(u, force) {
     box.innerHTML = '<div class="text-base font-extrabold">⏳ جاري التصحيح...</div>';
     box.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
-  var askExam = function () { return window.aSrv('exam2', { u: String(u), picks: picks, texts: texts }); };
+  var askExam = function () { return window.aSrv('exam2', { u: String(u), picks: picks, texts: texts, qs: qs }); };
   var d = null;
   try { d = await askExam(); } catch (e1) { d = null; }
   /* «خلّصت المحاولات» رد نهائي من السيرفر، مش خطأ شبكة — يتعرض على طول قبل أي إعادة محاولة،
