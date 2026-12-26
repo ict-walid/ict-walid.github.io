@@ -11,7 +11,7 @@
   if (window.__p3PredLoaded) return;
   window.__p3PredLoaded = true;
 
-  var MINS = 45, Q_MARK = 1, N_Q = 15;
+  var MINS = 45, Q_MARK = 1, N_Q = 15, TIMED = false;
   /* كل نموذج: ترتيب أسئلة الورق — [نوع, درس, فهرس السؤال جوه الدرس (يبدأ من صفر)] */
   var MODELS = [
     { n: 1, qs: [["mcq","u1l1",1], ["mcq","u1l2",2], ["mcq","u1l3",11], ["mcq","u1l4",5], ["mcq","u1l5",3], ["essay","u1l1",0], ["essay","u1l2",0], ["essay","u1l2",4], ["essay","u1l2",7], ["essay","u1l2",10], ["essay","u1l4",0], ["essay","u1l4",2], ["essay","u1l5",0], ["essay","u1l5",2], ["essay","u1l5",4]] },
@@ -201,7 +201,7 @@
     });
     S.model = sv.mi; S.items = items; S.picks = sv.picks || {}; S.texts = sv.texts || {};
     S.graded = sv.graded || null; S.open = true;
-    S.deadline = Number(sv.dl) || (Date.now() + MINS * 60000); S.expired = false;
+    S.deadline = 0; S.expired = false;
     return true;
   }
   function start(mi, fresh) {
@@ -211,7 +211,7 @@
       S.model = mi;
       S.items = buildPaper(mi);
       S.picks = {}; S.texts = {}; S.graded = null; S.open = true;
-      S.deadline = Date.now() + MINS * 60000; S.expired = false;
+      S.deadline = 0; S.expired = false;
       saveLocal(); render();
     });
   }
@@ -338,7 +338,7 @@
     var btns = '';
     for (var i = 0; i < MODELS.length; i++) btns += '<button type="button" data-m="' + i + '">نموذج ' + n2a(i + 1) + '</button>';
     card.innerHTML = '<h3>📄 توقعات آخر العام — النماذج 1-5 (الوحدة الأولى)</h3>' +
-      '<p>خمس نماذج جاهزة (مش عشوائية): كل نموذج 15 سؤال — 5 اختيار من متعدد (س1-س5) + 10 مقالي (س6-س15) — في 45 دقيقة، الدرجة من 15، وبيتصحح فورًا وبيوريك الإجابات الصح والنموذجية.</p>' +
+      '<p>خمس نماذج جاهزة (مش عشوائية): كل نموذج 15 سؤال — 5 اختيار من متعدد (س1-س5) + 10 مقالي (س6-س15) — من غير مؤقت، الدرجة من 15، وبيتصحح فورًا وبيوريك الإجابات الصح والنموذجية.</p>' +
       '<div class="row">' + btns + '</div>' +
       '<div class="row" style="margin-top:8px"><button type="button" id="p3pe-resume" style="display:none"></button></div>';
     wrap.insertBefore(card, wrap.firstChild);
@@ -358,6 +358,7 @@
     var el = document.getElementById('p3pe-timer');
     if (!el) return;
     if (S.graded) { el.textContent = 'انتهى — النتيجة ظاهرة'; return; }
+    if (!TIMED) { el.textContent = 'بدون مؤقت'; return; }
     if (!S.deadline) return;
     var left = Math.max(0, Math.round((S.deadline - Date.now()) / 1000));
     var mm = Math.floor(left / 60), ss = left % 60;
