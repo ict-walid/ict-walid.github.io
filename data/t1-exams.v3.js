@@ -80,7 +80,10 @@ function t1ExamFromServer(u, d) {
 
 function t1ExamStart(u) {
   return window.aSrv('examstart2', { u: String(u) }).then(function (d) {
-    if (!d || !d.ok || !d.list || !d.list.length) return null;
+    if (!d || !d.ok || !d.list || !d.list.length) {
+      try { console.warn('[exam-gen] تعذّر تجهيز ورقة الامتحان', u, d ? (d.error || 'empty_list') : 'no_response'); } catch (e) { }
+      return null;
+    }
     return t1ExamFromServer(u, d);
   });
 }
@@ -644,13 +647,13 @@ function renderT1Exam(u) {
     if (!ex.pending && !ex.failed && typeof t1ExamStart === 'function') {
       ex.pending = true;
       t1ExamStart(u).then(function (got) {
-        if (got) window.__t1ex[u] = got; else { ex.pending = false; ex.failed = true; }
+        if (got) window.__t1ex[u] = got; else { ex.pending = false; ex.failed = true; try { console.warn('[exam-gen] ورقة الامتحان فشلت', u); } catch (e) { } }
         renderLessonExplorer();
       });
     }
     return `<div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
       <button onclick="t1ExamBack()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold">→ رجوع لاختيار الاختبار</button>
-      <div class="text-base font-extrabold text-slate-800 dark:text-slate-100">${ex.failed ? '⚠ مش قادر أجهّز الاختبار دلوقتي — اتأكد من النت وحاول تاني.' : '⏳ جاري تجهيز الاختبار...'}</div>
+      <div class="text-base font-extrabold text-slate-800 dark:text-slate-100">${ex.failed ? '⚠ الامتحان مش جاهز، حاول تاني بعد شوية.' : '⏳ جاري تجهيز الاختبار...'}</div>
       ${ex.failed ? `<button onclick="showT1Exam('${u}', true)" class="px-3.5 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">🔄 حاول تاني</button>` : ''}
     </div>`;
   }
