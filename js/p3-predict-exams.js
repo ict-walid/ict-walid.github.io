@@ -122,7 +122,7 @@
   function render2() {
     css();
     var o = document.getElementById('p3pe-overlay');
-    if (!o) { o = document.createElement('div'); o.id = 'p3pe-overlay'; document.body.appendChild(o); }
+    if (!o) { o = document.createElement('div'); o.id = 'p3pe-overlay'; (document.getElementById('p3') || document.body).appendChild(o); }
     try { o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483300;display:block;background:#f8fafc;overflow:auto;direction:rtl'; } catch (e0) { }
     var g = S.graded;
     var h = '<div class="hd"><b>📄 ' + title() + ' — تالتة إعدادي</b><span id="p3pe-timer" style="font-weight:900;font-size:12px;background:#0f766e;color:#fff;border-radius:999px;padding:4px 10px;margin-inline-start:auto"></span><button class="x" id="p3pe-close">✕ إغلاق</button></div><div class="wrap">';
