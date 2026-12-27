@@ -86,7 +86,7 @@
       '#p3pe-card .row{display:flex;flex-wrap:wrap;gap:8px}' +
       '#p3pe-card .row button{border:1px solid #0d9488;background:#f0fdfa;color:#0f766e;font-weight:800;font-size:13px;padding:9px 14px;border-radius:12px;cursor:pointer;font-family:Cairo,sans-serif}' +
       '#p3pe-card .row button.busy{background:#0d9488;color:#fff}' +
-      '#p3pe-overlay{position:fixed;inset:0;z-index:2147483200;background:#f8fafc;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
+      '#p3pe-overlay{position:fixed;inset:0;display:block!important;z-index:2147483300;background:#f8fafc;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
       '#p3pe-overlay .wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}' +
       '#p3pe-overlay .hd{position:sticky;top:0;background:#0f172a;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:0 0 14px 14px;z-index:5}' +
       '#p3pe-overlay .hd b{font-size:14px}' +
@@ -117,9 +117,13 @@
   function title() { return 'توقعات آخر العام — نموذج ' + n2a(S.model + 1); }
 
   function render() {
+    try { return render2(); } catch (eR) { try { alert('مشكلة في فتح النموذج — جرّب تحدّث الصفحة (اسحب لتحت).'); } catch (e2) { } }
+  }
+  function render2() {
     css();
     var o = document.getElementById('p3pe-overlay');
     if (!o) { o = document.createElement('div'); o.id = 'p3pe-overlay'; document.body.appendChild(o); }
+    try { o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483300;display:block;background:#f8fafc;overflow:auto;direction:rtl'; } catch (e0) { }
     var g = S.graded;
     var h = '<div class="hd"><b>📄 ' + title() + ' — تالتة إعدادي</b><span id="p3pe-timer" style="font-weight:900;font-size:12px;background:#0f766e;color:#fff;border-radius:999px;padding:4px 10px;margin-inline-start:auto"></span><button class="x" id="p3pe-close">✕ إغلاق</button></div><div class="wrap">';
     if (g) {
@@ -195,7 +199,7 @@
     var items = buildPaper(sv.mi);
     if (!items.length || items.length !== (sv.res || items.map(function () { return 1; })).length) { }
     var resBy = {};
-    (sv.res || []).forEach(function (r) { if (r && r.n !== undefined) resBy[r.n] = r; });
+    (Array.isArray(sv.res) ? sv.res : []).forEach(function (r) { if (r && r.n !== undefined) resBy[r.n] = r; });
     items.forEach(function (it) {
       var r0 = resBy[it.n];
       if (r0) { if (r0.right !== undefined) it.right = r0.right; if (r0.correct !== undefined) it.correct = r0.correct; }
