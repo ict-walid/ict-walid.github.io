@@ -141,6 +141,9 @@
         '<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px">امتحان تدريبي — مفيش درجة بتتحفظ على حسابك.</div></div>';
       h += '<div style="text-align:center;margin:10px 0"><button class="x" id="p3te-again" style="background:#0d9488;padding:10px 18px">🔄 امتحان جديد بأسئلة مختلفة</button></div>';
     }
+    if (!g && !S.deadline) {
+      h += '<div class="res" style="background:#0f766e"><div style="font-weight:800;font-size:14px">الورقة دي محفوظة — المؤقت لسه ما بدأش</div><div style="font-size:12px;color:#d1fae5;margin-top:4px">ساعة الامتحان بتبدأ لما تدوس الزرار</div><div style="margin-top:10px"><button id="p3te-go" style="border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-family:inherit;font-size:14px;background:#fff;color:#0f766e">▶ ابدأ الامتحان (المؤقت هيبدأ دلوقتي)</button></div></div>';
+    }
     S.items.forEach(function (it) {
       h += '<div class="q"><div class="qn">س' + n2a(it.n) + ' • ' + (it.kind === 'mcq' ? 'اختيار من متعدد' : 'مقالي') + '</div>' +
         '<div class="qt">' + esc(it.q.q || '') + '</div>';
@@ -179,6 +182,8 @@
     var cl = document.getElementById('p3te-close'); if (cl) cl.onclick = close;
     var ag = document.getElementById('p3te-again'); if (ag) ag.onclick = function () { start(true); };
     var sub = document.getElementById('p3te-sub'); if (sub) sub.onclick = submit;
+    var goB = document.getElementById('p3te-go');
+    if (goB) goB.onclick = function () { S.deadline = Date.now() + MINS * 60000; S.expired = false; saveLocal(); render(); };
     o.querySelectorAll('[data-pick]').forEach(function (b) {
       b.onclick = function () {
         if (S.graded) return;
@@ -230,7 +235,8 @@
     }
     S.items = items; S.picks = sv.picks || {}; S.texts = sv.texts || {};
     S.graded = sv.graded || null; S.open = true;
-    S.deadline = Number(sv.dl) || (Date.now() + MINS * 60000); S.expired = false;
+    var dl0 = Number(sv.dl) || 0; if (dl0 && dl0 <= Date.now()) dl0 = 0;
+    S.deadline = dl0; S.expired = false;
     return true;
   }
   function start(fresh) {
