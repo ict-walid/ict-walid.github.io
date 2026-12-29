@@ -1,4 +1,4 @@
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "./firebase/firebase-app.js";
     /*
        تهيئة Firebase — حسابات الطلاب ودرجاتهم
        ======================================================================
@@ -11,8 +11,8 @@
        • لو المشروع اتغيّر يوم من الأيام، بدّل القيم دي كلها من Firebase Console
          (Project settings ← Your apps ← SDK setup).
      */
-    import { getAuth, initializeAuth, browserSessionPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch, updateDoc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, initializeAuth, browserSessionPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "./firebase/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch, updateDoc, increment, runTransaction } from "./firebase/firebase-firestore.js";
 
     /**
      * [مكان الربط المخصص للمعلم - Mr/Walid Mahmoud]
