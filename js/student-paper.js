@@ -314,10 +314,18 @@
     });
   }
 
+  /* «بيتحمّل…» بدل «مفيش طلاب» لحد ما سجل الطلاب يوصل — عرض بس، مفيش أي منطق */
+  function studentsLoading() {
+    try {
+      if (Object.keys(studentsRegistry || {}).length) return false;
+      return !teacherUnsubscribe;
+    } catch (e) { return false; }
+  }
+
   /* ---------- الواجهة ---------- */
   function studentOptions() {
     var list = students();
-    if (!list.length) return '<option value="">مفيش طلاب مسجلين</option>';
+    if (!list.length) return '<option value="">' + (studentsLoading() ? 'بيتحمّل…' : 'مفيش طلاب مسجلين') + '</option>';
     return '<option value="">— اختار الطالب —</option>' + list.map(function (s) {
       return '<option value="' + esc(s.uid) + '"' + (String(S.uid) === String(s.uid) ? ' selected' : '') + '>' + esc(s.fullName || s.username) + '</option>';
     }).join('');

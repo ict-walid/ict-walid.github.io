@@ -168,6 +168,14 @@
     return out;
   }
 
+  /* «بيتحمّل…» بدل «مفيش طلاب» لحد ما سجل الطلاب يوصل — عرض بس، مفيش أي منطق */
+  function studentsLoading() {
+    try {
+      if (Object.keys(studentsRegistry || {}).length) return false;
+      return !teacherUnsubscribe;
+    } catch (e) { return false; }
+  }
+
   function chip(txt, cls) { return '<span class="px-2 py-0.5 rounded-lg text-xs font-bold ' + cls + '">' + txt + '</span>'; }
 
   function cardHtml() {
@@ -176,7 +184,7 @@
     var h = '<h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🩺 مين محتاج متابعة</h3>';
     h += '<div class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">الطلاب اللي محتاجين وقفة: اللي بقالهم ' + latn(ABSENT_DAYS) + ' يوم من غير أي نشاط، أو درجاتهم نازلة ' + latn(DROP_POINTS) + ' نقطة أو أكتر في آخر امتحان. بيتحدّث لوحده كل شوية.</div>';
     if (D.err === 'net') h += '<div class="rounded-xl p-3 text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300">مش قادر أوصل للسيرفر دلوقتي — اللي تحت من آخر قراءة ناجحة.</div>';
-    if (!n) { h += '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">مفيش طلاب مسجلين لسه.</div>'; return h; }
+    if (!n) { h += '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">' + (studentsLoading() ? 'بيتحمّل…' : 'مفيش طلاب مسجلين لسه.') + '</div>'; return h; }
     if (!rows.length) {
       h += '<div class="rounded-xl p-3 border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">كل الطلاب تمام ✅ مفيش حد غايب أسبوعين ولا حد درجاته نازلة.</div>';
     } else {
