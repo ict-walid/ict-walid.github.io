@@ -180,7 +180,7 @@
     function load() {
       if (window.cloudStore && window.cloudStore.ready) return;
       tries++;
-      var src = './js/firebase-init.js?v=10&r=' + tries;
+      var src = './js/firebase-init.js?v=11&r=' + tries;
       try { import(src).catch(retry); } catch (e) { retry(e); }
     }
     window.__cloudRetry = load;
