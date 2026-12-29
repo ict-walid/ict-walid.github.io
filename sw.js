@@ -6,13 +6,30 @@
    • ملفات الموقع (كود/تنسيق/خطوط/صور): بتفتح من الكاش فورًا وبتتحدّث في
      الخلفية. أرقام ?v= بتتغيّر مع كل تحديث، فالملف الجديد ليه لينك جديد
      ومش بيتلخبط مع القديم.
+   • الملفات الحرجة (الكود الأساسي + Firebase SDK) بتتخزن مقدمًا وقت تثبيت
+     الـSW، عشان التطبيق المثبت يفتح على شبكة ضعيفة من غير ما يستنى النت.
    • طلبات السيرفر (Firebase / سكربت التصحيح) مش بتتخزن خالص — بيانات
      الطلاب لازم تفضل حيّة.
    • رقم الكاش (CACHE) بيتغيّر مع كل نسخة، والقديم بيتشال لوحده عند التنشيط،
      فمفيش ملفات قديمة بتفضل عالقة.
    ===================================================================== */
-var CACHE = 'ict-wal-478';
-var SHELL = ['/', '/index.html', '/img/logo.webp', '/img/logo.png', '/css/fonts.css?v=1', '/css/tailwind.css?v=2', '/data/t1-questions.js?v=4', '/data/prep3-data.js?v=24', '/site.webmanifest'];
+var CACHE = 'ict-wal-479';
+var SHELL = [
+  '/', '/index.html',
+  '/img/logo.webp', '/img/logo.png',
+  '/css/fonts.css?v=1', '/css/tailwind.css?v=2',
+  '/data/t1-questions.js?v=4', '/data/prep3-data.js?v=24',
+  '/site.webmanifest',
+  /* الكود الأساسي — لازم يتخزن مقدمًا عشان التطبيق المثبت يفتح على شبكة ضعيفة */
+  '/js/theme-init.js?v=3',
+  '/js/app.v7.js?v=86',
+  '/js/server-config.js?v=11',
+  '/js/srv-rate.js?v=2',
+  '/js/firebase-init.js?v=11',
+  '/js/firebase/firebase-app.js',
+  '/js/firebase/firebase-auth.js',
+  '/js/firebase/firebase-firestore.js'
+];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -43,6 +60,27 @@ function sameOrigin(u) {
   try { return new URL(u, self.location.origin).origin === self.location.origin; } catch (e) { return false; }
 }
 
+/* مفتاح الكاش: بنتجاهل معامل r (بيتغيّر مع كل محاولة تحميل) عشان الكاش يلاقي الملف */
+function cacheKey(req) {
+  try {
+    var u = new URL(req.url);
+    if (u.searchParams.has('r')) {
+      u.searchParams.delete('r');
+      return new Request(u.toString(), { mode: 'same-origin' });
+    }
+  } catch (e) { }
+  return req;
+}
+
+function matchAny(req) {
+  var k = cacheKey(req);
+  return caches.match(k).then(function (hit) {
+    if (hit) return hit;
+    if (k !== req) return caches.match(req);
+    return null;
+  });
+}
+
 /* الصفحة: نت الأول بمهلة قصيرة، وبعدها الكاش */
 function pageFromNetwork(req) {
   return new Promise(function (resolve, reject) {
@@ -53,7 +91,10 @@ function pageFromNetwork(req) {
       done = true; clearTimeout(t);
       if (res && res.ok) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('/index.html', copy.clone()).catch(function () { }); });
+        caches.open(CACHE).then(function (c) {
+          c.put('/index.html', copy.clone()).catch(function () { });
+          c.put(req, copy).catch(function () { });
+        });
       }
       resolve(res);
     }).catch(function (err) { if (!done) { done = true; clearTimeout(t); reject(err); } });
@@ -77,11 +118,11 @@ self.addEventListener('fetch', function (e) {
   }
   /* الملفات: كاش فوري + تحديث في الخلفية */
   e.respondWith(
-    caches.match(req).then(function (hit) {
+    matchAny(req).then(function (hit) {
       var net = fetch(req).then(function (res) {
         if (res && res.ok && res.type === 'basic') {
           var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy).catch(function () { }); });
+          caches.open(CACHE).then(function (c) { c.put(cacheKey(req), copy).catch(function () { }); });
         }
         return res;
       }).catch(function () { return hit; });
