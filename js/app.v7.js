@@ -1333,10 +1333,13 @@
           examCorrectCount: null,
           regCode: code,
           track: isPrep3 ? 'p3' : 't2',
+          createdAt: Date.now(),
+          createdAtSrc: 'exact',
           updatedAt: Date.now()
         };
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
         await cs.setDoc(docRef, newStudent);
+        try { if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'password' }); } catch (eG) { }
         if (!isPrep3) { await consumeRegCodeWithRetry(cs, codeRef, code); }
         const wrap = document.getElementById('fix-code-wrap');
         say('تم — ملفك اكتمل، جاري فتح المنصة…', true); if (wrap) wrap.remove();
@@ -1543,6 +1546,8 @@
         examCorrectCount: null,
         regCode: regCode,
         track: isPrep3 ? 'p3' : 't2',
+        createdAt: Date.now(),
+        createdAtSrc: 'exact',
         updatedAt: Date.now()
       };
 
@@ -1580,7 +1585,8 @@
         var wroteStudent = false;
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
         const codeRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', regCode);
-        await cs.setDoc(docRef, newStudent); var chkDoc = await cs.getDoc(docRef); if (!chkDoc || !chkDoc.exists()) { var eMiss = new Error('student-record-missing'); eMiss.code = 'student-record-missing'; throw eMiss; } wroteStudent = true; try { if (window.__regWatch) clearTimeout(window.__regWatch); window.__regWatch = setTimeout(function () { showAuthFeedback('التسجيل بياخد وقت أطول من المعتاد بسبب الاتصال. لو ما كملش، اضغط «تسجيل» تاني بنفس البيانات وهيتم تكميل التسجيل من غير ما تبدأ من الأول.'); }, 20000); } catch (eW) {}
+        await cs.setDoc(docRef, newStudent); var chkDoc = await cs.getDoc(docRef); if (!chkDoc || !chkDoc.exists()) { var eMiss = new Error('student-record-missing'); eMiss.code = 'student-record-missing'; throw eMiss; } wroteStudent = true;
+        try { if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'password' }); } catch (eG) { } try { if (window.__regWatch) clearTimeout(window.__regWatch); window.__regWatch = setTimeout(function () { showAuthFeedback('التسجيل بياخد وقت أطول من المعتاد بسبب الاتصال. لو ما كملش، اضغط «تسجيل» تاني بنفس البيانات وهيتم تكميل التسجيل من غير ما تبدأ من الأول.'); }, 20000); } catch (eW) {}
         if (!isPrep3) { await consumeRegCodeWithRetry(cs, codeRef, regCode); }
         /* السجل اتأكد على السيرفر قبل استهلاك الكود */
         codeClear(); try { if (window.__regWatch) { clearTimeout(window.__regWatch); window.__regWatch = null; } } catch (eC) {}
