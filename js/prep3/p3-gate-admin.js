@@ -10,7 +10,7 @@
   var P = 'artifacts/ict-mr-walid-app/public/data/p3keys';
   var LEADS = 'artifacts/ict-mr-walid-app/public/data/leads9';
   var STUDENTS = 'artifacts/ict-mr-walid-app/public/data/students';
-  var V = '11.6.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+  var B = '../firebase/';
   var F = null, row = null, card = null, leadsCard = null, open = true;
   /* وضع السكربت: الأكواد وحالة الفتح بقت في السكربت، مش في Firestore */
   var SCRIPT = (window.SERVER_URL || '').replace(/\/+$/, '');
