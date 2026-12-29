@@ -31,6 +31,16 @@
          */
         navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
           try { reg.update(); } catch (e) { }
+          /* فحص دوري للتحديث: التطبيق المثبت ممكن يفضل مفتوح أيام، ولازم يلقط النسخة الجديدة */
+          try {
+            if (window.__swUpdTimer) clearInterval(window.__swUpdTimer);
+            window.__swUpdTimer = setInterval(function () {
+              try { if (!document.hidden) reg.update(); } catch (e) { }
+            }, 15 * 60 * 1000);
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden) { try { reg.update(); } catch (e) { } }
+            });
+          } catch (e) { }
         }).catch(function () { });
       } catch (e) { }
     }, 1200);
