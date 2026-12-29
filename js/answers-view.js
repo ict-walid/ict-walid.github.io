@@ -460,7 +460,7 @@
     var pw = (document.querySelector('[data-av-pw]') || {}).value || '';
     if (!pw) { AUTH.err = 'اكتب كلمة المرور'; render(); return; }
     AUTH.busy = true; AUTH.err = '';
-    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js').then(function (A) {
+    import('./firebase/firebase-auth.js').then(function (A) {
       return A.signInWithEmailAndPassword(c.auth, String(em).trim(), pw);
     }).then(function () {
       AUTH.busy = false; AUTH.err = ''; S.cache = {}; render();
