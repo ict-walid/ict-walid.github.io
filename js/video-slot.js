@@ -1,4 +1,4 @@
-/* video-slot.js v5 (فيديوهين لكل درس: شرح المنصة + شرح المعلم، الترم الأول والتاني) - v3 - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
+/* video-slot.js v6 (فيديوهين لكل درس: فيديو الشرح + فيديو تاني تحته بنفس الشكل) - فيديو شرح بعد ملف كل درس، محمي (بعد تسجيل الدخول فقط).
    الفيديو بيتخزن في Firestore قطع قطع (نفس طريقة ملفات PDF) في artifacts/<app>/public/data/lessonFiles.
    الرفع للمعلم فقط (من لوحة المعلم)، والقراءة للطلاب المسجلين والمعلم فقط (حسب القواعد الحالية). */
 (function () {
@@ -106,10 +106,13 @@
   function makeCard(key, second) {
     var info = manifest[key];
     var card = document.createElement('div');
-    card.className = 'vs-card rounded-2xl p-4 sm:p-5 space-y-3 border ' + (second ? 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-300 dark:border-teal-700' : 'bg-violet-50/70 dark:bg-violet-950/30 border-violet-300 dark:border-violet-700');
+    card.className = 'vs-card rounded-2xl p-4 sm:p-5 space-y-3 border bg-violet-50/70 dark:bg-violet-950/30 border-violet-300 dark:border-violet-700';
     card.setAttribute('data-key', key);
+    /* عنوان الفيديو: لو المعلم كتب عنوان في خانة الرفع، هو اللي يظهر. وإلا الافتراضي. */
+    var ttl = String((info && info.title) || '').replace(/^\s+|\s+$/g, '');
+    if (!ttl) ttl = second ? '👨‍🏫 فيديو شرح المعلم' : '🎬 فيديو شرح الدرس';
     card.innerHTML =
-      '<div class="vs-title text-sm sm:text-base font-extrabold ' + (second ? 'text-teal-900 dark:text-teal-300' : 'text-violet-900 dark:text-violet-300') + '">' + (second ? '👨‍🏫 فيديو شرح المعلم' : '🎬 فيديو شرح الدرس') + '</div>' +
+      '<div class="vs-title text-sm sm:text-base font-extrabold text-violet-900 dark:text-violet-300">' + esc(ttl) + '</div>' +
       '<div id="vs-box" class="space-y-2"></div>';
     card.querySelector('#vs-box').innerHTML = playHtml(info);
     /* زرار الحذف للمعلم الحقيقي بس — مش للطالب ومش للمعاينة.
@@ -249,6 +252,7 @@
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
       '<select id="vs-sel" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs sm:text-sm font-bold">' + lessonOptions() + '</select>' +
       '<input id="vs-file" type="file" accept="video/mp4,video/*" class="w-full text-xs sm:text-sm text-slate-700 dark:text-slate-200 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:font-bold">' +
+      '<input id="vs-title" type="text" placeholder="عنوان الفيديو (اختياري) — بيظهر للطالب فوق الفيديو" class="sm:col-span-2 w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs sm:text-sm font-bold">' +
       '</div>' +
       '<div class="flex flex-col sm:flex-row gap-2">' +
       '<button type="button" id="vs-go" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition">⬆️ رفع الفيديو</button>' +
@@ -257,8 +261,9 @@
       '<div id="vs-msg" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200"></div>';
     if (sg) sg.insertAdjacentElement('afterend', card); else anchor.parentElement.insertBefore(card, anchor);
     card.querySelector('#vs-go').addEventListener('click', upload);
+    syncTitle();
     card.querySelector('#vs-del').addEventListener('click', function () { del(card.querySelector('#vs-sel').value); });
-    card.querySelector('#vs-sel').addEventListener('change', updateDelBtn);
+    card.querySelector('#vs-sel').addEventListener('change', function () { updateDelBtn(); syncTitle(); });
     updateDelBtn();
   }
 
@@ -312,7 +317,11 @@
       return next().then(function () { return probeDur(f); }).then(function (dur) {
         return c.getDoc(ref(MANIFEST_ID)).then(function (s) {
           var v = (s.exists() && s.data().v) || {};
-          v[lid] = { n: n, size: u8.length, mime: mime, dur: dur, t: Date.now() };
+          var ent = { n: n, size: u8.length, mime: mime, dur: dur, t: Date.now() };
+          var tb = document.getElementById('vs-title');
+          var ttl = tb ? String(tb.value || '').replace(/^\s+|\s+$/g, '') : '';
+          if (ttl) ent.title = ttl;
+          v[lid] = ent;
           return c.setDoc(ref(MANIFEST_ID), { v: v }).then(function () { manifest = v; });
         });
       }).then(function () {
@@ -328,6 +337,13 @@
   }
 
   /* ---------- حذف فيديو (للمعلم فقط) ---------- */
+  /* خانة العنوان بتتملى بعنوان الفيديو الموجود للدرس المختار (لو فيه). */
+  function syncTitle() {
+    var i = document.getElementById('vs-title'), o = document.getElementById('vs-sel');
+    if (!i || !o) return;
+    var info = (manifest && manifest[o.value]) || {};
+    i.value = info.title || '';
+  }
   function updateDelBtn() {
     var b = document.getElementById('vs-del'), o = document.getElementById('vs-sel');
     if (!b || !o) return;
