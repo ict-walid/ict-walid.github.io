@@ -13,7 +13,7 @@
    • رقم الكاش (CACHE) بيتغيّر مع كل نسخة، والقديم بيتشال لوحده عند التنشيط،
      فمفيش ملفات قديمة بتفضل عالقة.
    ===================================================================== */
-var CACHE = 'ict-wal-479';
+var CACHE = 'ict-wal-481';
 var SHELL = [
   '/', '/index.html',
   '/img/logo.webp', '/img/logo.png',
@@ -28,7 +28,8 @@ var SHELL = [
   '/js/firebase-init.js?v=11',
   '/js/firebase/firebase-app.js',
   '/js/firebase/firebase-auth.js',
-  '/js/firebase/firebase-firestore.js'
+  '/js/firebase/firebase-firestore.js',
+  '/js/video-slot.js?v=14'
 ];
 
 self.addEventListener('install', function (e) {
