@@ -118,9 +118,10 @@
 
   function tell() {
     try {
-      if (typeof showAuthFeedback === 'function') { showAuthFeedback('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); return; }
+      if (typeof showAuthFeedback === 'function') { showAuthFeedback('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); }
     } catch (e) { }
     try { alert('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); } catch (e2) { }
+    try { setTimeout(function () { location.reload(); }, 400); } catch (e3) { }
   }
   async function kick() {
     try { await cs().signOut(cs().auth); } catch (e) { }
