@@ -72,3 +72,88 @@
   }
   boot();
 })();
+
+
+/* إيقاف مؤقت لحساب طالب — المعلم يوقف دخول الطالب من غير ما يمسح بياناته أو درجاته.
+   العلامة بتتكتب في مستند الإعدادات (settings/terms) باسم susp_<uid> = true،
+   و«تفعيل» بيخليها false (قابلة للترجيع في أي وقت).
+   الطلاب بيقروا المستند ده بس مش بيكتبوه (نفس قاعدة del_) — فمحدش يشيل الإيقاف بنفسه. */
+(function () {
+  'use strict';
+  if (window.__ictSuspLoaded) return;
+  window.__ictSuspLoaded = true;
+
+  var CACHE = {}, READY = false, LAST = 0, BUSY = false;
+
+  function cs() { return window.cloudStore; }
+  function ok() { var c = cs(); return !!(c && c.ready && c.db && c.doc); }
+  function termsRef() { var c = cs(); return c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'settings', 'terms'); }
+
+  /* حالة الطلب من الكاش اللي اللوحة بتقراه */
+  window.ictSuspIs = function (uid) { return !!CACHE[String(uid || '')]; };
+
+  async function load() {
+    if (!ok() || BUSY) return;
+    BUSY = true;
+    try {
+      var s = await cs().getDoc(termsRef());
+      var d = (s && s.exists()) ? (s.data() || {}) : {};
+      var next = {};
+      Object.keys(d).forEach(function (k) {
+        if (k.indexOf('susp_') === 0 && d[k] === true) next[k.slice(5)] = true;
+      });
+      try {
+        var m = d.susp || {};
+        Object.keys(m).forEach(function (k) { if (m[k] === true) next[k] = true; });
+      } catch (e2) { }
+      CACHE = next; READY = true; LAST = Date.now();
+      try { if (typeof renderTeacherDashboard === 'function') renderTeacherDashboard(); } catch (e3) { }
+    } catch (e) { } finally { BUSY = false; }
+  }
+
+  function tell() {
+    try {
+      if (typeof showAuthFeedback === 'function') { showAuthFeedback('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); return; }
+    } catch (e) { }
+    try { alert('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); } catch (e2) { }
+  }
+  async function kick() {
+    try { await cs().signOut(cs().auth); } catch (e) { }
+    tell();
+  }
+  async function checkUser(user) {
+    if (!user) return;
+    var email = String(user.email || '').toLowerCase();
+    if (email === 'teacher@ict-walid.app') return;
+    if (!READY || Date.now() - LAST > 120000) await load();
+    if (window.ictSuspIs(user.uid)) await kick();
+  }
+
+  /* بيستخدمه زرار «إيقاف مؤقت / تفعيل» في لوحة المعلم */
+  window.ictSuspendToggle = async function (uid) {
+    uid = String(uid || '');
+    if (!uid) return;
+    if (!ok()) { alert('الاتصال بالسحابة مش جاهز. حدّث الصفحة وجرب تاني.'); return; }
+    var on = !window.ictSuspIs(uid);
+    var payload = {};
+    payload['susp_' + uid] = on;
+    try { await cs().updateDoc(termsRef(), payload); }
+    catch (e) { alert('تعذر تغيير حالة الحساب. تأكد من الاتصال وحاول تاني.'); return; }
+    if (on) CACHE[uid] = true; else delete CACHE[uid];
+    try { if (typeof renderTeacherDashboard === 'function') renderTeacherDashboard(); } catch (e2) { }
+  };
+
+  function boot() {
+    var c = cs();
+    if (!c || !c.ready || !c.auth || !c.onAuthStateChanged) { setTimeout(boot, 700); return; }
+    load();
+    try { c.onAuthStateChanged(c.auth, function (u) { if (u) checkUser(u); }); } catch (e) { }
+    /* الطالب اللي جلسه مفتوحة: بنراجع كل 3 دقايق وعند الرجوع للتاب */
+    setInterval(function () { try { var cu = cs().auth && cs().auth.currentUser; if (cu) checkUser(cu); } catch (e) { } }, 180000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      try { var cu = cs().auth && cs().auth.currentUser; if (cu) checkUser(cu); } catch (e) { }
+    });
+  }
+  boot();
+})();
