@@ -183,7 +183,51 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
       x.onclick = function () { if (x.getAttribute('data-term') === '2') term2(); else home(); };
     });
   }
-  /* الترم التاني: إطار بس، مفيش محتوى. بيتفتح من لوحة المعلم */
+  /* ---- بوابة الترم التاني: اسم ثلاثي + كود من المعلم (مفتاح مستقل عن كود القسم) ---- */
+  function t2CodeGet() { try { return localStorage.getItem('p3t2code') || ''; } catch (e) { return ''; } }
+  function t2CodeSet(c) { try { localStorage.setItem('p3t2code', c); } catch (e) { } }
+  function t2CodeClear() { try { localStorage.removeItem('p3t2code'); } catch (e) { } }
+  /* نداء للسيرفر من غير ما نلمس كود القسم (p3code) */
+  function t2srv(action, payload) {
+    if (!SERVER) return Promise.resolve(null);
+    var body = { action: action };
+    if (payload) { for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k]; } }
+    body.dev = devId();
+    return tokP().then(function (tk) { if (tk) body.token = tk; return body; }).then(function (b) {
+      return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(b), redirect: 'follow' })
+        .then(function (r) { return r.json(); });
+    }).catch(function () { return null; });
+  }
+  function t2GateUI(b, r) {
+    b.innerHTML = '<div class="p3-box"><div class="p3-h">الترم التاني — تالتة إعدادي</div>' +
+      '<p style="font-weight:600;line-height:1.9">الترم التاني بيتفتح بكود من مستر وليد محمود. اكتب اسمك الثلاثي والكود اللي معاك.</p>' +
+      '<input id="p3t2name" class="p3-in" placeholder="الاسم الثلاثي" autocomplete="off" style="width:100%;margin-top:12px">' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><input id="p3t2codein" class="p3-in" placeholder="الكود" autocomplete="off" style="flex:1">' +
+      '<button class="p3-btn pri" id="p3t2go">فتح</button></div>' +
+      '<div id="p3t2msg" style="margin-top:10px;font-weight:700;color:#b91c1c"></div>' +
+      '<p style="margin-top:14px;font-size:13px;color:#64748b">لو معندكش كود، ابعت على واتساب: <a href="' + WA + '" target="_blank"><span dir="ltr">' + PHONE + '</span></a></p></div>';
+    var nm = b.querySelector('#p3t2name'), inp = b.querySelector('#p3t2codein'), msg = b.querySelector('#p3t2msg');
+    var go = function () {
+      var n = String(nm.value || '').replace(/\s+/g, ' ').trim();
+      var c = String(inp.value || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+      if (n.length < 6 || n.split(' ').length < 2) { msg.textContent = 'اكتب اسمك الثلاثي كامل.'; return; }
+      if (c.length < 4) { msg.textContent = 'اكتب الكود صح.'; return; }
+      msg.style.color = '#0f172a'; msg.textContent = 'بنراجع الكود…';
+      t2srv('t2code', { code: c, name: n }).then(function (d) {
+        if (!d) { msg.style.color = '#b91c1c'; msg.textContent = 'تعذر التحقق من الكود. جرب تاني.'; return; }
+        if (d.ok) { t2CodeSet(c); term2(); return; }
+        msg.style.color = '#b91c1c';
+        msg.textContent = d.reason === 'revoked' ? 'الكود ده ملغي. كلم مستر وليد.'
+          : d.reason === 'devices' ? 'الكود ده اتفتح على جهازين خلاص، ومينفعش يفتح على جهاز تالت. اطلب من مستر وليد كود جديد.'
+            : d.reason === 'rate' ? 'محاولات كتير. استنى شوية وجرب تاني.'
+              : d.reason === 'name' ? 'اكتب اسمك الثلاثي كامل.'
+                : 'الكود مش صح.';
+      });
+    };
+    b.querySelector('#p3t2go').onclick = go;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+  /* الترم التاني: بوابة كود، وبعدها المحتوى لما المعلم يفتحه */
   function term2() {
     curKey = '';
     var r = mount();
@@ -191,12 +235,21 @@ var IMG_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2Bq
     r.scrollTop = 0; wire(); wireTerms(r);
     term2Load().then(function (open) {
       var b = r.querySelector('#p3t2-body'); if (!b) return;
-      if (open) {
-        b.innerHTML = '<div class="p3-h">الترم التاني</div><p style="font-weight:600;line-height:1.9">لسه مفيش دروس مضافة للترم التاني. أول ما المذكرة تيجي هتلاقي الدروس هنا بنفس طريقة الترم الأول.</p>';
-      } else {
-        b.innerHTML = '<div style="text-align:center"><div style="font-size:44px">🔒</div><div class="p3-h">الترم التاني قريبًا</div><p style="font-weight:600;line-height:1.9">الترم التاني لسه مش مفتوح. هيتفتح لما المدرس يفتحه، وهتلاقيه هنا.</p></div>';
-      }
-      wireTerms(r);
+      var saved = t2CodeGet();
+      var showContent = function () {
+        var b2 = r.querySelector('#p3t2-body'); if (!b2) return;
+        if (open) {
+          b2.innerHTML = '<div class="p3-h">الترم التاني</div><p style="font-weight:600;line-height:1.9">لسه مفيش دروس مضافة للترم التاني. أول ما المذكرة تيجي هتلاقي الدروس هنا بنفس طريقة الترم الأول.</p>';
+        } else {
+          b2.innerHTML = '<div style="text-align:center"><div style="font-size:44px">🔒</div><div class="p3-h">الترم التاني قريبًا</div><p style="font-weight:600;line-height:1.9">الكود اتأكد ✓ — والترم التاني لسه مش مفتوح للطلاب. هيتفتح لما المدرس يفتحه.</p></div>';
+        }
+        wireTerms(r);
+      };
+      if (!saved) { t2GateUI(b, r); wireTerms(r); return; }
+      t2srv('t2check', { code: saved }).then(function (d) {
+        if (d && d.valid) { showContent(); return; }
+        t2CodeClear(); t2GateUI(r.querySelector('#p3t2-body') || b, r); wireTerms(r);
+      });
     });
   }
 
