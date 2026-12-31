@@ -83,7 +83,7 @@
   if (window.__ictSuspLoaded) return;
   window.__ictSuspLoaded = true;
 
-  var CACHE = {}, READY = false, LAST = 0, BUSY = false;
+  var CACHE = {}, READY = false, LAST = 0;
 
   function cs() { return window.cloudStore; }
   function ok() { var c = cs(); return !!(c && c.ready && c.db && c.doc); }
@@ -92,9 +92,11 @@
   /* حالة الطلب من الكاش اللي اللوحة بتقراه */
   window.ictSuspIs = function (uid) { return !!CACHE[String(uid || '')]; };
 
-  async function load() {
-    if (!ok() || BUSY) return;
-    BUSY = true;
+  var P = null;
+  function load() {
+    if (P) return P;
+    if (!ok()) return Promise.resolve();
+    P = (async function () {
     try {
       var s = await cs().getDoc(termsRef());
       var d = (s && s.exists()) ? (s.data() || {}) : {};
@@ -108,7 +110,10 @@
       } catch (e2) { }
       CACHE = next; READY = true; LAST = Date.now();
       try { if (typeof renderTeacherDashboard === 'function') renderTeacherDashboard(); } catch (e3) { }
-    } catch (e) { } finally { BUSY = false; }
+    } catch (e) { }
+    })();
+    P = P.then(function () { P = null; }, function () { P = null; });
+    return P;
   }
 
   function tell() {
