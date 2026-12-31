@@ -2104,9 +2104,15 @@
                 <span>الاختبار النهائي: <strong data-tdfin="${escapeHtml(st.uid || '')}">${finalGrade ? `${finalGrade.r}/${finalGrade.t} (${finalGrade.pct}%)` : '—'}</strong></span>
               </div>
             </div>
-            <button onclick="deleteStudentAccount('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold shrink-0 transition">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">⏸ موقوف</span>' : ''}
+              <button onclick="ictSuspendToggle('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} text-xs font-extrabold shrink-0 transition">
+                ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'تفعيل' : 'إيقاف مؤقت'}
+              </button>
+              <button onclick="deleteStudentAccount('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold shrink-0 transition">
                 حذف الحساب
               </button>
+            </div>
           </div>
         `;
       }).join('');
