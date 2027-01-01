@@ -8,6 +8,7 @@
   if (window.__ictAuditFixes) return;
   window.__ictAuditFixes = true;
   var TEACHER_KEYS = ["ict_mr_walid_students_v1", "sg_srv_cache_v1"];
+  var stamped = null;
   function isTeacherEmail(email) {
     var e = String(email || "").toLowerCase();
     return e.indexOf("teacher@") === 0 || e.indexOf("mr_walid") > -1 || e.indexOf("walid") === 0;
@@ -19,14 +20,20 @@
     }
   }
   function onUser(u) {
+    var uid = u && u.uid ? String(u.uid) : null;
+    if (uid === stamped) return;
+    stamped = uid;
     try { window.__ictMarks = { essay: {}, exam: {} }; } catch (e) { }
     if (u && !isTeacherEmail(u.email)) clearTeacherCaches();
   }
   function start() {
     var cs = window.cloudStore;
-    if (!cs || typeof cs.onAuthStateChanged !== "function") { setTimeout(start, 800); return; }
-    try { cs.onAuthStateChanged(onUser); } catch (e) { }
-    try { onUser(cs.auth && cs.auth.currentUser); } catch (e2) { }
+    if (!cs || !cs.auth) { setTimeout(start, 800); return; }
+    try { cs.onAuthStateChanged(cs.auth, onUser); } catch (e) { }
+    setInterval(function () {
+      try { var c = window.cloudStore; onUser(c && c.auth ? c.auth.currentUser : null); } catch (e2) { }
+    }, 1200);
+    try { onUser(cs.auth.currentUser); } catch (e3) { }
   }
   start();
 })();
