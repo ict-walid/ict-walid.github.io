@@ -172,7 +172,16 @@
       }
     } catch (e0) { }
     load();
-    try { c.onAuthStateChanged(c.auth, function (u) { if (u) checkUser(u); }); } catch (e) { }
+    try {
+      c.onAuthStateChanged(c.auth, function (u) {
+        if (u) { window.__ictSuspSawUser = true; checkUser(u); return; }
+        try {
+          var pw2 = document.getElementById('login-password');
+          var onLogin2 = !!(pw2 && pw2.offsetParent !== null);
+          if (window.__ictSuspSawUser && !onLogin2) { location.reload(); }
+        } catch (e4) { }
+      });
+    } catch (e) { }
     /* الطالب اللي جلسه مفتوحة: بنراجع كل 3 دقايق وعند الرجوع للتاب */
     setInterval(function () { try { var cu = cs().auth && cs().auth.currentUser; if (cu) checkUser(cu); } catch (e) { } }, 180000);
     document.addEventListener('visibilitychange', function () {
