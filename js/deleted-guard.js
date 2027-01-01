@@ -129,6 +129,15 @@
   }
   function tell(skipReload) {
     try { sessionStorage.setItem('ictSuspMsg', '1'); } catch (e0) { }
+    /* بانر واضح للطالب الموقوف */
+    try {
+      var bn = document.getElementById('ict-susp-banner');
+      if (!bn) {
+        bn = document.createElement('div'); bn.id = 'ict-susp-banner'; bn.dir = 'rtl';
+        bn.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:14px 16px;font:700 15px/1.6 system-ui,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+        bn.textContent = SMSG; document.body.appendChild(bn);
+      }
+    } catch (eB) { }
     showSuspMsg();
     try { alert(SMSG); } catch (e2) { }
     if (!skipReload) { try { setTimeout(function () { location.reload(); }, 600); } catch (e3) { } }
