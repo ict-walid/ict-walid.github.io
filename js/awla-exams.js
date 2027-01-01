@@ -247,7 +247,7 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
         '<div class="awla-card-top"><span class="awla-badge">' + num(i + 1) + '</span>' +
         '<h3>' + esc(m.name) + '</h3></div>' +
         '<div class="awla-meta"><span>📝 سؤالان</span><span>⏱️ ساعة</span><span>🎯 ' + num(MAX) + ' درجة</span></div>' +
-        (s ? '<div class="awla-done">درجتك المسجلة: <b>' + fmt(s.s) + ' / ' + num(MAX) + '</b></div>' : '<div class="awla-done awla-new">لم تُحل بعد</div>') +
+        (s ? '<div class="awla-done">درجتك المسجلة: <b>' + sc(s.s, MAX) + '</b></div>' : '<div class="awla-done awla-new">لم تُحل بعد</div>') +
         '<button type="button" class="awla-btn" data-open="' + esc(m.key) + '">' + (s ? 'إعادة الحل / مراجعة' : 'ابدأ الامتحان') + '</button>' +
         '</div>';
     });
@@ -374,14 +374,19 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
       '</div>';
   }
 
+  /* درجة على شكل "15.5 / 20" — معزولة LTR عشان في صفحة RTL متتقلبش لـ"20 / 15.5" */
+  function sc(a, b) {
+    return '<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">' + fmt(a) + ' / ' + num(b) + '</span>';
+  }
+
   function resultCard(m, g) {
     var rec = S.saved[m.key];
     var pct = Math.round(g.total * 100 / MAX);
     var color = pct >= 85 ? '#16a34a' : (pct >= 60 ? '#ca8a04' : '#dc2626');
     return '<div class="awla-res">' +
       '<div class="awla-res-h">نتيجتك في ' + esc(m.name) + '</div>' +
-      '<div class="awla-res-n" style="color:' + color + '">' + fmt(g.total) + ' / ' + num(MAX) + '</div>' +
-      '<div class="awla-res-b">السؤال الأول (أ): ' + fmt(g.s1a) + ' / 5 • السؤال الأول (ب): ' + fmt(g.s1b) + ' / 5 • السؤال الثاني (أ): ' + fmt(g.s2a) + ' / 5 • السؤال الثاني (ب): ' + fmt(g.s2b) + ' / 5</div>' +
+      '<div class="awla-res-n" style="color:' + color + '">' + sc(g.total, MAX) + '</div>' +
+      '<div class="awla-res-b">السؤال الأول (أ): ' + sc(g.s1a, 5) + ' • السؤال الأول (ب): ' + sc(g.s1b, 5) + ' • السؤال الثاني (أ): ' + sc(g.s2a, 5) + ' • السؤال الثاني (ب): ' + sc(g.s2b, 5) + '</div>' +
       '<div class="awla-res-note">' + (rec
         ? 'دي درجتك المسجلة. أي محاولة بعد كده تدريب ومش بتغيّر المسجّل.'
         : (S.uid ? 'الدرجة اتسجلت على حسابك.' : 'الدرجة محفوظة على الجهاز — سجّل دخول من المنصة عشان تتسجل على حسابك وتظهر للمعلم.')) + '</div>' +
