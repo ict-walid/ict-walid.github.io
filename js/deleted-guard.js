@@ -127,6 +127,8 @@
         bn0.textContent = SMSG; document.body.appendChild(bn0);
       }
     } catch (eB0) { }
+    /* __ictHideMain: نخفي محتوى الصفحة فورًا عشان الطالب الموقوف ميشوفش المنصة تحت البانر */
+    try { var mn0 = document.querySelector('main'); if (mn0) mn0.style.display = 'none'; } catch (eH0) { }
     try {
       if (typeof showAuthFeedback === 'function') { showAuthFeedback(SMSG); return true; }
     } catch (e) { }
