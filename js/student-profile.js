@@ -164,7 +164,7 @@
     return p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
   }
 
-  async function savePhone(el) {
+  function savePhone(el) {
     var input = document.getElementById('sp-phone');
     var raw = String(input.value || '').replace(/[^\d+]/g, '');
     if (raw.indexOf('+') > 0) raw = raw.replace(/\+/g, '');
@@ -174,22 +174,31 @@
     }
     var c = cs();
     if (!c.setDoc || !c.doc || !c.db) { say('sp-phone-msg', 'err', 'الاتصال بالسيرفر مش جاهز. جرّب بعد ثانية.'); return; }
-    var u = el._spDoc || {};
     var uid = (authUser() || {}).uid;
     var btn = el.querySelector('[data-sp="savephone"]');
-    btn.disabled = true; btn.textContent = 'بنحفظ…';
+    var cx = Object.assign({}, (el._spDoc && el._spDoc.cx) || {}, { phone: raw });
+    btn.disabled = true;
+    btn.textContent = 'بيتحفظ…';
+    /* الحفظ بيبدأ على طول على الجهاز، والتأكيد من السيرفر بييجي بعده */
+    var p;
     try {
-      var cx = Object.assign({}, u.cx || {}, { phone: raw });
-      await c.setDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', uid),
+      p = c.setDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', uid),
         { cx: cx, updatedAt: Date.now() }, { merge: true });
-      if (el._spDoc) el._spDoc.cx = cx;
-      say('sp-phone-msg', 'ok', 'اتحفظ رقمك: ' + raw);
-      btn.textContent = 'اتحفظ ✓';
-      setTimeout(function () { btn.disabled = false; btn.textContent = 'حفظ رقم التليفون'; }, 2200);
     } catch (e) {
-      say('sp-phone-msg', 'err', 'معرفناش نحفظ الرقم. اتأكد من الإنترنت وجرّب تاني.');
+      say('sp-phone-msg', 'err', 'معرفناش نحفظ الرقم. جرّب تاني.');
       btn.disabled = false; btn.textContent = 'حفظ رقم التليفون';
+      return;
     }
+    if (el._spDoc) el._spDoc.cx = cx;
+    input.value = raw;
+    say('sp-phone-msg', 'ok', 'الرقم اتحفظ: ' + raw + ' — بنأكده على السيرفر…');
+    btn.textContent = 'اتحفظ ✓';
+    btn.disabled = false;
+    Promise.resolve(p).then(function () {
+      say('sp-phone-msg', 'ok', 'الرقم اتحفظ على حسابك: ' + raw);
+    }).catch(function () {
+      say('sp-phone-msg', 'err', 'الرقم اتحفظ على جهازك بس السيرفر رفضه. جرّب تاني.');
+    });
   }
 
   async function savePass(el) {
