@@ -152,12 +152,16 @@
     if (!user) return;
     var email = String(user.email || '').toLowerCase();
     if (email === 'teacher@ict-walid.app') return;
-    /* قراءة جديدة إجبارية أول مرة لكل مستخدم بعد الدخول، وبعدها كل دقيقتين */
-    if (!READY || !FRESH[user.uid] || Date.now() - LAST > 120000) { await load(); FRESH[user.uid] = true; }
-    /* fail-open: الطرد بس لو القراءة نجحت (READY) وقالت إن الحساب موقوف */
-    if (READY && window.ictSuspIs(user.uid)) await kick();
+    /* قراءة مباشرة وطازجة لكل مرة — fail-open لو القراءة فشلت */
+    var suspended = false, okRead = false;
+    try {
+      var s0 = await cs().getDoc(termsRef());
+      var d0 = (s0 && s0.exists()) ? (s0.data() || {}) : {};
+      suspended = (d0['susp_' + user.uid] === true);
+      okRead = true;
+    } catch (eR) { okRead = false; }
+    if (okRead && suspended) await kick();
   }
-
   /* بيستخدمه زرار «إيقاف مؤقت / تفعيل» في لوحة المعلم */
   window.ictSuspendToggle = async function (uid) {
     uid = String(uid || '');
