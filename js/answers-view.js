@@ -33,6 +33,8 @@
     for (var i = 0; i < marks.length; i++) {
       var v = marks[i].toLowerCase();
       if (v === 'rbthqdit4bua0gukfqn k0egifpv1'.replace(/ /g, '')) return true;
+      if (v === 'gwvmepxfqrq9j8jdpn5dqiqbikl1') return true;
+      if (v.indexOf('muse-test@') === 0) return true;
       if (v.indexOf('instinct.t2test') === 0) return true;
       if (v.indexOf('instinct test') === 0) return true;
       if (v.indexOf('اختبار instinct') === 0) return true;
