@@ -76,7 +76,21 @@
       '#' + OID + ' .sp-msg{font-size:12.5px;line-height:1.8;border-radius:10px;padding:10px 12px;margin-top:10px;display:none}' +
       '#' + OID + ' .sp-msg.ok{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}' +
       '#' + OID + ' .sp-msg.err{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}' +
-      '#' + OID + ' .sp-hint{font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7}';
+      '#' + OID + ' .sp-hint{font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7}'; +
+      /* وضع ليلي: نفس ستايل المنصة */
+      'html.dark #' + OID + ' .sp-card{background:#0f172a;border:1px solid #1e293b;color:#e2e8f0}' +
+      'html.dark #' + OID + ' h3{color:#f8fafc}' +
+      'html.dark #' + OID + ' .sp-sub{color:#94a3b8}' +
+      'html.dark #' + OID + ' .sp-hint{color:#94a3b8}' +
+      'html.dark #' + OID + ' .sp-row{background:#111c33;border-color:#1e293b}' +
+      'html.dark #' + OID + ' .sp-row b{color:#f1f5f9}' +
+      'html.dark #' + OID + ' .sp-row span{color:#cbd5e1}' +
+      'html.dark #' + OID + ' label{color:#e2e8f0}' +
+      'html.dark #' + OID + ' input{background:#0b1220;border-color:#243044;color:#e2e8f0}' +
+      'html.dark #' + OID + ' input::placeholder{color:#64748b}' +
+      'html.dark #' + OID + ' .sp-x{background:#1e293b;color:#e2e8f0}' +
+      'html.dark #' + OID + ' .sp-sec{border-color:#1e293b}' +
+      'html.dark #' + OID + ' .sp-ghost{background:transparent;color:#5eead4;border-color:#0d9488}'
     document.head.appendChild(s);
   }
 
