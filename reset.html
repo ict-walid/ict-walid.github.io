@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إعادة تعيين كلمة المرور | م/ وليد محمود</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('ict-theme');}catch(e){}
+var dark;if(t==='dark'){dark=true;}else if(t==='light'){dark=false;}
+else{dark=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+if(dark){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}})();
+</script>
 <style>
   :root{--teal:#0f766e;--teal2:#0d9488;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--red:#b91c1c;--green:#15803d}
   *{box-sizing:border-box}
@@ -34,6 +40,19 @@
   .foot{margin-top:18px;text-align:center;font-size:12px;color:var(--mut);line-height:1.8}
   .foot a{color:var(--teal);text-decoration:none;font-weight:700}
   .hide{display:none}
+  html.dark{--bg:#0b1220;--ink:#e2e8f0;--mut:#94a3b8;--line:#1e293b}
+  html.dark body{background:#0b1220;color:#e2e8f0}
+  html.dark .card{background:#0f172a;border-color:#1e293b;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  html.dark h1{color:#f8fafc}
+  html.dark label{color:#e2e8f0}
+  html.dark input{background:#0b1220;border-color:#243044;color:#e2e8f0}
+  html.dark input::placeholder{color:#64748b}
+  html.dark .hint,.foot{color:#94a3b8}
+  html.dark .msg.err{background:#3f1d1d;border-color:#7f1d1d;color:#fecaca}
+  html.dark .msg.ok{background:#052e16;border-color:#14532d;color:#bbf7d0}
+  html.dark .msg.info{background:#111c33;border-color:#1e293b;color:#cbd5e1}
+  html.dark button.ghost{background:transparent;color:#5eead4;border-color:#0d9488}
+  html.dark .foot a{color:#5eead4}
 </style>
 </head>
 <body>
