@@ -28,6 +28,20 @@
     return Math.round((done / 14) * 100) + '%';
   }
   function gradeFromDoc(d) {
+    try {
+      var uid = (authUser() || {}).uid;
+      var raw = uid ? localStorage.getItem('ict_grade_v1_' + uid) : null;
+      if (raw) {
+        var o = JSON.parse(raw) || {};
+        var names = { '1': 'شامل 1', '2': 'شامل 2', '3': 'شامل 3', '4': 'شامل 4', 'term': 'شامل الترم', 'final': 'النهائي' };
+        var parts = [];
+        Object.keys(o).forEach(function (k) {
+          var v = o[k];
+          if (v && typeof v.s === 'number') parts.push((names[k] || ('امتحان ' + k)) + ': ' + (Math.round(v.s * 10) / 10) + '/' + (v.n || 50));
+        });
+        if (parts.length) return parts.slice(0, 4).join(' • ');
+      }
+    } catch (e) { }
     var sc = d ? d.examScore : null;
     if (typeof sc === 'number' && isFinite(sc)) return String(Math.round(sc * 10) / 10) + ' / 50';
     return 'لسه مفيش درجة';
