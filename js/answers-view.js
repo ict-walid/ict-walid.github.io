@@ -551,7 +551,7 @@
     return '<details data-av-key="' + esc(ck) + '"' + (S.open[ck] ? ' open' : '') + ' class="' + ROW + '">' +
       '<summary class="cursor-pointer list-none flex items-start justify-between gap-2">' +
       '<div class="flex items-start gap-1.5 min-w-0"><span class="av-chev">▼</span><div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 leading-relaxed">' + esc(o.head) + '</div></div>' +
-      '<div class="flex flex-wrap items-center gap-1 justify-end">' + (o.arch ? chip('📄 من الأرشيف', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200') : '') + (o.tm ? timeChips({ t: o.tm }, 't') : timeChips(o.picks, o.tmKey)) + simChips(o.sim) + scoreChip + '</div></summary>' +
+      '<div class="flex flex-wrap items-center gap-1 justify-end">' + (o.arch ? chip('📄 من الأرشيف', 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200') : '') + (o.tm ? timeChips({ t: o.tm }, 't') : timeChips(o.picks, o.tmKey)) + simChips(o.sim) + (o.review ? chip('⚠ مراجعة: درجة متوسطة', 'bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200') : '') + scoreChip + '</div></summary>' +
       '<div class="space-y-2 pt-2">' +
       '<p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line" dir="auto">' + esc(o.q) + '</p>' +
       '<div class="' + BOX + '"><div class="text-[11px] font-extrabold text-blue-700 dark:text-blue-300 mb-1">✍️ إجابة الطالب</div>' +
@@ -754,6 +754,7 @@
         sim: { model: modelSim(q.text, q.x.a), cross: crossSim(q.text, examPeers(q.i)) },
         key: 'E' + S.exam + '-' + q.n, cardKey: 'C:E:' + S.exam + ':' + q.i, head: 'س' + q.n + ' — ' + (q.lid || ''), q: q.x.q, a: q.x.a, text: q.text, g: q.g, tm: q.tm,
         markText: q.g ? (Math.round(q.g.score * rep.each * 100) / 100) + ' / ' + rep.each : '',
+        review: !!(q.g && !q.g.manual && q.g.score >= 0.2 && q.g.score <= 0.8),
         arch: !!q.arch, note: q.arch ? String(q.arch.note || '') : '',
         edit: { key: 'E:' + S.exam + ':' + q.i, max: rep.each, step: 0.5, unit: 'درجة', val: q.ov !== null ? q.ov : Math.round((q.g ? q.g.score * rep.each : 0) * 100) / 100, edited: q.ov !== null }
       });
