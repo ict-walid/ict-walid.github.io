@@ -116,16 +116,28 @@
     return P;
   }
 
-  function tell() {
+  var SMSG = 'حسابك موقوف مؤقتًا. كلم مستر وليد محمود.';
+  function showSuspMsg() {
     try {
-      if (typeof showAuthFeedback === 'function') { showAuthFeedback('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); }
+      if (typeof showAuthFeedback === 'function') { showAuthFeedback(SMSG); return true; }
     } catch (e) { }
-    try { alert('حسابك موقوف مؤقتًا. كلم مستر وليد محمود.'); } catch (e2) { }
-    try { setTimeout(function () { location.reload(); }, 400); } catch (e3) { }
+    try {
+      var el = document.getElementById('login-feedback');
+      if (el) { el.textContent = SMSG; el.classList.remove('hidden'); return true; }
+    } catch (e2) { }
+    return false;
+  }
+  function tell(skipReload) {
+    try { sessionStorage.setItem('ictSuspMsg', '1'); } catch (e0) { }
+    showSuspMsg();
+    try { alert(SMSG); } catch (e2) { }
+    if (!skipReload) { try { setTimeout(function () { location.reload(); }, 600); } catch (e3) { } }
   }
   async function kick() {
+    var onLogin = false;
+    try { var pw = document.getElementById('login-password'); onLogin = !!(pw && pw.offsetParent !== null); } catch (e0) { }
     try { await cs().signOut(cs().auth); } catch (e) { }
-    tell();
+    tell(onLogin);
   }
   async function checkUser(user) {
     if (!user) return;
@@ -152,6 +164,13 @@
   function boot() {
     var c = cs();
     if (!c || !c.ready || !c.auth || !c.onAuthStateChanged) { setTimeout(boot, 700); return; }
+    try {
+      if (sessionStorage.getItem('ictSuspMsg') === '1') {
+        sessionStorage.removeItem('ictSuspMsg');
+        setTimeout(showSuspMsg, 800);
+        setTimeout(showSuspMsg, 2000);
+      }
+    } catch (e0) { }
     load();
     try { c.onAuthStateChanged(c.auth, function (u) { if (u) checkUser(u); }); } catch (e) { }
     /* الطالب اللي جلسه مفتوحة: بنراجع كل 3 دقايق وعند الرجوع للتاب */
