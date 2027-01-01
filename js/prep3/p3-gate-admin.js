@@ -267,7 +267,7 @@
       inp.onchange = function () {
         var c = inp.getAttribute('data-name'), v = String(inp.value || '').trim().slice(0, 80);
         for (var i = 0; i < lastRows.length; i++) { if (lastRows[i].code === c) lastRows[i].name = v; }
-        srvq('teacher.codes.rename', { code: c, name: v }).then(function (d) {
+        srvq('teacher.t2codes.rename', { code: c, name: v }).then(function (d) {
           if (d && d.ok) say('اتحفظ اسم الكود ' + c + (v ? ': ' + v : ' (فاضي)'));
           else say('تعذر حفظ اسم الطالب.', true);
         }, function () { say('تعذر حفظ اسم الطالب.', true); });
@@ -280,7 +280,7 @@
       b.onclick = function () {
         var c = b.getAttribute('data-rev');
         b.disabled = true;
-        srvq('teacher.codes.revoke', { code: c }).then(function (d) {
+        srvq('teacher.t2codes.revoke', { code: c }).then(function (d) {
           if (d && d.ok) { say('اتعطّل الكود ' + c); refresh(); } else { say('تعذر تعطيل الكود.', true); b.disabled = false; }
         }, function () { say('تعذر تعطيل الكود.', true); b.disabled = false; });
       };
@@ -290,7 +290,7 @@
         var c = b.getAttribute('data-del');
         if (!confirm('تحذف الكود ' + c + ' ؟')) return;
         b.disabled = true;
-        srvq('teacher.codes.delete', { code: c }).then(function (d) {
+        srvq('teacher.t2codes.delete', { code: c }).then(function (d) {
           if (d && d.ok) { say('اتحذف الكود ' + c); refresh(); } else { say('تعذر حذف الكود.', true); b.disabled = false; }
         }, function () { say('تعذر حذف الكود.', true); b.disabled = false; });
       };
@@ -365,7 +365,7 @@
       if (!n || n < 1 || n > 50) return say('اكتب عدد أكواد من 1 لـ 50.', true);
       var btn = card.querySelector('#td-p3-gate-form button[type="submit"]');
       btn.disabled = true;
-      srvq('teacher.codes.add', { count: n }).then(function (d) {
+      srvq('teacher.t2codes.add', { count: n }).then(function (d) {
         btn.disabled = false;
         if (d && d.ok) { say('اتولدت: ' + (d.made || []).join(' · ')); refresh(); }
         else say('تعذر توليد الأكواد. تأكد إنك داخل بحساب المعلم.', true);
@@ -457,12 +457,16 @@
    */
   function refresh() {
     if (SCRIPT) {
-      srvq('teacher.state').then(function (d) {
-        if (!d || !d.ok) return;
+      Promise.all([srvq('teacher.state'), srvq('teacher.t2codes.list')]).then(function (rr) {
+        var d = (rr && rr[0]) || {}; var lr = (rr && rr[1]) || {};
+        if (!d.ok && !lr.ok) return;
+        var __m = {};
+        (lr.rows || []).forEach(function (r) { __m[r.code] = { used: !!r.used, revoked: !!r.revoked, name: r.name || '' }; });
+        d.codes = __m; d.ok = true;
         /* نسخة من الأكواد الحالية على السيرفر: قفل محاولات التسجيل بيعتمد عليها */
         try {
           var liveCodes = Object.keys(d.codes || {}).filter(function (k) { return !(d.codes[k] || {}).revoked; });
-          srvq('teacher.regcodes.set', { codes: liveCodes }).then(function () { }, function () { });
+          void 0;
         } catch (e) { }
         paintState(d.gateOpen !== false);
         var codes = d.codes || {}, rows = [];
