@@ -1515,6 +1515,23 @@
         return;
       }
 
+      /* __GRADE_GATE_EARLY: فحص الصف قبل إنشاء أي حساب — عشان الرسالة تفضل ظاهرة ومفيش حساب يتعمل ويتلغي */
+      try {
+        var selGE = '';
+        try { var sgE = document.getElementById('reg-grade'); selGE = sgE ? String(sgE.value || '') : ''; } catch (eSG2) { selGE = ''; }
+        var cgE = '';
+        try {
+          var cSnapE = await cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', regCode));
+          if (cSnapE && cSnapE.exists && cSnapE.exists()) cgE = String((cSnapE.data() || {}).grade || '');
+        } catch (eCG2) { cgE = ''; }
+        if (!cgE && regGate && regGate.valid === true) cgE = 'p3';
+        if (selGE && cgE && selGE !== cgE) {
+          showAuthFeedback(cgE === 'p3'
+            ? 'الكود ده كود تالتة إعدادي. اختار «تالتة إعدادي» في خانة الصف وجرّب تاني — الكود لسه صالح ومش اتحرق.'
+            : 'الكود ده كود تانية بكالوريا. اختار «تانية بكالوريا» في خانة الصف وجرّب تاني — الكود لسه صالح ومش اتحرق.');
+          return;
+        }
+      } catch (eGE) { }
       let uid = '';
       try {
         var cred; try { cred = await cs.createUserWithEmailAndPassword(cs.auth, email, password); } catch (eReg) { var ec0 = eReg && eReg.code ? eReg.code : ''; if (ec0 !== 'auth/email-already-in-use') throw eReg; var cred2 = null; try { cred2 = await cs.signInWithEmailAndPassword(cs.auth, email, password); } catch (e2) { cred2 = null; } if (!cred2) { showAuthFeedback('هذا البريد مسجل بالفعل. اضغط «تسجيل الدخول»، أو «نسيت كلمة المرور؟» إن نسيتها.'); return; } var snap0 = null; try { snap0 = await cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', cred2.user.uid)); } catch (e3) { snap0 = null; } if (snap0 && snap0.exists && snap0.exists()) { showAuthFeedback('هذا البريد مسجل بالفعل. اضغط «تسجيل الدخول»، أو «نسيت كلمة المرور؟» إن نسيتها.'); return; } cred = cred2; }
