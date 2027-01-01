@@ -549,6 +549,27 @@
     applyTab();
   }
 
+  /*
+     أكواد تالتة إعدادي بتتقرا من السيرفر، والكارت بيتبني قبل ما المعلم يدخل بحسابه،
+     فكانت القايمة بتفضل فاضية لحد ما الصفحة تتعمل لها تحديث. هنا بنعيد القراءة
+     بعد أي رسم للوحة (يعني أول ما المعلم يدخل) — نفس طريقة كارت المحاولات.
+   */
+  var hookTries = 0;
+  function hookDashboard() {
+    if (typeof window.renderTeacherDashboard !== 'function' || window.renderTeacherDashboard.__p3codes) {
+      if (hookTries++ < 40) setTimeout(hookDashboard, 250);
+      return;
+    }
+    var f = window.renderTeacherDashboard;
+    window.renderTeacherDashboard = function () {
+      var r = f.apply(this, arguments);
+      try { setTimeout(function () { if (card) refresh(); }, 80); } catch (e) { }
+      return r;
+    };
+    window.renderTeacherDashboard.__p3codes = true;
+    if (card) refresh();
+  }
+
 /* نقطة البداية: بتستنى لوحة المعلم تفتح، وبعدين بتركّب الكروت وتراقب الحالة */
   function start() {
     var cs = window.cloudStore;
@@ -558,6 +579,13 @@
       if (go.done) return;
       if (cs.auth && !cs.auth.currentUser) return;
       go.done = true;
+      /* أول ما جلسة المعلم تبقى معروفة، نعيد قراءة الأكواد من السيرفر */
+      try {
+        if (cs.auth && cs.auth.onAuthStateChanged) {
+          cs.auth.onAuthStateChanged(function (u) { if (u && card) refresh(); });
+        }
+      } catch (e) { }
+      hookDashboard();
       import(B + 'firebase-firestore.js').then(function (m) {
         F = m;
         waitFor('td-term2-card', function (el) {
