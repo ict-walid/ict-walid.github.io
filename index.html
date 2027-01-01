@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '502';
+  var BUILD = '503';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2149,7 +2149,7 @@ body.ict-preview #mark-notice{display:none!important}
     if (msg) msg.textContent = '⏳ بجاري التصحيح…';
     var cs = window.cloudStore;
     var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
-    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; if (!dev) { dev = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem('ict_assess_dev', dev); } catch (eD) { } } } catch (e) { }
     var tkP = Promise.resolve('');
     try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
     tkP.then(function (tk) {
@@ -2240,7 +2240,7 @@ body.ict-preview #mark-notice{display:none!important}
   function call(qId, idx) {
     var cs = window.cloudStore;
     var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
-    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; } catch (e) { }
+    var dev = ''; try { dev = localStorage.getItem('ict_assess_dev') || ''; if (!dev) { dev = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem('ict_assess_dev', dev); } catch (eD) { } } } catch (e) { }
     var tkP = Promise.resolve('');
     try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
     return tkP.then(function (tk) {
