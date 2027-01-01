@@ -114,6 +114,8 @@
     Object.keys(reg).forEach(function (k) {
       var s = reg[k]; if (!s) return;
       if (s.username === 'mr_walid_preview') return;
+      /* حساب الاختبار MUSE-TEST مش طالب حقيقي: مش بيتعدّ في تقرير الأسبوع */
+      if (String(s.uid || k) === 'gwVMePxfqrQ9j8jdpN5DQIqBIkl1' || String(s.email || '').toLowerCase().indexOf('muse-test@') === 0) return;
       var nm = String(s.fullName || s.username || '');
       if (TEST_RE.test(nm) || TEST_RE.test(String(s.username || '')) || TEST_RE.test(String(s.email || ''))) return;
       var uid = /^[A-Za-z0-9]{20,}$/.test(String(s.uid || '')) ? String(s.uid) : (/^[A-Za-z0-9]{20,}$/.test(String(k)) ? String(k) : '');
