@@ -76,7 +76,7 @@
       '#' + OID + ' .sp-msg{font-size:12.5px;line-height:1.8;border-radius:10px;padding:10px 12px;margin-top:10px;display:none}' +
       '#' + OID + ' .sp-msg.ok{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}' +
       '#' + OID + ' .sp-msg.err{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}' +
-      '#' + OID + ' .sp-hint{font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7}'; +
+      '#' + OID + ' .sp-hint{font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7}' +
       /* وضع ليلي: نفس ستايل المنصة */
       'html.dark #' + OID + ' .sp-card{background:#0f172a;border:1px solid #1e293b;color:#e2e8f0}' +
       'html.dark #' + OID + ' h3{color:#f8fafc}' +
