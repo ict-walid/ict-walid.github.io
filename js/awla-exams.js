@@ -305,7 +305,7 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
         '<div class="awla-tf">' +
         '<button type="button" class="awla-opt' + (p === 1 ? ' sel' : '') + '" data-tf="' + key + '" data-v="1"' + (g ? ' disabled' : '') + '>✓ صح</button>' +
         '<button type="button" class="awla-opt' + (p === 0 ? ' sel' : '') + '" data-tf="' + key + '" data-v="0"' + (g ? ' disabled' : '') + '>✗ خطأ</button>' +
-        '</div>' + (it ? fbLine(it, q.a ? 'صح' : 'خطأ', q.why) : '') + '</div>';
+        '</div>' + (it ? fbLine(it, q.a ? 'صح' : 'خطأ', q.why, p === 1 ? 'صح' : (p === 0 ? 'خطأ' : 'مفيش إجابة')) : '') + '</div>';
     });
 
     /* اختياري */
@@ -323,7 +323,7 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
         h += '<button type="button" class="' + cls + '" data-mcq="' + key + '" data-oi="' + oi + '"' + (g ? ' disabled' : '') + '>' +
           esc(['أ', 'ب', 'ج', 'د'][pos] || '') + ') ' + esc(q.o[oi]) + '</button>';
       });
-      h += (it ? fbLine(it, q.o[q.a], q.why) : '') + '</div>';
+      h += (it ? fbLine(it, q.o[q.a], q.why, (p === null || p === undefined) ? 'مفيش إجابة' : q.o[p]) : '') + '</div>';
     });
 
     /* أكمل */
@@ -334,7 +334,7 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
       h += '<div class="awla-q' + (it ? (it.ok ? ' ok' : ' bad') : '') + '">' + questionHead(qn, 'أكمل') +
         '<div class="awla-qt">' + esc(q.q) + '</div>' +
         '<textarea class="awla-ta" data-txt="' + key + '" placeholder="اكتب الإجابة هنا..."' + (g ? ' disabled' : '') + '>' + esc(st.texts[key] || '') + '</textarea>' +
-        (it ? fbLine(it, q.a, q.why) : '') + '</div>';
+        (it ? fbLine(it, q.a, q.why, String(st.texts[key] || '').trim()) : '') + '</div>';
     });
 
     /* تحويل ومقارنة */
@@ -345,7 +345,7 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
       h += '<div class="awla-q' + (it ? (it.ok ? ' ok' : ' bad') : '') + '">' + questionHead(qn, q.conv ? 'تحويل' : 'مقارنة') +
         '<div class="awla-qt">' + esc(q.q) + '</div>' +
         '<textarea class="awla-ta" data-txt="' + key + '" placeholder="اكتب الحل هنا..."' + (g ? ' disabled' : '') + '>' + esc(st.texts[key] || '') + '</textarea>' +
-        (it ? fbLine(it, q.a, q.why) : '') + '</div>';
+        (it ? fbLine(it, q.a, q.why, String(st.texts[key] || '').trim()) : '') + '</div>';
     });
 
     h += '</div>';
@@ -362,11 +362,14 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
     wireExam();
   }
 
-  function fbLine(it, correct, why) {
-    var head = it.ok ? '✔ صح — الدرجة كاملة' : ('✘ ناقص — الدرجة ' + fmt(it.score) + ' من 1');
+  function fbLine(it, correct, why, mine) {
+    var sc = Math.round(it.score * 100) / 100;
+    var head = it.ok ? '✔ إجابة صحيحة' : (sc > 0 ? '➗ إجابة ناقصة' : '✘ إجابة غلط');
     return '<div class="awla-fb ' + (it.ok ? 'ok' : 'bad') + '">' +
-      '<div class="awla-fb-h">' + head + '</div>' +
-      '<div class="awla-fb-b"><b>الإجابة النموذجية:</b> ' + esc(correct) + '</div>' +
+      '<div class="awla-fb-h">' + head +
+      '<span style="font-weight:600;margin-inline-start:10px">الدرجة: ' + fmt(sc) + ' من 1</span></div>' +
+      '<div class="awla-fb-b"><b>إجابتك:</b> ' + esc(mine || 'مفيش إجابة') + '</div>' +
+      '<div class="awla-fb-b"><b>الإجابة الصحيحة:</b> ' + esc(correct) + '</div>' +
       (why ? '<div class="awla-fb-b"><b>الشرح:</b> ' + esc(why) + '</div>' : '') +
       '</div>';
   }
@@ -450,6 +453,66 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
     S.timer = setInterval(tick, 1000);
   }
 
+  /* ---------- تصحيح المقالي بموديل جوجل (لو مفاتيحه على السيرفر) ----------
+     نفس مسار essayai اللي المنصة بتستخدمه: بنبعت نص السؤال وإجابة الطالب،
+     والسيرفر بيرد بدرجة من 0 لـ1 لكل سؤال (lid|i). لو السيرفر مش عارف
+     السؤال (مفيش مفتاح) بيرجع فاضي، فبنكمل بتصحيح العناصر المحلي عادي. */
+  function recalc(g) {
+    g.s1a = Math.round(g.s1a * 100) / 100;
+    g.s1b = Math.round(g.s1b * 100) / 100;
+    g.s2a = Math.round(g.s2a * 100) / 100;
+    g.s2b = Math.round(g.s2b * 100) / 100;
+    g.total = Math.round((g.s1a + g.s1b + g.s2a + g.s2b) * 10) / 10;
+    return g;
+  }
+  function aiRefine(m, st, g) {
+    var lid = 'aw' + String(m.key || '').replace(/[^0-9]/g, '');
+    var items = [];
+    (m.fill || []).forEach(function (q, i) {
+      var t = String(st.texts['fill' + i] || '').trim();
+      if (t.length >= 3) items.push({ lid: lid, i: i, text: t.slice(0, 1500), q: String(q.q).slice(0, 300) });
+    });
+    (m.work || []).forEach(function (q, i) {
+      var t = String(st.texts['work' + i] || '').trim();
+      if (t.length >= 3) items.push({ lid: lid, i: 5 + i, text: t.slice(0, 1500), q: String(q.q).slice(0, 300) });
+    });
+    if (!items.length) return Promise.resolve(g);
+    var url = String(window.SERVER_URL || '').replace(/\/+$/, '');
+    if (!url) return Promise.resolve(g);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tmr = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) { } }, 6000);
+    return token().then(function (tk) {
+      if (!tk) return null;
+      return fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action: 'essayai', token: tk, dev: devId(), items: items }),
+        redirect: 'follow', signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) { clearTimeout(tmr); return r.json(); });
+    }).then(function (j) {
+      var sc = (j && j.ok && j.scores) ? j.scores : null;
+      if (!sc) return g;
+      var changed = false;
+      Object.keys(sc).forEach(function (k) {
+        var parts = String(k).split('|'), i = Number(parts[1]);
+        var v = sc[k];
+        var val = (v && typeof v.score === 'number') ? v.score : (typeof v === 'number' ? v : null);
+        if (val === null || !isFinite(val)) return;
+        val = Math.max(0, Math.min(1, val));
+        if (i >= 0 && i < 5 && g.items['fill' + i]) {
+          g.s2a += val - g.items['fill' + i].score;
+          g.items['fill' + i] = { ok: val >= 0.99, score: val, ai: true };
+          changed = true;
+        } else if (i >= 5 && i < 10 && g.items['work' + (i - 5)]) {
+          g.s2b += val - g.items['work' + (i - 5)].score;
+          g.items['work' + (i - 5)] = { ok: val >= 0.99, score: val, ai: true };
+          changed = true;
+        }
+      });
+      if (changed) { g.s2a = Math.round(g.s2a * 100) / 100; g.s2b = Math.round(g.s2b * 100) / 100; recalc(g); }
+      return g;
+    }).catch(function () { clearTimeout(tmr); return g; });
+  }
+
   /* ---------- التسليم ---------- */
   function unanswered() {
     var m = S.model, st = S.st, miss = [];
@@ -478,28 +541,32 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
     S.busy = true;
     var m = S.model;
     var g = grade(m, S.st);
-    S.graded = g;
-    S.st.submitted = true;
-    var firstTime = !S.saved[m.key];
-    var jobs = [];
-    if (firstTime) {
-      S.saved[m.key] = { s: g.total, t: MAX, at: Date.now() };
-      lsSet(LS_SAVED, S.saved);
-      if (S.uid) jobs.push(saveToAccount(g));
-    }
-    /* سجل المحاولات على السيرفر (بيظهر في لوحة المعلم) */
-    var wrong = [];
-    Object.keys(g.items).forEach(function (k) { if (!g.items[k].ok) wrong.push(k); });
-    jobs.push(srv({ action: 'p3log', n: (S.name || '').slice(0, 40), r: g.total, t: MAX, p: 'awla-' + m.key, w: wrong }));
-    persist();
-    paintExam();
-    paintList();
-    window.scrollTo(0, 0);
-    Promise.all(jobs).catch(function () { }).then(function () { S.busy = false; });
-    if (auto) {
-      var msg = document.getElementById('awla-msg');
-      if (msg) msg.textContent = 'انتهى الوقت واتسلّم الامتحان تلقائيًا.';
-    }
+    var finish = function () {
+      S.graded = g;
+      S.st.submitted = true;
+      var firstTime = !S.saved[m.key];
+      var jobs = [];
+      if (firstTime) {
+        S.saved[m.key] = { s: g.total, t: MAX, at: Date.now() };
+        lsSet(LS_SAVED, S.saved);
+        if (S.uid) jobs.push(saveToAccount(g));
+      }
+      /* سجل المحاولات على السيرفر (بيظهر في لوحة المعلم) */
+      var wrong = [];
+      Object.keys(g.items).forEach(function (k) { if (!g.items[k].ok) wrong.push(k); });
+      jobs.push(srv({ action: 'p3log', n: (S.name || '').slice(0, 40), r: g.total, t: MAX, p: 'awla-' + m.key, w: wrong }));
+      persist();
+      paintExam();
+      paintList();
+      window.scrollTo(0, 0);
+      Promise.all(jobs).catch(function () { }).then(function () { S.busy = false; });
+      if (auto) {
+        var msg = document.getElementById('awla-msg');
+        if (msg) msg.textContent = 'انتهى الوقت واتسلّم الامتحان تلقائيًا.';
+      }
+    };
+    if (S.uid) aiRefine(m, S.st, g).then(finish, finish);
+    else finish();
   }
 
   function persist() {
