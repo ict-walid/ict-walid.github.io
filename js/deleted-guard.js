@@ -166,7 +166,7 @@
     /* قراءة مباشرة وطازجة لكل مرة — fail-open لو القراءة فشلت */
     var suspended = false, okRead = false;
     try {
-      var s0 = await cs().getDoc(termsRef());
+      var s0 = await (cs().getDocFromServer ? cs().getDocFromServer(termsRef()) : cs().getDoc(termsRef()));
       var d0 = (s0 && s0.exists()) ? (s0.data() || {}) : {};
       suspended = (d0['susp_' + user.uid] === true);
       okRead = true;
