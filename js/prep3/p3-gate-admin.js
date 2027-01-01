@@ -508,6 +508,47 @@
     }
   }
 
+  /* ---------- تبويبات الأكواد: تالتة إعدادي / تانية بكالوريا ---------- */
+  var rcTab = 'p3', rcTabs = null;
+/* بتعمل شريط التبويبين فوق كارت الأكواد لو مش موجود، وبتثبّته قبل أول كارت */
+  function ensureTabs() {
+    var t2c = document.getElementById('rc-card');
+    var first = (card && document.body.contains(card)) ? card : t2c;
+    if (!first || !first.parentNode) return;
+    if (!rcTabs || !document.body.contains(rcTabs)) {
+      rcTabs = document.createElement('div');
+      rcTabs.id = 'rc-tabs';
+      rcTabs.className = 'bg-white dark:bg-slate-800 rounded-2xl p-2 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap gap-2';
+      rcTabs.innerHTML =
+        '<button type="button" id="rc-tab-p3" data-rc-tab="p3">🔐 أكواد تالتة إعدادي</button>' +
+        '<button type="button" id="rc-tab-t2" data-rc-tab="t2">🔑 أكواد تانية بكالوريا</button>';
+      Array.prototype.forEach.call(rcTabs.querySelectorAll('[data-rc-tab]'), function (b) {
+        b.onclick = function () { rcTab = b.getAttribute('data-rc-tab') || 't2'; applyTab(); };
+      });
+    }
+    if (first.previousSibling !== rcTabs) first.parentNode.insertBefore(rcTabs, first);
+  }
+/* بتظهر تبويب وتخفي التاني، وبتلوّن الزرار الشغّال زي تبويبات «أصعب الأسئلة» */
+  function applyTab() {
+    var t2c = document.getElementById('rc-card');
+    var hasP3 = !!card && document.body.contains(card);
+    var tab = (rcTab === 'p3' && !hasP3) ? 't2' : rcTab;
+    if (hasP3) card.classList.toggle('hidden', tab !== 'p3');
+    if (t2c) t2c.classList.toggle('hidden', tab !== 't2');
+    ['p3', 't2'].forEach(function (k) {
+      var b = document.getElementById('rc-tab-' + k);
+      if (!b) return;
+      b.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ' +
+        (tab === k ? 'bg-blue-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100');
+    });
+  }
+/* بترتّب بلوك الأكواد كله: كارت تالتة إعدادي وتحته تانية، وفوقهم شريط التبويبين */
+  function layout() {
+    reorder();
+    ensureTabs();
+    applyTab();
+  }
+
 /* نقطة البداية: بتستنى لوحة المعلم تفتح، وبعدين بتركّب الكروت وتراقب الحالة */
   function start() {
     var cs = window.cloudStore;
@@ -523,7 +564,7 @@
           buildRow(el);
           buildTerm2Row();
           buildCard();
-          waitFor('rc-list', function () { reorder(); });
+          waitFor('rc-list', function () { layout(); });
           refresh();
         });
         waitFor('td-students-list', function (el) { buildLeads(el); });
@@ -537,6 +578,7 @@
             if (t2row && !document.body.contains(t2row)) { t2row = null; buildTerm2Row(); t2refresh(); }
             if (!t2row) buildTerm2Row();
             if (!card) { buildCard(); refresh(); }
+            if (document.getElementById('rc-card')) layout();
           }
           var sl = document.getElementById('td-students-list');
           if (sl && leadsCard && !document.body.contains(leadsCard)) { leadsCard = null; buildLeads(sl); }
