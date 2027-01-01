@@ -1582,6 +1582,22 @@
             return;
           }
         }
+        /* __GRADE_GATE: كود صف تاني يترفض برسالة واضحة — من غير استهلاك الكود ولا احتساب محاولة غلط */
+        var selGrade = '';
+        try { var sgEl = document.getElementById('reg-grade'); selGrade = sgEl ? String(sgEl.value || '') : ''; } catch (eGS) { selGrade = ''; }
+        var codeGrade = '';
+        try {
+          if (codeSnap && codeSnap.exists && codeSnap.exists()) { var cdG = codeSnap.data() || {}; codeGrade = String(cdG.grade || ''); }
+          if (!codeGrade && regGate && regGate.valid === true) codeGrade = 'p3';
+        } catch (eCG) { codeGrade = ''; }
+        if (selGrade && codeGrade && selGrade !== codeGrade) {
+          try { if (cs.auth.currentUser) await cs.auth.currentUser.delete(); } catch (eDelG) { }
+          appState.currentUser = null; delete studentsRegistry[uid]; saveLocalRegistry(studentsRegistry);
+          showAuthFeedback(codeGrade === 'p3'
+            ? 'الكود ده كود تالتة إعدادي. اختار «تالتة إعدادي» في خانة الصف وجرّب تاني — الكود لسه صالح ومش اتحرق.'
+            : 'الكود ده كود تانية بكالوريا. اختار «تانية بكالوريا» في خانة الصف وجرّب تاني — الكود لسه صالح ومش اتحرق.');
+          return;
+        }
         var wroteStudent = false;
         const docRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid);
         const codeRef = cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', regCode);
@@ -1861,7 +1877,7 @@
         if (regCodesRegistry[c] || made.has(c)) continue;
         made.add(c);
         batch.set(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', c), {
-          code: c, uses: 0, max: 1, disabled: false, label: '', createdAt: Date.now()
+          code: c, uses: 0, max: 1, disabled: false, label: '', createdAt: Date.now(), grade: 't2'
         });
       }
       try {
