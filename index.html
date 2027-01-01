@@ -44,7 +44,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '501';
+  var BUILD = '502';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -2154,7 +2154,7 @@ body.ict-preview #mark-notice{display:none!important}
     try { tkP = cs.auth.currentUser.getIdToken(); } catch (e2) { }
     tkP.then(function (tk) {
       return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ action: 'assesslesson', lesson: S.lid, picks: S.picks, token: tk, dev: dev }), redirect: 'follow' });
+        body: JSON.stringify({ action: 'practicegrade', lesson: S.lid, picks: S.picks, token: tk, dev: dev }), redirect: 'follow' });
     }).then(function (r) { return r.json(); }).then(function (j) {
       S.busy = false;
       if (!j || !j.ok || !j.items) { if (msg) msg.textContent = 'مش قادر أصحّح دلوقتي — جرّب تاني.'; return; }
