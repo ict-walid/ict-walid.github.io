@@ -1591,6 +1591,8 @@
           if (!codeGrade && regGate && regGate.valid === true) codeGrade = 'p3';
         } catch (eCG) { codeGrade = ''; }
         if (selGrade && codeGrade && selGrade !== codeGrade) {
+          /* نمنع إعادة تحميل الصفحة اللي بتخفي الرسالة */
+          try { window.__ictSuspSawUser = false; } catch (eSS) { }
           try { if (cs.auth.currentUser) await cs.auth.currentUser.delete(); } catch (eDelG) { }
           appState.currentUser = null; delete studentsRegistry[uid]; saveLocalRegistry(studentsRegistry);
           showAuthFeedback(codeGrade === 'p3'
