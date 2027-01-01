@@ -91,7 +91,9 @@
     if (!c.getDoc || !c.doc || !c.db || !au) return null;
     try {
       var snap = await c.getDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', au.uid));
-      return snap && snap.exists && snap.exists() ? snap.data() : null;
+      if (!snap) return null;
+      var ok = (typeof snap.exists === 'function') ? snap.exists() : !!snap.exists;
+      return ok ? snap.data() : null;
     } catch (e) { return null; }
   }
 
