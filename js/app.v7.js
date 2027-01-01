@@ -3515,6 +3515,7 @@
     function aSrv(action, payload) {
       const url = String(window.SERVER_URL || '').replace(/\/+$/, '');
       if (!url) return Promise.resolve(null);
+      const isGrade = ['graded','examfinal','assesslesson','assessessay'].indexOf(String(action)) >= 0;
       /* منع التكرار: نفس الطلب لنفس الجهاز خلال ٢٠ ثانية ما بيتبعتش مرتين */
       const dedupeKey = String(action) + '|' + aDevId() + '|' + JSON.stringify(payload || {});
       const now = Date.now();
@@ -3524,7 +3525,7 @@
         return aTokenP().then(function (tk) {
           const body = { action: action, dev: aDevId(), token: tk };
           Object.keys(payload || {}).forEach(k => { body[k] = payload[k]; });
-          srvBusyStart();
+          if (isGrade) srvBusyStart();
           const attempt = function (n) {
             return aSrvOnce(url, body, 30000).catch(function () {
               if (n >= 2) throw new Error('srv-failed');
@@ -3532,7 +3533,7 @@
             });
           };
           return attempt(0).catch(function () {
-            showSaveBanner('⚠ سيرفر التصحيح مش بيرد دلوقتي. إجاباتك محفوظة على جهازك — استنى شوية واضغط «تسليم» تاني.');
+            if (isGrade) showSaveBanner('⚠ سيرفر التصحيح مش بيرد دلوقتي. إجاباتك محفوظة على جهازك — استنى شوية واضغط «تسليم» تاني.');
             return null;
           });
         }).then(function (r) { srvRelease(); srvBusyEnd(); return r; },
