@@ -118,6 +118,15 @@
 
   var SMSG = 'حسابك موقوف مؤقتًا. كلم مستر وليد محمود على 01225632200.';
   function showSuspMsg() {
+    /* بانر ثابت فوق الصفحة — بيظهر كمان بعد الـreload */
+    try {
+      var bn0 = document.getElementById('ict-susp-banner');
+      if (!bn0) {
+        bn0 = document.createElement('div'); bn0.id = 'ict-susp-banner'; bn0.dir = 'rtl';
+        bn0.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:14px 16px;font:700 15px/1.6 system-ui,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+        bn0.textContent = SMSG; document.body.appendChild(bn0);
+      }
+    } catch (eB0) { }
     try {
       if (typeof showAuthFeedback === 'function') { showAuthFeedback(SMSG); return true; }
     } catch (e) { }
