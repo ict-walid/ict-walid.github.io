@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحانات أولى ثانوي — الترم الأول | ICT is good with Mr/Walid</title>
+<meta name="description" content="خمسة نماذج امتحانات تفاعلية لمادة البرمجة والذكاء الاصطناعي (ICT) — الصف الأول الثانوي، الترم الأول. الطالب يحل الامتحان ويضغط تسليم فتظهر درجته من 20 مع الإجابات النموذجية والشرح.">
+<meta name="theme-color" content="#172554">
+<link rel="icon" href="img/favicon-32x32.png" sizes="32x32">
+<link rel="icon" href="img/favicon-16x16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+  :root{
+    --navy:#172554; --navy2:#1e3a8a; --teal:#0f766e; --gold:#f59e0b;
+    --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.8}
+  a{color:var(--teal)}
+  .awla-shell{max-width:900px;margin:0 auto;padding:0 14px 40px}
+  header.awla-hd{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 55%,#115e59 100%);color:#fff;padding:18px 14px;border-radius:0 0 22px 22px;box-shadow:0 6px 20px rgba(15,23,42,.15)}
+  .awla-hd-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .awla-hd img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}
+  .awla-hd h1{margin:0;font-size:17px;font-weight:800}
+  .awla-hd p{margin:2px 0 0;font-size:12px;color:#bfdbfe;font-weight:700}
+  .awla-intro{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:16px 0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .awla-intro h2{margin:0 0 6px;font-size:15px;font-weight:800}
+  .awla-intro p{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+  .awla-intro ul{margin:0;padding-inline-start:20px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .awla-intro li{margin:2px 0}
+  #awla-who{font-size:12.5px;font-weight:800;color:var(--teal);background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:8px 10px;margin-top:10px}
+  #awla-name{display:none;margin-top:8px;width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13px;font-weight:700}
+  #awla-models{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){#awla-models{grid-template-columns:1fr 1fr}}
+  .awla-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:8px}
+  .awla-card-top{display:flex;align-items:center;gap:10px}
+  .awla-badge{width:34px;height:34px;border-radius:11px;background:#e0f2fe;color:#075985;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+  .awla-card h3{margin:0;font-size:15px;font-weight:800}
+  .awla-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .awla-done{font-size:12.5px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:6px 10px}
+  .awla-done.awla-new{color:#92400e;background:#fffbeb;border-color:#fde68a}
+  .awla-btn{border:0;border-radius:13px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;background:var(--navy2);color:#fff}
+  .awla-btn:hover{background:#1d4ed8}
+  .awla-btn.awla-ghost{background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+  .awla-btn.awla-submit{background:var(--teal);padding:13px 26px;font-size:15px}
+  #awla-exam{display:none}
+  .awla-gate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin-top:14px;text-align:center}
+  .awla-gate-h{font-size:20px;font-weight:900;color:var(--navy)}
+  .awla-gate-b{font-size:13px;font-weight:800;color:var(--muted);margin:6px 0 10px}
+  .awla-gate-l{list-style:none;padding:0;margin:0 auto 16px;max-width:460px;text-align:right;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .awla-gate-l li{background:#f1f5f9;border-radius:10px;padding:7px 10px;margin:5px 0}
+  .awla-exam-head{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-radius:0 0 16px 16px;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 -14px}
+  @media(max-width:520px){.awla-exam-head{flex-direction:column;align-items:stretch}.awla-head-actions{justify-content:space-between}}
+  .awla-exam-head b{font-size:14px}
+  .awla-sub{font-size:11.5px;color:#bfdbfe;font-weight:700}
+  .awla-head-actions{display:flex;align-items:center;gap:8px}
+  .awla-timer{font-family:ui-monospace,Consolas,monospace;direction:ltr;background:#1e40af;border-radius:10px;padding:5px 9px;font-size:12.5px;font-weight:800}
+  .awla-timer.warn{background:#b91c1c}
+  .awla-x{border:0;background:#1e40af;color:#fff;border-radius:10px;padding:6px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .awla-wrap{padding-top:12px;padding-bottom:78px}
+  .awla-sec{font-size:14px;font-weight:900;color:#fff;background:var(--navy2);border-radius:12px;padding:9px 12px;margin:16px 0 8px;display:flex;flex-direction:column;gap:2px}
+  .awla-sec span{font-size:11.5px;font-weight:700;color:#dbeafe}
+  .awla-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:9px 0}
+  .awla-q.ok{border-color:#86efac}
+  .awla-q.bad{border-color:#fca5a5}
+  .awla-qn{font-size:11px;font-weight:800;color:#0f766e;margin-bottom:3px}
+  .awla-qt{font-size:13.5px;font-weight:800;line-height:1.95}
+  .awla-tf{display:flex;gap:8px;margin-top:8px}
+  .awla-opt{border:1px solid #cbd5e1;background:#f8fafc;border-radius:11px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer}
+  .awla-opt-full{display:block;width:100%;text-align:right;margin-top:6px}
+  .awla-opt.sel{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+  .awla-opt.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+  .awla-opt.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+  .awla-opt[disabled]{cursor:default}
+  .awla-ta{width:100%;min-height:74px;margin-top:8px;border:1px solid #cbd5e1;border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;line-height:1.8;background:#fff}
+  .awla-ta[disabled]{background:#f1f5f9;color:#334155}
+  .awla-fb{margin-top:9px;border-radius:11px;padding:8px 11px;font-size:12.5px;font-weight:700;line-height:1.9}
+  .awla-fb.ok{background:#f0fdf4;border:1px solid #86efac;color:#14532d}
+  .awla-fb.bad{background:#fef2f2;border:1px solid #fca5a5;color:#7f1d1d}
+  .awla-fb-h{font-weight:900;margin-bottom:3px}
+  .awla-fb-b b{font-weight:900}
+  .awla-res{background:linear-gradient(120deg,#0f766e,#115e59);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:6px 0 4px}
+  .awla-res-h{font-size:13px;font-weight:800;color:#ccfbf1}
+  .awla-res-n{font-size:40px;font-weight:900;line-height:1.2;color:#fff}
+  .awla-res-b{font-size:11.5px;font-weight:700;color:#d1fae5;margin-top:4px}
+  .awla-res-note{font-size:12px;font-weight:800;color:#a7f3d0;margin-top:8px}
+  .awla-foot{position:sticky;bottom:0;background:#f8fafc;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(15,23,42,.07);padding:10px 0;margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+  .awla-msg{font-size:12.5px;font-weight:800;color:#b91c1c;width:100%;text-align:center}
+  footer.awla-ft{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:22px}
+  footer.awla-ft a{font-weight:800}
+</style>
+</head>
+<body>
+<header class="awla-hd">
+  <div class="awla-hd-in">
+    <img src="img/logo.webp" onerror="this.onerror=null;this.src='img/logo.png'" alt="شعار منصة م/وليد محمود" width="58" height="58">
+    <div>
+      <h1>امتحانات أولى ثانوي — الترم الأول</h1>
+      <p>البرمجة والذكاء الاصطناعي (ICT) • إعداد: م/ وليد محمود</p>
+    </div>
+  </div>
+</header>
+
+<div class="awla-shell">
+  <div class="awla-intro">
+    <h2>خمسة نماذج امتحانات تفاعلية 🎯</h2>
+    <p>كل نموذج زي ورقة الامتحان بالظبط: سؤالان، 20 درجة، وساعة واحدة.</p>
+    <ul>
+      <li>السؤال الأول: (أ) صح وغلط 5 درجات، (ب) اختيار من متعدد 5 درجات — بيتصححوا أوتوماتيك.</li>
+      <li>السؤال الثاني: (أ) أكمل 5 درجات، (ب) تحويل ومقارنة 5 درجات — بيتصححوا بعناصر الإجابة.</li>
+      <li>لازم تجاوب كل الأسئلة قبل التسليم، وبعد التسليم تظهر درجتك والإجابات النموذجية والشرح.</li>
+      <li>الدرجة الأولى هي اللي بتتسجل، والمحاولات بعد كده تدريب — وترتيب الأسئلة والاختيارات بيتغيّر في كل محاولة.</li>
+    </ul>
+    <div id="awla-who">بنحمّل حالة الحساب…</div>
+    <input id="awla-name" type="text" placeholder="اكتب اسمك (اختياري) — يظهر للمعلم في سجل المحاولات">
+  </div>
+
+  <div id="awla-list-view">
+    <div id="awla-models"></div>
+  </div>
+
+  <div id="awla-exam"></div>
+
+  <footer class="awla-ft">
+    <a href="/index.html">الرجوع للمنصة</a> — ICT is good with Mr/Walid
+  </footer>
+</div>
+
+<script src="js/server-config.js"></script>
+<script type="module" src="js/firebase-init.js"></script>
+<script src="js/awla-exams.js"></script>
+</body>
+</html>
