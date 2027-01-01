@@ -2128,7 +2128,10 @@
       try { renderRegCodes(); } catch (e) {}
       const query = (document.getElementById('td-search-input')?.value || '').trim().toLowerCase();
 
-      const allStudents = Object.values(studentsRegistry).filter(s => s && s.username !== 'mr_walid_preview');
+      /* حساب الاختبار (MUSE-TEST) بيتخفي من اللوحة والعدد زي mr_walid_preview — الحساب نفسه شغال للاختبار */
+      const TEST_UID_ = 'gwVMePxfqrQ9j8jdpN5DQIqBIkl1';
+      const isTestStu = s => !!s && (String(s.uid || '') === TEST_UID_ || String(s.email || '').toLowerCase().indexOf('muse-test@') === 0);
+      const allStudents = Object.values(studentsRegistry).filter(s => s && s.username !== 'mr_walid_preview' && !isTestStu(s));
       const testedCount = allStudents.filter(s => typeof window.ictServerFinalOf === 'function' && window.ictServerFinalOf(s)).length;
       const srvTermOf = s => { try { const u = (typeof window.ictServerUnitsOf === 'function') ? window.ictServerUnitsOf(s) : {}; return (u && u.term) || null; } catch (e) { return null; } };
       const honorCount = allStudents.filter(s => { const t = srvTermOf(s); return !!(t && Number(t.s) >= 76); }).length;
