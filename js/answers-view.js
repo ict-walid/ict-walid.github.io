@@ -645,7 +645,7 @@
       chip(!kr ? 'مفتاح التصحيح مش محمّل' : (ms.total ? 'درجة الاختياري: ' + ms.right + ' من ' + ms.total + (ms.ans < ms.total ? ' (حل ' + ms.ans + ')' : '') : 'مفيش بيانات محفوظة'), (!kr || !ms.total) ? 'bg-slate-200 text-slate-700' : (ms.ans && ms.right === ms.total ? 'bg-emerald-100 text-emerald-900' : 'bg-blue-100 text-blue-900')) +
       chip(!kr ? 'مفتاح التصحيح مش محمّل' : (L.essays.length ? 'إجابات مقالية: ' + answered + ' من ' + L.essays.length : 'مفيش بيانات محفوظة'), (!kr || !L.essays.length) ? 'bg-slate-200 text-slate-700' : (answered ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700')) +
       (savedAt ? chip('آخر حفظ: ' + fmtTime(savedAt), 'bg-slate-100 text-slate-700') : '') +
-      (graded ? chip('متوسط التغطية: ' + pct(sumScore / graded), 'bg-teal-100 text-teal-900') : '') +
+      (graded ? chip('متوسط التغطية: ' + pct(sumScore / graded), 'bg-teal-100 text-teal-900') : '') ;
       (mkCnt ? chip('📝 المصحح: ' + mkCnt + ' من ' + mkAll + ' سؤال — ' + (Math.round(mkSum * 100) / 100) + ' من ' + (mkAll * 100), 'bg-indigo-100 text-indigo-900') : '') +
       '<button type="button" data-av-toggle="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100">' + (S.onlyAnswered ? 'إظهار كل الأسئلة' : 'إظهار المُجابة فقط') + '</button>' +
       '<button type="button" data-av-unlock="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">🔓 إعادة تسليم الدرس</button>' +
