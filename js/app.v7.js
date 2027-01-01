@@ -2022,8 +2022,7 @@
             '<td class="py-2 px-2">' + state + suspBadge + '</td>' +
             '<td class="py-2 px-2 whitespace-nowrap space-x-1 space-x-reverse">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button> ' +
-              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button> ' + '
-' + BTND +
+              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button> ' +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</td></tr>';
         }).join('') + '</tbody></table></div>' +
@@ -2043,11 +2042,26 @@
             '<div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">الاستخدام: ' + uses + ' من ' + max + (who ? ' <span class="text-slate-400 font-normal" dir="ltr">' + who + '</span>' : '') + '</div>' +
             '<div class="flex gap-1.5">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button>' +
-              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' + '
-' + BTNM +
+              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</div></div>';
         }).join('') + '</div>';
+
+      try {
+        var T1='\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u062D\u0633\u0627\u0628', T2='\u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062D\u0633\u0627\u0628';
+        Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) {
+          var m = /teacherDeleteCode\('([^']+)'\)/.exec(b.getAttribute('onclick') || '');
+          if (!m) return;
+          var code = m[1];
+          var nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = b.className + ' mr-1';
+          if (suspOf(code)) { nb.className = nb.className.replace('border-rose-300','border-teal-300').replace('text-rose-700','text-teal-700'); nb.textContent = T2; } else { nb.textContent = T1; }
+          nb.setAttribute('data-susp','1');
+          nb.onclick = function () { window.teacherToggleStudentSuspend(code); };
+          b.parentNode.insertBefore(nb, b);
+        });
+      } catch (eS) { }
     }
 
     /*
