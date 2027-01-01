@@ -42,7 +42,7 @@
    وظيفته: لو نزّلت نسخة جديدة، الصفحة القديمة المفتوحة عند الطالب بتكتشف
    الفرق وتعيد تحميل نفسها تلقائيًا بدل ما يفضل على نسخة قديمة.
    لما تعدّل أي حاجة: زوّد الرقم هنا، وفي build.json، وزوّد ?v= للملف اللي عدّلته. */
-  var BUILD = '520';
+  var BUILD = '521';
   try {
     fetch('build.json?cb=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -773,7 +773,7 @@
       </div>
 
       <!-- أكواد التسجيل -->
-      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+      <div id="rc-card" class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🔑 أكواد تانية بكالوريا (كل كود يسمح بتسجيل واحد)</h3>
           <div id="rc-summary" class="text-xs font-extrabold text-slate-500"></div>
@@ -1338,7 +1338,7 @@ html.dark #auth-portal-section form{background:#1e293b!important}
   <script src="js/need-attention.js?v=5" defer></script>
   <script src="js/prep3-lazy.js?v=71" defer></script>
     <script src="js/p3-tools-label.js?v=3"></script>
-  <script src="js/prep3/p3-gate-admin.js?v=24" defer></script>
+  <script src="js/prep3/p3-gate-admin.js?v=25" defer></script>
 
 <script src="js/prep3-link-visibility.js?v=4"></script>
 <script>
