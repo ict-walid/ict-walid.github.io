@@ -149,7 +149,6 @@
         '<div class="sp-row"><b>الدرجة</b><span dir="rtl">' + esc(gradeFromDoc(doc)) + '</span></div>' +
         '<label for="sp-phone">رقم التليفون</label>' +
         '<input id="sp-phone" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="' + esc(phone) + '">' +
-        '<div class="sp-hint">اكتب الرقم بأرقام إنجليزي (مثال: 01012345678) واضغط حفظ.</div>' +
         '<button type="button" class="sp-primary" data-sp="savephone">حفظ رقم التليفون</button>' +
         '<div class="sp-msg" id="sp-phone-msg"></div>' +
         '<div class="sp-sec">' +
