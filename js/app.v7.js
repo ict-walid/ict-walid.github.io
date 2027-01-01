@@ -1459,7 +1459,7 @@
         });
         const d = await r.json();
         if (!d || d.ok !== true) return null;
-        return { valid: d.valid === true, locked: d.reason === 'locked', nosync: d.reason === 'nosync' };
+        return { valid: d.valid === true, locked: d.reason === 'locked', nosync: d.reason === 'nosync', grade: String(d.grade || '') };
       } catch (e) { return null; }
     }
 
@@ -1524,6 +1524,7 @@
           var cSnapE = await cs.getDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', regCode));
           if (cSnapE && cSnapE.exists && cSnapE.exists()) cgE = String((cSnapE.data() || {}).grade || '');
         } catch (eCG2) { cgE = ''; }
+        if (!cgE && regGate && regGate.grade) cgE = String(regGate.grade);
         if (!cgE && regGate && regGate.valid === true) cgE = 'p3';
         if (selGE && cgE && selGE !== cgE) {
           showAuthFeedback(cgE === 'p3'
@@ -1605,6 +1606,7 @@
         var codeGrade = '';
         try {
           if (codeSnap && codeSnap.exists && codeSnap.exists()) { var cdG = codeSnap.data() || {}; codeGrade = String(cdG.grade || ''); }
+          if (!codeGrade && regGate && regGate.grade) codeGrade = String(regGate.grade);
           if (!codeGrade && regGate && regGate.valid === true) codeGrade = 'p3';
         } catch (eCG) { codeGrade = ''; }
         if (selGrade && codeGrade && selGrade !== codeGrade) {
