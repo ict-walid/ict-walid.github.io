@@ -83,7 +83,7 @@
   if (window.__ictSuspLoaded) return;
   window.__ictSuspLoaded = true;
 
-  var CACHE = {}, READY = false, LAST = 0;
+  var CACHE = {}, READY = false, LAST = 0, FRESH = {};
 
   function cs() { return window.cloudStore; }
   function ok() { var c = cs(); return !!(c && c.ready && c.db && c.doc); }
@@ -116,7 +116,7 @@
     return P;
   }
 
-  var SMSG = 'حسابك موقوف مؤقتًا. كلم مستر وليد محمود.';
+  var SMSG = 'حسابك موقوف مؤقتًا. كلم مستر وليد محمود على 01225632200.';
   function showSuspMsg() {
     try {
       if (typeof showAuthFeedback === 'function') { showAuthFeedback(SMSG); return true; }
@@ -143,8 +143,10 @@
     if (!user) return;
     var email = String(user.email || '').toLowerCase();
     if (email === 'teacher@ict-walid.app') return;
-    if (!READY || Date.now() - LAST > 120000) await load();
-    if (window.ictSuspIs(user.uid)) await kick();
+    /* قراءة جديدة إجبارية أول مرة لكل مستخدم بعد الدخول، وبعدها كل دقيقتين */
+    if (!READY || !FRESH[user.uid] || Date.now() - LAST > 120000) { await load(); FRESH[user.uid] = true; }
+    /* fail-open: الطرد بس لو القراءة نجحت (READY) وقالت إن الحساب موقوف */
+    if (READY && window.ictSuspIs(user.uid)) await kick();
   }
 
   /* بيستخدمه زرار «إيقاف مؤقت / تفعيل» في لوحة المعلم */
