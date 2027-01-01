@@ -106,6 +106,8 @@
     var c = card(); if (!c) return;
     style();
     var list = rows || [];
+    /* __p3aFilter: استبعاد صفوف امتحانات أولى ثانوي (q يبدأ بـawla-) من العرض فقط — من غير حذف أي صف */
+    try { list = list.filter(function (r) { return String((r && r.q) || "").slice(0, 5) !== "awla-"; }); } catch (eF) { }
     var html = '<h3>🧪 محاولات امتحان تالتة إعدادي</h3>';
     html += '<div class="p3a-sub">كل محاولة امتحان شامل في قسم تالتة إعدادي بتتسجل هنا: الاسم لو الطالب كتبه، أو رقم الجهاز، والدرجة والوقت. القسم فاضل مفتوح من غير تسجيل.</div>';
     html += '<div class="p3a-top"><div class="p3a-sub" style="margin:0">' +
