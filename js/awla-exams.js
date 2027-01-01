@@ -556,10 +556,9 @@ window.AWLA_DATA = [{"key":"m1","name":"النموذج الأول","tf":[{"q":"�
         lsSet(LS_SAVED, S.saved);
         if (S.uid) jobs.push(saveToAccount(g));
       }
-      /* سجل المحاولات على السيرفر (بيظهر في لوحة المعلم) */
-      var wrong = [];
-      Object.keys(g.items).forEach(function (k) { if (!g.items[k].ok) wrong.push(k); });
-      jobs.push(srv({ action: 'p3log', n: (S.name || '').slice(0, 40), r: g.total, t: MAX, p: 'awla-' + m.key, w: wrong }));
+      /* مفيش تسجيل للمحاولة على سيرفر المنصة: أولى ثانوي مش جزء من لوحة
+         المعلم، فمش بنبعت p3log عشان المحاولات متظهرش في سجل تالتة إعدادي.
+         الدرجة لسه بتتسجل على حساب الطالب نفسه (cx.awlaExams) لو داخل بحساب. */
       persist();
       paintExam();
       paintList();
