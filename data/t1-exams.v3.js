@@ -324,7 +324,21 @@ function t1PaintCorrection(u, d) {
       fb2.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line ' + (r.right
         ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
         : 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700 text-red-900 dark:text-red-200');
-      fb2.textContent = (r.right ? '✔ تُحتسب صحيحة' : '✘ الدرجة بحسب ما غطّيت') + ' — غطّيت ' + r.matched + ' من ' + r.total + ' عناصر (' + Math.round((r.score || 0) * 100) + '٪) — الدرجة: ' + examRound((r.score || 0) * each) + ' من ' + examRound(each) + '\n\nالإجابة النموذجية:\n' + (r.model || '');
+      /* الدرجة بقت من المصحح الذكي (السيرفر) — بنفرّق بينها وبين التصحيح المحلي
+         وبين «تصحيح آلي احتياطي» اللي لازم يتعرض للطالب كإنه محتاج مراجعة مستر وليد. */
+      var _sc = Number(r.score || 0), _mk = examRound(_sc * each), _mx = examRound(each);
+      var _src = String(r.src || 'local'), _head = '';
+      if (_src === 'ai') {
+        _head = (r.right ? '✔ ' : '✘ ') + 'درجة المقالي من المصحح الذكي: ' + _mk + ' من ' + _mx + ' (' + Math.round(_sc * 100) + '٪)' + (r.verdict ? ' — ' + r.verdict : '');
+      } else if (_src === 'fallback' || r.fb) {
+        _head = '⚠ تصحيح آلي احتياطي — محتاجة مراجعة مستر وليد — الدرجة: ' + _mk + ' من ' + _mx + ' (' + Math.round(_sc * 100) + '٪)';
+        fb2.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+      } else {
+        _head = (r.right ? '✔ تُحتسب صحيحة' : '✘ الدرجة بحسب ما غطّيت') + ' — غطّيت ' + r.matched + ' من ' + r.total + ' عناصر (' + Math.round(_sc * 100) + '٪) — الدرجة: ' + _mk + ' من ' + _mx;
+      }
+      if (r.note) _head += '\n' + r.note;
+      fb2.textContent = _head + '\n\nالإجابة النموذجية:\n' + (r.model || '');
+
     }
   });
 }
