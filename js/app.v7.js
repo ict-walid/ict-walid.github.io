@@ -1972,6 +1972,15 @@
     /*
        رسم جدول الأكواد: الكود، الاسم، الحالة (متاح/مستخدم/ملغي)، وزرار نسخ وتعطيل وحذف.
      */
+    window.teacherToggleStudentSuspend = async function (code) {
+      let uid = '';
+      Object.keys(studentsRegistry).forEach(function (k) { var s = studentsRegistry[k]; if (s && s.regCode === code) uid = k; });
+      if (!uid) { alert('مفيش حساب طالب متسجل بالكود ده.'); return; }
+      if (typeof window.ictSuspendToggle !== 'function') { alert('أداة الإيقاف لسه بتتحمل. حدّث الصفحة وجرب تاني.'); return; }
+      await window.ictSuspendToggle(uid);
+      renderRegCodes();
+    };
+
     function renderRegCodes() {
       const el = document.getElementById('rc-list');
       if (!el) return;
@@ -1982,6 +1991,9 @@
       const usersByCode = {};
       Object.values(studentsRegistry).forEach(s => { if (s && s.regCode) { (usersByCode[s.regCode] = usersByCode[s.regCode] || []).push(s.username); } });
       const boundCount = code => (usersByCode[code] || []).length;
+      const uidByCode = {};
+      Object.keys(studentsRegistry).forEach(uid => { const s = studentsRegistry[uid]; if (s && s.regCode) uidByCode[s.regCode] = uid; });
+      const suspOf = code => { const u = uidByCode[code]; return !!(u && typeof window.ictSuspIs === 'function' && window.ictSuspIs(u)); };
       const effUses = c => Math.max(c.uses || 0, boundCount(c.code));
       const avail = codes.filter(c => !c.disabled && effUses(c) < (c.max || 1)).length;
       const sum = document.getElementById('rc-summary');
@@ -2002,14 +2014,16 @@
           const state = (c.test === true ? '<span class="text-indigo-600 font-extrabold">اختبار دائم</span> ' : '') + (c.disabled ? '<span class="text-rose-600 font-extrabold">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold">مكتمل</span>' : '<span class="text-teal-600 font-extrabold">متاح</span>'));
           const who = (usersByCode[c.code] || []).map(escapeHtml).join('، ');
           const btn = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ';
+          const suspBadge = suspOf(c.code) ? ' <span class="text-rose-700 font-extrabold">\u23f8 موقوف</span>' : '';
           return '<tr class="border-b border-slate-100 dark:border-slate-700/60">' +
             '<td class="py-2 px-2 font-mono font-extrabold tracking-widest" dir="ltr">' + escapeHtml(c.code) + '</td>' +
             '<td class="py-2 px-2"><input type="text" value="' + escapeHtml(c.label || '') + '" maxlength="80" placeholder="اسم الطالب" onchange="teacherSetCodeLabel(\'' + escapeHtml(c.code) + '\', this.value)" class="w-full min-w-[8rem] px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-xs font-bold"></td>' +
             '<td class="py-2 px-2 font-bold whitespace-nowrap">' + uses + ' من ' + max + (who ? '<div class="text-[10px] text-slate-500 font-normal" dir="ltr">' + who + '</div>' : '') + '</td>' +
-            '<td class="py-2 px-2">' + state + '</td>' +
+            '<td class="py-2 px-2">' + state + suspBadge + '</td>' +
             '<td class="py-2 px-2 whitespace-nowrap space-x-1 space-x-reverse">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button> ' +
-              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button> ' +
+              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button> ' + '
+' + BTND +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</td></tr>';
         }).join('') + '</tbody></table></div>' +
@@ -2020,15 +2034,17 @@
           const state = c.disabled ? '<span class="text-rose-600 font-extrabold text-xs">معطّل</span>' : (full ? '<span class="text-amber-600 font-extrabold text-xs">مكتمل</span>' : '<span class="text-teal-600 font-extrabold text-xs">متاح</span>');
           const who = (usersByCode[c.code] || []).map(escapeHtml).join('، ');
           const btn = 'flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border bg-white dark:bg-slate-800 ';
+          const suspBadge = suspOf(c.code) ? ' <span class="text-rose-700 font-extrabold text-xs">\u23f8 موقوف</span>' : '';
           return '<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-3 space-y-2.5">' +
             '<div class="flex items-center justify-between gap-2">' +
-              '<span class="font-mono font-extrabold tracking-widest text-sm text-slate-900 dark:text-white" dir="ltr">' + escapeHtml(c.code) + '</span>' + state +
+              '<span class="font-mono font-extrabold tracking-widest text-sm text-slate-900 dark:text-white" dir="ltr">' + escapeHtml(c.code) + '</span>' + state + suspBadge +
             '</div>' +
             '<input type="text" value="' + escapeHtml(c.label || '') + '" maxlength="80" placeholder="اسم الطالب" onchange="teacherSetCodeLabel(\'' + escapeHtml(c.code) + '\', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold">' +
             '<div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">الاستخدام: ' + uses + ' من ' + max + (who ? ' <span class="text-slate-400 font-normal" dir="ltr">' + who + '</span>' : '') + '</div>' +
             '<div class="flex gap-1.5">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button>' +
-              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' +
+              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' + '
+' + BTNM +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</div></div>';
         }).join('') + '</div>';
