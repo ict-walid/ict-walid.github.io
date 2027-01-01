@@ -20,20 +20,20 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
-  function progressPct() {
+  function pctFromDoc(d) {
+    var arr = Array.isArray(d && d.completedLessons) ? d.completedLessons : [];
+    var done = arr.filter(function (k) { return String(k).indexOf('t2l:') !== 0; }).length;
     var pill = document.getElementById('header-progress-text');
     if (pill && /\d/.test(pill.textContent)) return String(pill.textContent).trim();
-    var done = Array.isArray(user().completedLessons) ? user().completedLessons.filter(function (k) {
-      return String(k).indexOf('t2l:') !== 0;
-    }).length : 0;
     return Math.round((done / 14) * 100) + '%';
   }
-  function gradesText() {
-    var sc = user().examScore;
+  function gradeFromDoc(d) {
+    var sc = d ? d.examScore : null;
     if (typeof sc === 'number' && isFinite(sc)) return String(Math.round(sc * 10) / 10) + ' / 50';
-    var el = document.getElementById('stat-exam') || document.querySelector('[data-grade]');
-    if (el && /\d/.test(el.textContent)) return String(el.textContent).trim();
     return 'لسه مفيش درجة';
+  }
+  function phoneFromDoc(d) {
+    return (d && d.cx && d.cx.phone) ? String(d.cx.phone) : '';
   }
   function container() {
     return document.body.classList.contains('p3-mode') ? (document.getElementById('p3') || document.body) : document.body;
@@ -71,23 +71,52 @@
     if (el) el.remove();
   }
 
-  function open() {
+  async function loadDoc() {
+    var c = cs();
+    var au = authUser();
+    if (!c.getDoc || !c.doc || !c.db || !au) return null;
+    try {
+      var snap = await c.getDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', au.uid));
+      return snap && snap.exists && snap.exists() ? snap.data() : null;
+    } catch (e) { return null; }
+  }
+
+  async function open() {
     if (document.getElementById(OID)) return;
-    var u = user(), au = authUser();
-    if (!u || !au) return;
+    var au = authUser();
+    if (!au) return;
     ensureStyle();
-    var phone = (u.cx && u.cx.phone) ? String(u.cx.phone) : '';
     var el = document.createElement('div');
     el.id = OID;
+    el.innerHTML = '<div class="sp-card" style="position:relative">' +
+      '<button type="button" class="sp-x" data-sp="close">إغلاق ✕</button>' +
+      '<h3>بيانات الطالب</h3>' +
+      '<p class="sp-sub">بنجهّز بياناتك…</p></div>';
+    container().appendChild(el);
+    el.addEventListener('click', function (ev) {
+      if (ev.target === el) { close(); return; }
+      var act = ev.target.getAttribute && ev.target.getAttribute('data-sp');
+      if (act === 'close') close();
+      if (act === 'savephone') savePhone(el);
+      if (act === 'savepass') savePass(el);
+    });
+
+    var doc = await loadDoc();
+    var name = (doc && doc.fullName) || (au.displayName || '');
+    if (!name) {
+      var chip = document.getElementById('header-account-btn');
+      if (chip) name = chip.textContent.replace(/👤/g, '').trim();
+    }
+    var phone = phoneFromDoc(doc);
     el.innerHTML =
       '<div class="sp-card" style="position:relative">' +
         '<button type="button" class="sp-x" data-sp="close">إغلاق ✕</button>' +
         '<h3>بيانات الطالب</h3>' +
         '<p class="sp-sub">بياناتك المسجلة في المنصة. رقم التليفون انت اللي بتكتبه وبيتحفظ على حسابك.</p>' +
-        '<div class="sp-row"><b>الاسم المسجل</b><span dir="rtl">' + esc(u.fullName || u.name || '—') + '</span></div>' +
-        '<div class="sp-row"><b>البريد الإلكتروني</b><span>' + esc(au.email || u.email || '—') + '</span></div>' +
-        '<div class="sp-row"><b>المستوى (الإنجاز)</b><span dir="rtl">' + esc(progressPct()) + ' من المنهج</span></div>' +
-        '<div class="sp-row"><b>الدرجة</b><span dir="rtl">' + esc(gradesText()) + '</span></div>' +
+        '<div class="sp-row"><b>الاسم المسجل</b><span dir="rtl">' + esc(name || '—') + '</span></div>' +
+        '<div class="sp-row"><b>البريد الإلكتروني</b><span>' + esc(au.email || '—') + '</span></div>' +
+        '<div class="sp-row"><b>المستوى (الإنجاز)</b><span dir="rtl">' + esc(pctFromDoc(doc)) + ' من المنهج</span></div>' +
+        '<div class="sp-row"><b>الدرجة</b><span dir="rtl">' + esc(gradeFromDoc(doc)) + '</span></div>' +
         '<label for="sp-phone">رقم التليفون</label>' +
         '<input id="sp-phone" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="' + esc(phone) + '">' +
         '<div class="sp-hint">اكتب الرقم بأرقام إنجليزي (مثال: 01012345678) واضغط حفظ.</div>' +
@@ -105,16 +134,7 @@
           '<div class="sp-msg" id="sp-pass-msg"></div>' +
         '</div>' +
       '</div>';
-    container().appendChild(el);
-
-    el.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (t === el) { close(); return; }
-      var act = t.getAttribute && t.getAttribute('data-sp');
-      if (act === 'close') close();
-      if (act === 'savephone') savePhone(el);
-      if (act === 'savepass') savePass(el);
-    });
+    el._spDoc = doc;
   }
 
   function say(id, kind, text) {
@@ -138,15 +158,15 @@
     }
     var c = cs();
     if (!c.setDoc || !c.doc || !c.db) { say('sp-phone-msg', 'err', 'الاتصال بالسيرفر مش جاهز. جرّب بعد ثانية.'); return; }
-    var u = user();
-    var uid = (authUser() || {}).uid || u.uid;
+    var u = el._spDoc || {};
+    var uid = (authUser() || {}).uid;
     var btn = el.querySelector('[data-sp="savephone"]');
     btn.disabled = true; btn.textContent = 'بنحفظ…';
     try {
       var cx = Object.assign({}, u.cx || {}, { phone: raw });
       await c.setDoc(c.doc(c.db, 'artifacts', c.appId, 'public', 'data', 'students', uid),
         { cx: cx, updatedAt: Date.now() }, { merge: true });
-      if (u) u.cx = cx;
+      if (el._spDoc) el._spDoc.cx = cx;
       say('sp-phone-msg', 'ok', 'اتحفظ رقمك: ' + raw);
       btn.textContent = 'اتحفظ ✓';
       setTimeout(function () { btn.disabled = false; btn.textContent = 'حفظ رقم التليفون'; }, 2200);
@@ -208,7 +228,7 @@
     var orig = window.handleHeaderAccountClick;
     window.handleHeaderAccountClick = function () {
       if (st().isTeacherMode) { if (typeof orig === 'function') return orig.apply(this, arguments); return; }
-      if (st().currentUser && authUser()) { open(); return; }
+      if (authUser()) { open(); return; }
       if (typeof orig === 'function') return orig.apply(this, arguments);
     };
   }
