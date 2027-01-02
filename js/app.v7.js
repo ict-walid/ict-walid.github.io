@@ -2453,7 +2453,22 @@
     function t2Answer(i) {
       T2.picks = T2.picks || [];
       if (T2.picks[T2.qi] !== undefined) return;
-      T2.picks[T2.qi] = i; T2.pick = i; renderTerm2();
+      T2.picks[T2.qi] = i; T2.pick = i;
+      /* عدّاد «التدريبات المحلولة»: بنسجّل السؤال بمفتاح t2q: جوه نفس مصفوفة
+         solvedPractice (زي ما تقدم الترم التاني محفوظ بمفاتيح t2l: / t2c:) */
+      try {
+        if (T2.qmode !== 'exam') {
+          const qk = t2SolvedKey(T2.lesson, T2.qi);
+          if (appState.solvedPractice.indexOf(qk) === -1) { appState.solvedPractice.push(qk); saveState(); }
+        }
+      } catch (e) {}
+      renderTerm2();
+    }
+    /* مفتاح سؤال تدريب محلول في الترم التاني */
+    const T2_QKEY = 't2q:';
+    function t2SolvedKey(lessonId, idx) { return T2_QKEY + String(lessonId || '') + ':' + String(idx); }
+    function t2SolvedCount() {
+      return (appState.solvedPractice || []).filter(k => String(k).indexOf(T2_QKEY) === 0).length;
     }
     function t2Next() { T2.qi++; renderTerm2(); }
     function t2Quiz(set, title) {
@@ -2804,7 +2819,7 @@
         </div>
         <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
           <div class="text-xs font-bold text-slate-500 dark:text-slate-400">التدريبات المحلولة</div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1"><span class="cnt">0 / ${gradedCount}</span></div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1"><span class="cnt">${Math.min(t2SolvedCount(), gradedCount)} / ${gradedCount}</span></div>
         </div>
         <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
           <div class="text-xs font-bold text-slate-500 dark:text-slate-400">نتيجة الاختبار الشامل</div>
@@ -3098,7 +3113,8 @@
       const lessonsDone = t1Count(appState.completedLessons, 't2l:');
       const cardsDone = t1Count(appState.masteredCards, 't2c:');
       const assessDone = Object.keys(appState.solvedAssess || {}).filter(k => k.indexOf('assess-') === 0).length;
-      const practiceDone = appState.solvedPractice.length + assessDone;
+      /* عدّاد الترم الأول: بنستثني مفاتيح الترم التاني (t2q:) زي t2l: و t2c: */
+      const practiceDone = t1Count(appState.solvedPractice, T2_QKEY) + assessDone;
 
       /* «إنجازك» = الدروس المكتملة من إجمالي دروس الصف */
       const overallPct = totalLessons ? Math.round((lessonsDone / totalLessons) * 100) : 0;
