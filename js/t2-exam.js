@@ -138,7 +138,7 @@
 
   window.t2Quiz = function (set, title) {
     var isExam = false;
-    try { isExam = (typeof T2 !== 'undefined' && T2 && T2.qmode === 'exam'); } catch (e) {}
+    try { isExam = (typeof T2 !== 'undefined' && T2 && (T2.qmode === 'exam' || T2.qmode === 'chapter')); } catch (e) {}
     if (!isExam) return orig.apply(this, arguments);
     css();
     var list = set || [], t = title || 'امتحان الترم التاني';
@@ -190,7 +190,10 @@
   function scoreKey() {
     var u = '';
     try { u = (window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser && window.cloudStore.auth.currentUser.uid) || ''; } catch (e) { u = ''; }
-    return 'ict_t2_term_score_v1:' + (u || 'anon');
+    /* امتحان شامل الفصل ليه مفتاح لوحده، عشان مايكتبش فوق نتيجة امتحان الترم */
+    var ch = '';
+    try { if (typeof T2 !== 'undefined' && T2 && T2.qmode === 'chapter' && T2.chapter) ch = 'ch' + String(T2.chapter) + ':'; } catch (e) { ch = ''; }
+    return 'ict_t2_term_score_v1:' + ch + (u || 'anon');
   }
   function saveScore(rec) {
     try { localStorage.setItem(scoreKey(), JSON.stringify(rec)); } catch (e) { }
