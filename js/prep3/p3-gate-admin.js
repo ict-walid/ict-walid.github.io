@@ -539,6 +539,13 @@
       else return;
     }
     if (rcTabs.parentNode !== rcBox) rcBox.insertBefore(rcTabs, rcBox.firstChild);
+    /* قسم «أصعب الأسئلة» متحوّط جوه كارت أكواد تانية في الصفحة، فكان بيختفي لما
+       نبدّل لكارت تالتة إعدادي. بنطلعه بره الصندوق عشان يفضل ظاهر مع التبويبين. */
+    try {
+      var ansH = Array.prototype.filter.call(document.querySelectorAll('h3'), function (h) { return (h.textContent || '').indexOf('أصعب الأسئلة') >= 0; })[0];
+      var ansCard = ansH ? ansH.closest('div.bg-white') : null;
+      if (ansCard && t2c && t2c.contains(ansCard) && rcBox.parentNode) rcBox.parentNode.insertBefore(ansCard, rcBox.nextSibling);
+    } catch (e) { }
     if (t2c && t2c.parentNode !== rcBox) rcBox.appendChild(t2c);
     if (p3c && p3c.parentNode !== rcBox) rcBox.insertBefore(p3c, t2c && t2c.parentNode === rcBox ? t2c : null);
   }
