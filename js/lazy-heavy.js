@@ -47,7 +47,7 @@
     'js/progress-board.js?v=20',
     'js/answers-view.js?v=28',
     'js/grades-export.js?v=6',
-    'js/prep3/p3-gate-admin.js?v=26',
+    'js/prep3/p3-gate-admin.js?v=27',
     'js/teacher-insights.js?v=6'
   ];
   var teacherDone = false;
