@@ -2739,7 +2739,9 @@
     function t2HomeView(idx, all, flashCount, gradedCount, examCount) {
       const lessonsDone = t2LessonsDoneCount(all);
       const cardsDone = t2CardsMasteredCount();
-      const t2Term = t2TermExamScore();
+      /* نتيجة الترم التاني بقت محفوظة لوحدها (مكانش فيه مكان ليها، وكانت بتعرض
+         نتيجة امتحان الترم الأول من examScores.term — دي كانت المشكلة). */
+      const t2Term = (typeof window.ictT2TermScore === 'function') ? window.ictT2TermScore() : null;
       const termExamText = t2Term ? (t2Term.s + ' / ' + t2Term.n) : 'لم يُجرَ بعد';
       const chapterCards = idx.chapters.map(c => {
         const doneInCh = c.lessons.filter(l => t2IsLessonDone(l.id)).length;
