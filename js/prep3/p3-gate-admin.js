@@ -509,12 +509,16 @@
   }
 
   /* ---------- تبويبات الأكواد: تالتة إعدادي / تانية بكالوريا ---------- */
-  var rcTab = 'p3', rcTabs = null;
-/* بتعمل شريط التبويبين فوق كارت الأكواد لو مش موجود، وبتثبّته قبل أول كارت */
+  var rcTab = 'p3', rcTabs = null, rcBox = null;
+  /*
+     بلوك الأكواد بيبقى جوه صندوق واحد: شريط التبويبين وتحته كارتين — كارت تالتة إعدادي
+     وكارت تانية بكالوريا — واحد بس ظاهر. قبل كده كان كل كارت بيتحط في مكانه لوحده،
+     ولو اللوحة اتعملت من جديد (زي الموبايل) كانوا بيبعدوا عن بعض أو يظهروا مع بعض.
+   */
   function ensureTabs() {
     var t2c = document.getElementById('rc-card');
-    var first = (card && document.body.contains(card)) ? card : t2c;
-    if (!first || !first.parentNode) return;
+    var p3c = (card && document.body.contains(card)) ? card : null;
+    if (!t2c && !p3c) return;
     if (!rcTabs || !document.body.contains(rcTabs)) {
       rcTabs = document.createElement('div');
       rcTabs.id = 'rc-tabs';
@@ -526,13 +530,25 @@
         b.onclick = function () { rcTab = b.getAttribute('data-rc-tab') || 't2'; applyTab(); };
       });
     }
-    if (first.previousSibling !== rcTabs) first.parentNode.insertBefore(rcTabs, first);
+    if (!rcBox || !document.body.contains(rcBox)) {
+      rcBox = document.createElement('div');
+      rcBox.id = 'rc-box';
+      rcBox.className = 'space-y-4';
+      var host = t2c || p3c;
+      if (host && host.parentNode) host.parentNode.insertBefore(rcBox, host);
+      else return;
+    }
+    if (rcTabs.parentNode !== rcBox) rcBox.insertBefore(rcTabs, rcBox.firstChild);
+    if (t2c && t2c.parentNode !== rcBox) rcBox.appendChild(t2c);
+    if (p3c && p3c.parentNode !== rcBox) rcBox.insertBefore(p3c, t2c && t2c.parentNode === rcBox ? t2c : null);
   }
 /* بتظهر تبويب وتخفي التاني، وبتلوّن الزرار الشغّال زي تبويبات «أصعب الأسئلة» */
   function applyTab() {
     var t2c = document.getElementById('rc-card');
     var hasP3 = !!card && document.body.contains(card);
     var tab = (rcTab === 'p3' && !hasP3) ? 't2' : rcTab;
+    /* لو حصل أي تشابك في الترتيب: الكارتين ما يظهروش مع بعض أبدًا */
+    if (hasP3 && t2c) { if (tab === 'p3') t2c.classList.add('hidden'); else card.classList.add('hidden'); }
     if (hasP3) card.classList.toggle('hidden', tab !== 'p3');
     if (t2c) t2c.classList.toggle('hidden', tab !== 't2');
     ['p3', 't2'].forEach(function (k) {
