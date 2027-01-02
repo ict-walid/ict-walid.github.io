@@ -2010,11 +2010,12 @@
        رسم جدول الأكواد: الكود، الاسم، الحالة (متاح/مستخدم/ملغي)، وزرار نسخ وتعطيل وحذف.
      */
     window.teacherToggleStudentSuspend = async function (code) {
-      let uid = '';
-      Object.keys(studentsRegistry).forEach(function (k) { var s = studentsRegistry[k]; if (s && s.regCode === code) uid = k; });
+      let uid = '', nm = '';
+      Object.keys(studentsRegistry).forEach(function (k) { var s = studentsRegistry[k]; if (s && s.regCode === code) { uid = k; nm = (s.fullName || s.username || ''); } });
       if (!uid) { alert('مفيش حساب طالب متسجل بالكود ده.'); return; }
+      if (!nm) { try { nm = (regCodesRegistry[code] || {}).label || ''; } catch (e) { } }
       if (typeof window.ictSuspendToggle !== 'function') { alert('أداة الإيقاف لسه بتتحمل. حدّث الصفحة وجرب تاني.'); return; }
-      await window.ictSuspendToggle(uid);
+      await window.ictSuspendToggle(uid, nm);
       renderRegCodes();
     };
 
@@ -2059,7 +2060,8 @@
             '<td class="py-2 px-2">' + state + suspBadge + '</td>' +
             '<td class="py-2 px-2 whitespace-nowrap space-x-1 space-x-reverse">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button> ' +
-              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button> ' +
+              '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' +
+              '<span data-sep="1" class="inline-block w-px h-4 bg-slate-300 dark:bg-slate-600 mx-2 align-middle"></span>' +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</td></tr>';
         }).join('') + '</tbody></table></div>' +
@@ -2080,6 +2082,7 @@
             '<div class="flex gap-1.5">' +
               '<button type="button" onclick="copyRegCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-blue-300 text-blue-700">نسخ</button>' +
               '<button type="button" onclick="teacherToggleCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-amber-300 text-amber-700">' + (c.disabled ? 'تفعيل' : 'تعطيل') + '</button>' +
+              '<span data-sep="1" class="inline-block w-px self-stretch bg-slate-300 dark:bg-slate-600 mx-1"></span>' +
               '<button type="button" onclick="teacherDeleteCode(\'' + escapeHtml(c.code) + '\')" class="' + btn + 'border-rose-300 text-rose-700">حذف</button>' +
             '</div></div>';
         }).join('') + '</div>';
@@ -2096,10 +2099,41 @@
           if (suspOf(code)) { nb.className = nb.className.replace('border-rose-300','border-teal-300').replace('text-rose-700','text-teal-700'); nb.textContent = T2; } else { nb.textContent = T1; }
           nb.setAttribute('data-susp','1');
           nb.onclick = function () { window.teacherToggleStudentSuspend(code); };
-          b.parentNode.insertBefore(nb, b);
+          /* الزرار بيتحط قبل الفاصل، فبيبقى بعيد عن زرار «حذف» مش جنبه */
+          var sep = b.previousElementSibling;
+          if (sep && sep.getAttribute && sep.getAttribute('data-sep') === '1') b.parentNode.insertBefore(nb, sep);
+          else b.parentNode.insertBefore(nb, b);
         });
       } catch (eS) { }
     }
+
+    /*
+       توليد كود جديد لطالب كوده مش موجود في المخزن: بيعمل كود في نفس مخزن أكواد
+       تانية بكالوريا باسم الطالب، ويربطه بحسابه (regCode). من غير أي حذف.
+     */
+    window.teacherGenerateCodeForStudent = async function (uid) {
+      uid = String(uid || '');
+      if (!uid) return;
+      const cs = window.cloudStore;
+      if (!cs || !cs.ready || !cs.db) { alert('الاتصال بالسحابة مش جاهز. حدّث الصفحة وجرب تاني.'); return; }
+      const rec = studentsRegistry[uid] || {};
+      const nm = String(rec.fullName || rec.username || '').trim() || 'الطالب ده';
+      if (!confirm('توليد كود جديد لـ ' + nm + '؟ الكود بيسمح بتسجيل واحد وهيتكتب في حسابه.')) return;
+      let c = generateRegCodeString();
+      while (regCodesRegistry[c]) c = generateRegCodeString();
+      try {
+        await cs.setDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'regcodes', c), {
+          code: c, uses: 0, max: 1, disabled: false, label: nm, createdAt: Date.now(), grade: 't2'
+        });
+        try { await cs.updateDoc(cs.doc(cs.db, 'artifacts', cs.appId, 'public', 'data', 'students', uid), { regCode: c }); } catch (eU) {}
+        rec.regCode = c; studentsRegistry[uid] = rec; saveLocalRegistry(studentsRegistry);
+        try { if (typeof pushLiveCodes === 'function') await pushLiveCodes(); } catch (eP) {}
+        alert('اتولد الكود ' + c + ' لـ ' + nm);
+        renderTeacherDashboard();
+      } catch (e) {
+        alert('تعذر توليد الكود: ' + ((e && e.message) || ''));
+      }
+    };
 
     /*
        حذف حساب طالب: بيعلّم عليه محذوف الأول (عشان مايرجعش يدخل)، وبعدها بيمسح بياناته.
@@ -2172,16 +2206,22 @@
                 <span>الدروس المكتملة: <strong>${lessonsDone}/14</strong></span>
                 <span>البطاقات المتقنة: <strong>${cardsDone}/52</strong></span>
                 <span>الاختبار النهائي: <strong data-tdfin="${escapeHtml(st.uid || '')}">${finalGrade ? `${finalGrade.r}/${finalGrade.t} (${finalGrade.pct}%)` : '—'}</strong></span>
+                <span>الكود: <strong dir="ltr">${st.regCode ? escapeHtml(st.regCode) : 'مفيش كود'}</strong></span>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">⏸ موقوف</span>' : ''}
-              <button onclick="ictSuspendToggle('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} text-xs font-extrabold shrink-0 transition">
-                ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'تفعيل' : 'إيقاف مؤقت'}
-              </button>
-              <button onclick="deleteStudentAccount('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold shrink-0 transition">
-                حذف الحساب
-              </button>
+            <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">⏸ موقوف</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">شغال</span>'}
+                <button onclick="ictSuspendToggle('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} text-xs font-extrabold shrink-0 transition">
+                  ${(typeof window.ictSuspIs === 'function' && window.ictSuspIs(st.uid)) ? 'تفعيل' : 'إيقاف مؤقت'}
+                </button>
+                ${st.regCode ? '' : `<button onclick="teacherGenerateCodeForStudent('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-extrabold shrink-0 transition">🎟 توليد كود جديد</button>`}
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-600 flex justify-end">
+                <button onclick="deleteStudentAccount('${escapeHtml(st.uid || '')}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold shrink-0 transition border border-rose-200">
+                  حذف الحساب
+                </button>
+              </div>
             </div>
           </div>
         `;
