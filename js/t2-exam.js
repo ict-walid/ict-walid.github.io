@@ -176,8 +176,34 @@
   window.t2xConfirm = function () {
     var set = setOf(), s = load(set);
     s.submitted = true; s.ask = false; save(s);
+    /* بنحفظ النتيجة وقت التسليم — الخريطة بتقراها من هنا */
+    try {
+      var right = 0;
+      set.forEach(function (x, i) { if (s.picks[i] === x.correct) right++; });
+      saveScore({ s: right, n: set.length, t: Date.now() });
+    } catch (e) { }
     window.renderTerm2(); window.scrollTo(0, 0);
   };
+  /* ---------- نتيجة امتحان الترم التاني على جهاز الطالب ----------
+     الامتحان بيتصحح على الجهاز، فبنحفظ نتيجته بنفس الطريقة (مفتاح لكل حساب)
+     عشان الخريطة تعرض نتيجة الترم التاني، مش نتيجة امتحان الترم الأول. */
+  function scoreKey() {
+    var u = '';
+    try { u = (window.cloudStore && window.cloudStore.auth && window.cloudStore.auth.currentUser && window.cloudStore.auth.currentUser.uid) || ''; } catch (e) { u = ''; }
+    return 'ict_t2_term_score_v1:' + (u || 'anon');
+  }
+  function saveScore(rec) {
+    try { localStorage.setItem(scoreKey(), JSON.stringify(rec)); } catch (e) { }
+  }
+  /* بترجّع آخر نتيجة محفوظة للطالب الحالي: {s: صح, n: إجمالي, t: الوقت} أو null */
+  window.ictT2TermScore = function () {
+    try {
+      var r = JSON.parse(localStorage.getItem(scoreKey()) || 'null');
+      if (r && typeof r.s === 'number' && typeof r.n === 'number' && r.n > 0) return { s: r.s, n: r.n, t: Number(r.t) || 0 };
+    } catch (e) { }
+    return null;
+  };
+
   window.t2xReset = function () {
     try { localStorage.removeItem(KEY); } catch (e) {}
     window.renderTerm2(); window.scrollTo(0, 0);
