@@ -2444,9 +2444,9 @@
     }
     function t2Go(v, l) {
       if (v === 'lessons') v = l ? 'explain' : 'map';
-      if (v === 'practice' || v === 'exam') { T2.qmode = v; v = 'quiz'; }
+      if (v === 'practice' || v === 'exam' || v === 'chapter') { T2.qmode = v; T2.chapter = (v === 'chapter' ? (l || null) : null); v = 'quiz'; }
       if (v === 'quiz' && !T2.qmode) T2.qmode = 'practice';
-      T2.view = v; T2.lesson = l || null; T2.qi = 0; T2.score = 0; T2.answered = false; T2.picks = []; T2.quizSet = null; T2.flashI = 0; T2.flashShow = false;
+      T2.view = v; T2.lesson = (T2.qmode === 'chapter' ? null : (l || null)); T2.qi = 0; T2.score = 0; T2.answered = false; T2.picks = []; T2.quizSet = null; T2.flashI = 0; T2.flashShow = false;
       if (v !== 'lab') T2.labSim = null;
       renderTerm2(); window.scrollTo(0, 0);
     }
@@ -2975,7 +2975,7 @@
         } else {
           const m = T2.qmode || 'practice';
           const mb = (k, l) => `<button onclick="t2Go('${k}')" class="flex-1 min-w-[200px] py-3 px-4 rounded-xl font-extrabold text-sm transition ${m === k ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}">${l}</button>`;
-          html += `<div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap gap-2">${mb('practice', '1. أسئلة متدرجة الصعوبة (مع شرح سبب الخطأ)')}${mb('exam', '2. الاختبار النهائي التشخيصي')}</div>`;
+          html += `<div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap gap-2">${mb('practice', '1. أسئلة متدرجة الصعوبة (مع شرح سبب الخطأ)')}${mb('exam', '2. الاختبار النهائي التشخيصي')}${mb('chapter', '3. امتحان شامل لكل فصل')}</div>`;
           if (m === 'practice') {
             if (!T2.lesson) {
               html += `<div class="${t2card}"><h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">اختار درس للتدريب</h3><div class="grid gap-2">${all.map(l => `<button onclick="t2Go('practice','${l.id}')" class="text-right p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-slate-200 dark:border-slate-600 font-bold text-sm transition">الدرس ${t2esc(l.id)}: ${t2esc(l.title)}</button>`).join('')}</div></div>`;
@@ -2983,6 +2983,21 @@
               const g = await t2Load('graded'); if (mySeq !== T2.seq) return;
               if (!T2.quizSet) T2.quizSet = g.filter(x => x.lesson === T2.lesson).sort((a, b) => a.level - b.level);
               html += `<button onclick="t2Go('practice')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition">→ كل الدروس</button>` + t2Quiz(T2.quizSet, 'تدريب الدرس ' + T2.lesson);
+            }
+          } else if (m === 'chapter') {
+            /* امتحان شامل لكل فصل: أسئلة الفصل نفسه من بنك التدريب، مفيش أي أسئلة جديدة */
+            const g = await t2Load('graded'); if (mySeq !== T2.seq) return;
+            if (!T2.chapter) {
+              const cnt = {};
+              g.forEach(x => { cnt[x.chapterId] = (cnt[x.chapterId] || 0) + 1; });
+              html += `<div class="${t2card}"><h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">اختار فصل للامتحان الشامل</h3><div class="grid gap-2">` +
+                idx.chapters.map(c => `<button onclick="t2Go('chapter','${c.id}')" class="text-right p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-slate-200 dark:border-slate-600 font-bold text-sm transition">الفصل ${t2esc(c.id)}: ${t2esc(c.title)} — ${cnt[c.id] || 0} سؤال</button>`).join('') +
+                `</div></div>`;
+            } else {
+              const set = g.filter(x => String(x.chapterId) === String(T2.chapter))
+                .sort((a, b) => (String(a.lessonId) < String(b.lessonId) ? -1 : String(a.lessonId) > String(b.lessonId) ? 1 : (Number(a.level) || 0) - (Number(b.level) || 0)));
+              T2.quizSet = set;
+              html += `<button onclick="t2Go('chapter')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition">→ كل الفصول</button>` + t2Quiz(set, 'امتحان شامل الفصل ' + T2.chapter);
             }
           } else {
             const ex = await t2Load('exam'); if (mySeq !== T2.seq) return;
