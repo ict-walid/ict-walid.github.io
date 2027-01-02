@@ -174,11 +174,17 @@
     if (okRead && suspended) await kick();
   }
   /* بيستخدمه زرار «إيقاف مؤقت / تفعيل» في لوحة المعلم */
-  window.ictSuspendToggle = async function (uid) {
+  window.ictSuspendToggle = async function (uid, name) {
     uid = String(uid || '');
     if (!uid) return;
     if (!ok()) { alert('الاتصال بالسحابة مش جاهز. حدّث الصفحة وجرب تاني.'); return; }
     var on = !window.ictSuspIs(uid);
+    /* الإيقاف بيقفل دخول الطالب، فبنأكد بالاسم قبل التنفيذ (التفعيل مش محتاج تأكيد) */
+    if (on) {
+      var nm = String(name || '').trim();
+      if (!nm) { try { var st0 = (window.studentsRegistry || {})[uid]; nm = (st0 && (st0.fullName || st0.username)) || ''; } catch (e0) { } }
+      if (!window.confirm('متأكد إنك عايز توقف حساب ' + (nm || 'الطالب ده') + '؟\nالطالب مش هيقدر يدخل لحد ما تفعّله تاني.')) return;
+    }
     var payload = {};
     payload['susp_' + uid] = on;
     try { await cs().updateDoc(termsRef(), payload); }
